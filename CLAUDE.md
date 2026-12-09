@@ -76,4 +76,5 @@ output. Logs go to `build/test-logs/`.
 - Phase 1 (core simulation, no UI): done.
 - Phase 2 (saves, offline progress): done, verified on device 2026-12-09.
 - Phase 3 (core UI, theme, i18n, tuning): done, verified on Windows and device 2026-12-09.
-- Phase 4 (meta systems): in progress.
+- Phase 4 (meta systems): done, verified on Windows and device 2026-12-09 (prestige cycle and
+  Exploit Tree on Windows only; on-device check pending a natural first prestige).

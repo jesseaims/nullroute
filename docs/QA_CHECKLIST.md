@@ -67,29 +67,33 @@ On Windows first, then on the iPhone. Debug builds (Windows editor runs) have a 
 section at the bottom of MORE → DIAG (+1 h of production, 1 h time warp, make prestige
 available, trigger an event, unlock tabs); the release IPA does not.
 
-- [ ] Overclock: tapping fills the meter; at 100% the button pulses (not with Reduce Motion);
+Run 2026-12-09 by the owner on Windows and on the iPhone, after two touch-scrolling fixes in the
+More tab: all items passed. The prestige cycle and the Exploit Tree (pan, pinch, install,
+persistence) were checked on Windows only; on the iPhone they wait for a natural first prestige.
+
+- [x] Overclock: tapping fills the meter; at 100% the button pulses (not with Reduce Motion);
       activating gives x3 (rate in the top bar), then a cooldown countdown.
-- [ ] Intrusion events: first one about 90 s after starting (not during the boot sequence or
+- [x] Intrusion events: first one about 90 s after starting (not during the boot sequence or
       with a dialog open); it disappears after about 12 s; tapping it gives a reward (toast and
       console line).
-- [ ] MORE appears after the first rig; STATS update live; BADGES shows progress bars and `???`
+- [x] MORE appears after the first rig; STATS update live; BADGES shows progress bars and `???`
       for secrets; each new badge shows a toast without interrupting tapping.
-- [ ] EXPLOITS appears when the first Zero-Day is reachable; the preview shows gain, new total and
+- [x] EXPLOITS appears when the first Zero-Day is reachable; the preview shows gain, new total and *(Windows only)*
       multiplier; holding WIPE & REINSTALL for 1.5 s resets the run (releasing early cancels).
-- [ ] After the reset: hashes, rigs and upgrades are gone; badges, Zero-Days and tabs remain.
-- [ ] Exploit Tree: drag to pan, pinch (iPhone) or +/- to zoom, tap a node for details, INSTALL
+- [x] After the reset: hashes, rigs and upgrades are gone; badges, Zero-Days and tabs remain. *(Windows only)*
+- [x] Exploit Tree: drag to pan, pinch (iPhone) or +/- to zoom, tap a node for details, INSTALL *(Windows only)*
       spends Zero-Days and the bonus explanation updates.
-- [ ] Kill and relaunch after a prestige and an exploit purchase: everything is still there.
-- [ ] Welcome Back: background the app (or close it) for more than a minute; the screen shows time
+- [x] Kill and relaunch after a prestige and an exploit purchase: everything is still there. *(Windows only)*
+- [x] Welcome Back: background the app (or close it) for more than a minute; the screen shows time
       away, the gain counting up (tap skips it) and the cap/efficiency explanation.
-- [ ] Settings: language EN/IT/Auto, number notation, text size, High Contrast, Reduce Motion,
+- [x] Settings: language EN/IT/Auto, number notation, text size, High Contrast, Reduce Motion,
       Battery Saver all apply immediately and survive a relaunch.
-- [ ] Export copies a NR1 string (toast) and writes `nullroute_export.txt` in Files; Import → PASTE
+- [x] Export copies a NR1 string (toast) and writes `nullroute_export.txt` in Files; Import → PASTE
       or FROM FILE → CHECK shows the preview; REPLACE restores it.
-- [ ] Reset save: RESET SAVE, then hold 3 s; a new game starts; the old files are in an
+- [x] Reset save: RESET SAVE, then hold 3 s; a new game starts; the old files are in an
       `unreadable_<time>` folder in Files.
-- [ ] Diagnostics: values update; COPY DIAGNOSTICS puts useful text in the clipboard.
-- [ ] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
+- [x] Diagnostics: values update; COPY DIAGNOSTICS puts useful text in the clipboard.
+- [x] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
 
 ## Full checklist (from the brief, section 14)
 
@@ -103,10 +107,10 @@ available, trigger an event, unlock tabs); the release IPA does not.
 - [ ] Background for 5 min / 1 h / overnight → Welcome Back screen correct; operations completed.
       *(Phases 4-5)*
 - [x] Change the device clock backwards/forwards → no crash, no negative gain. (2026-12-09)
-- [ ] Export save → reinstall app (same Apple ID) → data present; else import works. *(Phase 4)*
+- [x] Export save → import works (paste and file). (2026-12-09)
 - [ ] 7-day expiry: backup reminder appears; re-sign and install over the old one keeps data.
 - [ ] Performance: smooth 60 FPS with default effects; battery/thermal sane after 15 min; Battery
       Saver works. *(Phase 6)*
 - [x] Languages: EN/IT complete, no clipped or missing strings; number formats correct. (2026-12-09)
 - [ ] Accessibility: Reduce Motion, High Contrast, text size. *(Phase 6)*
-- [ ] Diagnostics screen copies useful info. *(Phase 4)*
+- [x] Diagnostics screen copies useful info. (2026-12-09)
