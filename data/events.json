@@ -1,0 +1,52 @@
+{
+  "first_delay_s": 90,
+  "interval_min_s": 180,
+  "interval_max_s": 420,
+  "lifetime_s": 12,
+  "kinds": [
+    {
+      "id": "trace",
+      "name_key": "EVENT_TRACE_NAME"
+    },
+    {
+      "id": "open_port",
+      "name_key": "EVENT_OPEN_PORT_NAME"
+    },
+    {
+      "id": "data_leak",
+      "name_key": "EVENT_DATA_LEAK_NAME"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "lump_sum",
+      "weight": 45,
+      "min_s": 60,
+      "max_s": 300,
+      "min_taps": 20
+    },
+    {
+      "id": "production_frenzy",
+      "weight": 30,
+      "factor": 7,
+      "duration_s": 30
+    },
+    {
+      "id": "tap_frenzy",
+      "weight": 15,
+      "factor": 20,
+      "duration_s": 15
+    },
+    {
+      "id": "free_rig",
+      "weight": 5,
+      "min_tier": 2
+    },
+    {
+      "id": "data_cache",
+      "weight": 5,
+      "min_credits": 1,
+      "max_credits": 3
+    }
+  ]
+}

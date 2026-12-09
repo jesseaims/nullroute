@@ -150,3 +150,55 @@ func test_themes_parse_and_validate() -> void:
 		TestContent.generators(), TestContent.upgrades(), TestContent.BALANCE, []
 	)
 	assert_false(missing.is_valid())
+
+
+func test_meta_fixture_is_valid() -> void:
+	var db: ContentDB = TestContent.meta_db()
+	assert_true(db.is_valid(), "\n".join(db.errors))
+	assert_eq(db.achievements.size(), 3)
+	assert_eq(db.exploit("x_child").cost, 2)
+	assert_eq(db.events.reward("free_rig")["min_tier"], 2)
+	assert_true(db.string_keys().has("EXP_X_ROOT_NAME"))
+	assert_true(db.string_keys().has("EVENT_TRACE_NAME"))
+
+
+func test_real_meta_data() -> void:
+	var db: ContentDB = ContentDB.load_from_dir("res://data")
+	assert_true(db.is_valid(), "\n".join(db.errors))
+	assert_true(db.achievements.size() >= 60)
+	assert_eq(db.exploits.size(), 30)
+	for node: ExploitDef in db.exploits:
+		assert_true(node.branch in ContentDB.EXPLOIT_BRANCHES)
+
+
+func test_meta_errors() -> void:
+	var db: ContentDB = TestContent.db()
+	var badges: Array = TestContent.achievements()
+	badges.append(badges[0].duplicate(true))
+	badges.append({"id": "bad", "name_key": "A", "desc_key": "B", "condition": {"type": "nope"}})
+	var nodes: Array = TestContent.exploits()
+	(nodes[1] as Dictionary)["requires"] = [{"type": "exploit_owned", "id": "ghost"}]
+	(nodes[0] as Dictionary)["cost"] = 0
+	(nodes[2] as Dictionary)["branch"] = "magic"
+	var events: Dictionary = TestContent.events()
+	events["interval_max_s"] = 10
+	(events["rewards"] as Array).append({"id": "pony", "weight": 1})
+	db.add_meta(badges, nodes, events)
+	var text: String = "\n".join(db.errors)
+	assert_string_contains(text, "duplicate id")
+	assert_string_contains(text, "unknown condition type 'nope'")
+	assert_string_contains(text, "bonus_pct")
+	assert_string_contains(text, "unknown exploit 'ghost'")
+	assert_string_contains(text, "'cost' must be >= 1")
+	assert_string_contains(text, "unknown branch 'magic'")
+	assert_string_contains(text, "interval_min_s <= interval_max_s")
+	assert_string_contains(text, "unknown reward 'pony'")
+
+
+func test_meta_wrong_types() -> void:
+	var db: ContentDB = TestContent.db()
+	db.add_meta({}, {}, [])
+	var text: String = "\n".join(db.errors)
+	assert_string_contains(text, "achievements.json: must be an array")
+	assert_string_contains(text, "exploits.json: must be an array")
+	assert_string_contains(text, "events.json: must be an object")

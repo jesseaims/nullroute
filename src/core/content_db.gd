@@ -8,6 +8,10 @@ const GENERATORS_FILE: String = "generators.json"
 const UPGRADES_FILE: String = "upgrades.json"
 const BALANCE_FILE: String = "balance.json"
 const THEMES_FILE: String = "themes.json"
+const ACHIEVEMENTS_FILE: String = "achievements.json"
+const EXPLOITS_FILE: String = "exploits.json"
+const EVENTS_FILE: String = "events.json"
+const EXPLOIT_BRANCHES: Array[String] = ["brute_force", "social", "persistence"]
 ## Colors every theme must define (brief 8.4).
 const THEME_COLORS: Array[String] = [
 	"background", "panel", "border", "text", "dim", "accent", "warning", "danger", "info"
@@ -21,11 +25,16 @@ var upgrades: Array[UpgradeDef] = []
 var balance: Balance = Balance.new()
 ## Color themes by id: {"name_key": String, "colors": Dictionary[String, Color]}.
 var themes: Dictionary[String, Dictionary] = {}
+var achievements: Array[AchievementDef] = []
+var exploits: Array[ExploitDef] = []
+var events: EventsDef = EventsDef.new()
 ## One message per problem found while parsing or validating. Empty means valid.
 var errors: PackedStringArray = []
 
 var _generator_index: Dictionary[String, GeneratorDef] = {}
 var _upgrade_index: Dictionary[String, UpgradeDef] = {}
+var _achievement_index: Dictionary[String, AchievementDef] = {}
+var _exploit_index: Dictionary[String, ExploitDef] = {}
 
 
 ## Loads and validates the JSON files in `dir_path`.
@@ -36,6 +45,11 @@ static func load_from_dir(dir_path: String) -> ContentDB:
 	var bal: Variant = _read_json(dir_path.path_join(BALANCE_FILE), read_errors)
 	var thm: Variant = _read_json(dir_path.path_join(THEMES_FILE), read_errors)
 	var db: ContentDB = from_data(gens, upgs, bal, thm)
+	db.add_meta(
+		_read_json(dir_path.path_join(ACHIEVEMENTS_FILE), read_errors),
+		_read_json(dir_path.path_join(EXPLOITS_FILE), read_errors),
+		_read_json(dir_path.path_join(EVENTS_FILE), read_errors)
+	)
 	read_errors.append_array(db.errors)
 	db.errors = read_errors
 	return db
@@ -55,6 +69,14 @@ static func from_data(
 	return db
 
 
+## Parses and validates the meta content (badges, Exploit Tree, intrusion events). Called by
+## `load_from_dir`; tests call it after `from_data` when they need these systems.
+func add_meta(achievements_raw: Variant, exploits_raw: Variant, events_raw: Variant) -> void:
+	_parse_exploits(exploits_raw)
+	_parse_achievements(achievements_raw)
+	_parse_events(events_raw)
+
+
 ## True when no errors were found.
 func is_valid() -> bool:
 	return errors.is_empty()
@@ -70,6 +92,16 @@ func upgrade(upgrade_id: String) -> UpgradeDef:
 	return _upgrade_index.get(upgrade_id)
 
 
+## Badge definition by id, or null.
+func achievement(achievement_id: String) -> AchievementDef:
+	return _achievement_index.get(achievement_id)
+
+
+## Exploit Tree node by id, or null.
+func exploit(exploit_id: String) -> ExploitDef:
+	return _exploit_index.get(exploit_id)
+
+
 ## Every translation key referenced by content.
 func string_keys() -> PackedStringArray:
 	var keys: PackedStringArray = []
@@ -81,7 +113,139 @@ func string_keys() -> PackedStringArray:
 		keys.append(upg.desc_key)
 	for theme_id: String in themes:
 		keys.append(str(themes[theme_id]["name_key"]))
+	for badge: AchievementDef in achievements:
+		keys.append(badge.name_key)
+		keys.append(badge.desc_key)
+	for node: ExploitDef in exploits:
+		keys.append(node.name_key)
+		keys.append(node.desc_key)
+	for kind: Dictionary in events.kinds:
+		keys.append(str(kind.get("name_key", "")))
 	return keys
+
+
+func _parse_achievements(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("achievements.json: must be an array")
+		return
+	var ids: Dictionary = {"rig": _generator_index, "upgrade": _upgrade_index}
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "achievements.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var dict: Dictionary = list[i]
+		var badge := AchievementDef.new()
+		badge.id = _req_string(dict, "id", where)
+		where = "%s ('%s')" % [where, badge.id]
+		if _achievement_index.has(badge.id):
+			errors.append("%s: duplicate id" % where)
+			continue
+		badge.name_key = _req_string(dict, "name_key", where)
+		badge.desc_key = _req_string(dict, "desc_key", where)
+		badge.secret = bool(dict.get("secret", false))
+		badge.bonus_pct = _req_number(dict, "bonus_pct", where)
+		if badge.bonus_pct < 0.0:
+			errors.append("%s: 'bonus_pct' must be >= 0" % where)
+		var condition: Variant = dict.get("condition")
+		if typeof(condition) != TYPE_DICTIONARY:
+			errors.append("%s: 'condition' must be an object" % where)
+		else:
+			badge.condition = condition
+			errors.append_array(Conditions.validate(condition, ids, where))
+			_check_exploit_ref(badge.condition, where)
+		achievements.append(badge)
+		_achievement_index[badge.id] = badge
+
+
+func _parse_exploits(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("exploits.json: must be an array")
+		return
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "exploits.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var node: ExploitDef = _parse_exploit(list[i] as Dictionary, where)
+		if _exploit_index.has(node.id):
+			errors.append("%s: duplicate id '%s'" % [where, node.id])
+			continue
+		exploits.append(node)
+		_exploit_index[node.id] = node
+	var ids: Dictionary = {"rig": _generator_index, "upgrade": _upgrade_index}
+	for node: ExploitDef in exploits:
+		var where: String = "exploits.json ('%s')" % node.id
+		for condition: Dictionary in node.requires:
+			errors.append_array(Conditions.validate(condition, ids, where))
+			_check_exploit_ref(condition, where)
+			if condition.get("id") == node.id:
+				errors.append("%s: requires itself" % where)
+		for effect: Dictionary in node.effects:
+			errors.append_array(Effects.validate(effect, _generator_index, where))
+
+
+func _parse_exploit(dict: Dictionary, where: String) -> ExploitDef:
+	var node := ExploitDef.new()
+	node.id = _req_string(dict, "id", where)
+	where = "%s ('%s')" % [where, node.id]
+	node.branch = _req_string(dict, "branch", where)
+	if not node.branch.is_empty() and not node.branch in EXPLOIT_BRANCHES:
+		errors.append("%s: unknown branch '%s'" % [where, node.branch])
+	var pos: Variant = dict.get("pos")
+	if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 2:
+		errors.append("%s: 'pos' must be [column, row]" % where)
+	else:
+		node.pos = Vector2i(int((pos as Array)[0]), int((pos as Array)[1]))
+	node.cost = int(_req_number(dict, "cost", where))
+	if node.cost < 1:
+		errors.append("%s: 'cost' must be >= 1" % where)
+	node.name_key = _req_string(dict, "name_key", where)
+	node.desc_key = _req_string(dict, "desc_key", where)
+	node.requires = _req_object_list(dict, "requires", where, false)
+	node.effects = _req_object_list(dict, "effects", where, true)
+	return node
+
+
+func _check_exploit_ref(condition: Dictionary, where: String) -> void:
+	if str(condition.get("type", "")) != "exploit_owned":
+		return
+	if not _exploit_index.has(str(condition.get("id", ""))):
+		errors.append("%s: unknown exploit '%s'" % [where, condition.get("id", "")])
+
+
+func _parse_events(raw: Variant) -> void:
+	if typeof(raw) != TYPE_DICTIONARY:
+		errors.append("events.json: must be an object")
+		return
+	var dict: Dictionary = raw
+	var where: String = "events.json"
+	events.first_delay_s = _req_number(dict, "first_delay_s", where)
+	events.interval_min_s = _req_number(dict, "interval_min_s", where)
+	events.interval_max_s = _req_number(dict, "interval_max_s", where)
+	events.lifetime_s = _req_number(dict, "lifetime_s", where)
+	if events.interval_min_s <= 0.0 or events.interval_max_s < events.interval_min_s:
+		errors.append("%s: need 0 < interval_min_s <= interval_max_s" % where)
+	if events.lifetime_s <= 0.0 or events.first_delay_s <= 0.0:
+		errors.append("%s: 'lifetime_s' and 'first_delay_s' must be > 0" % where)
+	events.kinds = _req_object_list(dict, "kinds", where, true)
+	for kind: Dictionary in events.kinds:
+		_req_string(kind, "id", where + " kinds")
+		_req_string(kind, "name_key", where + " kinds")
+	events.rewards = _req_object_list(dict, "rewards", where, true)
+	var total: float = 0.0
+	for entry: Dictionary in events.rewards:
+		var reward_id: String = str(entry.get("id", ""))
+		if not reward_id in EventsDef.REWARD_IDS:
+			errors.append("%s: unknown reward '%s'" % [where, reward_id])
+		var weight: float = _req_number(entry, "weight", "%s reward '%s'" % [where, reward_id])
+		if weight < 0.0:
+			errors.append("%s: reward '%s' weight must be >= 0" % [where, reward_id])
+		total += weight
+	if total <= 0.0:
+		errors.append("%s: reward weights must add up to more than 0" % where)
 
 
 func _parse_themes(raw: Variant) -> void:

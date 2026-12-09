@@ -26,9 +26,18 @@ const REQUIRED_NUMBERS: Array[String] = [
 	"save.autosave_interval_s",
 	"ui.unlock_rigs_lifetime_hashes",
 	"ui.unlock_upgrades_rigs_owned",
+	"prestige.panic_window_s",
+	"auto_buy.interval_s",
+	"auto_buy.max_spend_fraction",
+	"secrets.ghost_streak",
 ]
 ## Tunables stored as BigNum strings.
-const REQUIRED_BIG_NUMBERS: Array[String] = ["prestige.base"]
+const REQUIRED_BIG_NUMBERS: Array[String] = [
+	"prestige.base",
+	"operations.unlock_lifetime_hashes",
+	"secrets.hoarder_run_hashes",
+	"secrets.minimalist_run_hashes",
+]
 
 var _data: Dictionary = {}
 
