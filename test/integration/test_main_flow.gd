@@ -77,3 +77,12 @@ func test_more_screen_panes_refresh() -> void:
 	for pane: String in ["stats", "badges", "settings", "diagnostics"]:
 		more.call("show_pane", pane)
 	assert_true(true, "every pane refreshed without errors")
+
+
+func test_batch_mode_exploit_sets_max_buy_mode() -> void:
+	var rigs: Node = _main.get_node("%RigsScreen")
+	assert_eq(rigs.get("_mode"), 1)
+	GameService.state.zero_days = 10
+	for exploit_id: String in ["ps_01", "ps_09"]:
+		assert_true(GameService.buy_exploit(exploit_id))
+	assert_eq(rigs.get("_mode"), Economy.BUY_MAX)

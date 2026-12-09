@@ -2,6 +2,9 @@ class_name EffectTotals
 extends RefCounted
 ## Aggregated result of every active effect (see Effects). Plain data, cheap to copy.
 
+## `unlock` feature: the Rigs tab starts in MAX buy mode (Exploit Tree ps_09).
+const UNLOCK_BUY_MAX_DEFAULT: String = "buy_max_default"
+
 ## Per-rig production multipliers (gen_mult), keyed by rig id.
 var gen_mult: Dictionary[String, float] = {}
 var global_mult: float = 1.0

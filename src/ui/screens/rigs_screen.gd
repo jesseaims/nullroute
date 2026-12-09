@@ -27,8 +27,10 @@ func _ready() -> void:
 		row.setup(gen)
 		row.buy_pressed.connect(_on_buy)
 		_rows.append(row)
-	refresh()
+	_apply_default_mode()
 	visibility_changed.connect(_on_visibility_changed)
+	Events.state_replaced.connect(_apply_default_mode)
+	Events.exploit_bought.connect(func(_id: String) -> void: _apply_default_mode())
 
 
 func _on_visibility_changed() -> void:
@@ -56,6 +58,15 @@ func refresh() -> void:
 		locked_shown = locked_shown or not revealed
 		if row.visible:
 			row.refresh(sim, _mode, best)
+
+
+## MAX when the buy_max_default unlock is owned, otherwise x1.
+func _apply_default_mode() -> void:
+	var unlocks: Dictionary[String, bool] = GameService.sim.totals().unlocks
+	var max_default: bool = unlocks.has(EffectTotals.UNLOCK_BUY_MAX_DEFAULT)
+	var button: Button = %ModeMax if max_default else %ModeX1
+	button.set_pressed_no_signal(true)
+	_set_mode(Economy.BUY_MAX if max_default else 1)
 
 
 func _set_mode(mode: int) -> void:
