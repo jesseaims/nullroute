@@ -53,11 +53,13 @@
   },
   "ui": {
     "unlock_rigs_lifetime_hashes": 15,
-    "unlock_upgrades_rigs_owned": 1
+    "unlock_upgrades_rigs_owned": 1,
+    "welcome_back_min_s": 60
   },
   "features": {
     "backup_reminder": true,
-    "backup_reminder_days": 5
+    "backup_reminder_days": 5,
+    "backup_reminder_snooze_hours": 24
   },
   "pacing": {
     "tolerance": 0.25,

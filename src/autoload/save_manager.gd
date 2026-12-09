@@ -18,6 +18,8 @@ const GAP_THRESHOLD_S: int = 5
 ## Diagnostics log kept next to the saves (last DIAG_MAX_LINES lines).
 const DIAG_FILE: String = "diag.log"
 const DIAG_MAX_LINES: int = 40
+## Player preferences, stored apart from the save so imports never change them.
+const SETTINGS_FILE: String = "settings.json"
 
 var store: SaveStore
 ## True when saves exist but none could be loaded; autosave is off until resolved.
@@ -46,7 +48,11 @@ func _ready() -> void:
 		enabled = DisplayServer.get_name() != "headless"
 	store = SaveStore.new(dir)
 	Events.upgrade_bought.connect(func(_upgrade_id: String) -> void: save_now("purchase"))
+	Events.exploit_bought.connect(func(_exploit_id: String) -> void: save_now("exploit"))
+	Events.prestiged.connect(func(_zero_days: int) -> void: save_now("prestige"))
+	Events.settings_changed.connect(save_settings)
 	if enabled:
+		load_settings()
 		_diag("start")
 		load_game()
 		_self_test()
@@ -183,6 +189,34 @@ func start_fresh_confirmed() -> void:
 	save_now("fresh_start")
 
 
+## Loads the settings file into GameService.settings (defaults when missing or invalid).
+func load_settings() -> void:
+	var path: String = store.dir_path.path_join(SETTINGS_FILE)
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		GameService.settings = GameSettings.from_dict(parsed)
+
+
+## Writes GameService.settings to the settings file.
+func save_settings() -> void:
+	if not enabled:
+		return
+	DirAccess.make_dir_recursive_absolute(store.dir_path)
+	var file: FileAccess = FileAccess.open(
+		store.dir_path.path_join(SETTINGS_FILE), FileAccess.WRITE
+	)
+	if file == null:
+		_diag("settings save FAILED")
+		return
+	file.store_string(JSON.stringify(GameService.settings.to_dict(), "  "))
+	file.close()
+
+
+## Debug builds only: applies `seconds` of offline time through the real offline path.
+func debug_time_warp(seconds: int) -> Dictionary:
+	return _apply_offline(seconds, "debug")
+
+
 ## Saves, then returns the export string (also written to a file in the save folder).
 func export_save() -> String:
 	BackupReminder.record_export(GameService.state.flags, now_unix())
@@ -266,6 +300,8 @@ func _self_test() -> void:
 func _apply_offline(elapsed_s: int, origin: String) -> Dictionary:
 	var report: Dictionary = Offline.apply(GameService.sim, elapsed_s)
 	report["origin"] = origin
+	report["buffs_paused"] = GameService.state.buffs.size()
+	GameService.record_open()
 	last_offline_report = report
 	_diag(
 		(

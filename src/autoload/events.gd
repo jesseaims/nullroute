@@ -35,3 +35,24 @@ signal rig_revealed(rig_id: String)
 ## A line was added to GameService.console (see ConsoleLog.add for the entry keys).
 @warning_ignore("unused_signal")
 signal console_line(entry: Dictionary)
+
+# Phase 4: meta systems.
+@warning_ignore("unused_signal")
+signal badge_unlocked(badge_id: String)
+@warning_ignore("unused_signal")
+signal exploit_bought(exploit_id: String)
+## Emitted once per run when a reset would grant at least one Zero-Day.
+@warning_ignore("unused_signal")
+signal prestige_ready
+@warning_ignore("unused_signal")
+signal prestiged(zero_days: int)
+## The intrusion event icon appeared (see EventDirector.active).
+@warning_ignore("unused_signal")
+signal intrusion_spawned(event: Dictionary)
+@warning_ignore("unused_signal")
+signal intrusion_expired
+## Report from EventDirector.catch_event.
+@warning_ignore("unused_signal")
+signal intrusion_caught(report: Dictionary)
+@warning_ignore("unused_signal")
+signal settings_changed

@@ -24,8 +24,18 @@ const BALANCE: Dictionary = {
 	"secrets": {"ghost_streak": 10, "hoarder_run_hashes": "1e9", "minimalist_run_hashes": "1e6"},
 	"simulation": {"step_s": 0.1, "max_catch_up_s": 1.0},
 	"save": {"autosave_interval_s": 10},
-	"ui": {"unlock_rigs_lifetime_hashes": 15, "unlock_upgrades_rigs_owned": 1},
-	"features": {"backup_reminder": true, "backup_reminder_days": 5},
+	"ui":
+	{
+		"unlock_rigs_lifetime_hashes": 15,
+		"unlock_upgrades_rigs_owned": 1,
+		"welcome_back_min_s": 60,
+	},
+	"features":
+	{
+		"backup_reminder": true,
+		"backup_reminder_days": 5,
+		"backup_reminder_snooze_hours": 24,
+	},
 }
 
 

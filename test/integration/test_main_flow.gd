@@ -48,7 +48,7 @@ func test_taps_unlock_rigs_and_first_rig_unlocks_upgrades() -> void:
 	row.emit_signal("buy_pressed", "burner_laptop")
 	assert_eq(GameService.state.owned("burner_laptop"), 1)
 	GameService.check_discoveries()
-	assert_eq(_nav_buttons(), 3, "Upgrades unlocked after the first rig")
+	assert_eq(_nav_buttons(), 4, "Upgrades and More (first badge) unlocked after the first rig")
 
 
 func test_console_logs_purchases() -> void:
@@ -58,3 +58,22 @@ func test_console_logs_purchases() -> void:
 	assert_gt(GameService.console.last_serial(), before)
 	var last: Dictionary = GameService.console.entries().back()
 	assert_eq(last["key"], "LOG_BOUGHT_RIG")
+
+
+func test_prestige_from_the_exploits_screen() -> void:
+	GameService.debug_add_hashes(BigNum.from_float(1e12))
+	GameService.check_discoveries()
+	var screen: Node = _main.get_node("%ExploitsScreen")
+	screen.call("refresh")
+	var button: HoldButton = screen.get_node("%PrestigeButton")
+	assert_false(button.disabled)
+	button.confirmed.emit()
+	assert_eq(GameService.state.prestiges, 1)
+	assert_eq(GameService.state.zero_days, 1)
+
+
+func test_more_screen_panes_refresh() -> void:
+	var more: Node = _main.get_node("%MoreScreen")
+	for pane: String in ["stats", "badges", "settings", "diagnostics"]:
+		more.call("show_pane", pane)
+	assert_true(true, "every pane refreshed without errors")

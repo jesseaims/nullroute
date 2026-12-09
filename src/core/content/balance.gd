@@ -30,6 +30,8 @@ const REQUIRED_NUMBERS: Array[String] = [
 	"auto_buy.interval_s",
 	"auto_buy.max_spend_fraction",
 	"secrets.ghost_streak",
+	"ui.welcome_back_min_s",
+	"features.backup_reminder_snooze_hours",
 ]
 ## Tunables stored as BigNum strings.
 const REQUIRED_BIG_NUMBERS: Array[String] = [
