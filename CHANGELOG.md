@@ -7,6 +7,12 @@ All notable changes to this project are documented here. Format based on
 ## [Unreleased]
 
 ### Added
+- Phase 4 meta systems: 68 badges (8 secret, +1% production each), Wipe & Reinstall prestige
+  with preview and hold-to-confirm, 30-node Exploit Tree (pan/zoom), intrusion events with
+  weighted rewards, overclock UI, cron-job auto-buy, Welcome Back screen, MORE tab (stats,
+  badges, settings with every option, diagnostics with copy and debug tools), export/import and
+  reset UI, load-failed dialog, backup reminder banner.
+- Balance simulator plays a full prestige cycle (`--prestige`); second run ~50% of the first.
 - Phase 3 UI: Phosphor theme (JetBrains Mono), safe-area layout, top bar, bottom tabs with
   progressive unlocks, Terminal (console, next goal, quick buy, hold-to-auto-tap), Rigs, Upgrades
   (filters, long-press details), toasts, first-launch boot sequence; English and Italian.

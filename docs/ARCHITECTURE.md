@@ -39,22 +39,33 @@ src/ui/        scenes that render state and call GameService
 | `disclosure.gd` | `Disclosure` | Tab unlocks, one-time hints and the boot flag (stored in `GameState.flags`). |
 | `advisor.gd` | `Advisor` | Payback times, best-payback rig, quick buy, next goal and its ETA, upgrade badge count. |
 | `console_log.gd` | `ConsoleLog` | 50-line Terminal log of translation keys + arguments. |
+| `content/achievement_def.gd`, `content/exploit_def.gd`, `content/events_def.gd` | `AchievementDef`, `ExploitDef`, `EventsDef` | Parsed badges, Exploit Tree nodes and intrusion event tuning. |
+| `achievements.gd` | `Achievements` | Badge unlock checks, progress, the +1% additive bonus per badge. |
+| `secret_badges.gd` | `SecretBadges` | Predicates for `custom` conditions (registered on `Simulation.custom_conditions`). |
+| `prestige.gd` | `Prestige` | Zero-Day gain, preview, readiness, the reset (what resets and what stays). |
+| `event_director.gd` | `EventDirector` | Intrusion events with an injected RNG: timing, one at a time, weighted rewards. |
+| `auto_buy.gd` | `AutoBuy` | Cron jobs from `auto_buy` effects (active play only). |
+| `game_settings.gd` | `GameSettings` | Player preferences with validation (stored apart from the save). |
 
 ### Caching and the tick
 
 `Simulation` caches `EffectTotals`, base rate, rate, tap value and reveal thresholds. They are
 rebuilt only after `mark_dirty()` (purchases, buffs starting/ending). `tick(dt)` uses the cached
 rate (`hashes += rate * dt` via `add_scaled_in_place`), never loops over upgrades and allocates
-nothing. GameService feeds it fixed 0.1 s steps through `FixedStep` (1 s catch-up cap; longer
+nothing. Exploits and badges are folded into the totals with upgrades. GameService feeds it fixed 0.1 s steps through `FixedStep` (1 s catch-up cap; longer
 gaps go through the offline path).
 
 ## Autoloads (`src/autoload/`)
 
 | Singleton | Role |
 |---|---|
-| `Events` | Signal bus (state replaced, taps, purchases, saves, offline report, load failures). |
-| `GameService` | Owns `ContentDB`, `GameState` and `Simulation`; runs the fixed-step tick; UI commands. |
-| `SaveManager` | Load on start, autosave, lifecycle saves, offline progress, export/import. |
+| `Events` | Signal bus (state replaced, taps, purchases, saves, offline report, load failures, badges, prestige, intrusion events, settings). |
+| `GameService` | Owns `ContentDB`, `GameState`, `Simulation`, `EventDirector` and `GameSettings`; runs the fixed-step tick (events and cron jobs included) and the 4 Hz discovery check (badges, prestige readiness, tabs, reveals); UI commands; debug helpers. |
+| `SaveManager` | Load on start, autosave, lifecycle saves (also on prestige and exploit buys), offline progress, export/import, `settings.json`. |
+| `DiagLogger` (`diag_logger.gd`) | `Logger` registered with `OS.add_logger`: last 200 engine/script log lines for Diagnostics. |
+
+Intrusion events spawn only while `GameService.can_spawn_events()`: app running, boot finished
+and no modal open (each modal registers a blocker while visible).
 
 ## UI (`src/ui/`)
 
@@ -73,10 +84,21 @@ when they become visible. Buttons call GameService; nothing in the UI computes g
 | `toast_layer.tscn`, `boot_sequence.tscn` | Non-blocking notifications; first-launch typewriter boot (tap to skip). |
 | `theme/theme_builder.gd` | Builds the `Theme` from `data/themes.json` + JetBrains Mono; type variations (`DimLabel`, `HighlightPanel`, `ExecuteButton`, ...). |
 | `components/safe_area_container.gd` | Margins from `DisplayServer.get_display_safe_area()` on mobile. |
+| `screens/terminal_screen.tscn` (Phase 4) | Adds the Overclock meter, status and pulsing button. |
+| `event_overlay.gd` | Intrusion event button at a random position over the screens, with a lifetime bar. |
+| `screens/exploits_screen.tscn` | Zero-Day counter and explanation, prestige preview, `HoldButton` (1.5 s), Exploit Tree, node details and purchase. |
+| `components/exploit_tree.gd` | Tree canvas: node labels + requirement lines; drag to pan, pinch / wheel / +- to zoom; taps hit-tested by the control. |
+| `screens/more_screen.tscn` + `screens/more/*.gd` | Chips for Stats, Badges, Settings, Diagnostics panes (built in code). |
+| `dialogs/*.gd` (`ModalBase`) | Welcome Back (count-up), load failed (retry / import / start fresh), import (paste or file, preview, confirm). |
+| `backup_banner.gd` | Backup reminder: export, later (snooze), dismiss. |
+| `components/hold_button.gd`, `ui_build.gd` | Hold-to-confirm button; small widget factories for code-built UI. |
 | `ui_format.gd`, `glyphs.gd` | Locale-aware numbers/durations, console line and upgrade texts; ASCII rig glyphs. |
 
-Language: the device language if it is `en` or `it`, otherwise English (a setting arrives in
-Phase 4). All text goes through translation keys in `i18n/strings.csv`; keys are never built
+Settings (`GameSettings`) are applied by `main.gd`: language (Auto = the device language if it is
+`en` or `it`, otherwise English), number notation (`UiFormat.mode`), text size and High Contrast
+(the theme is rebuilt with `ThemeBuilder.build(palette, scale)`), Battery Saver (30 FPS cap and
+low-processor mode). Reduce Motion is read by animated widgets. Audio, haptics and CRT values are
+stored for Phase 6. All text goes through translation keys in `i18n/strings.csv`; keys are never built
 dynamically, so `validate_data.gd` can check that every key used in `src/` exists and that
 none is unused.
 

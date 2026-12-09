@@ -82,13 +82,17 @@ gain      = idle_rate * effective * min(0.5 + offline_efficiency effects, 1.0)
 
 `idle_rate` is the production rate without temporary buffs: overclock and buffs are paused while
 the app is closed and their timers do not advance. Applied on load (from `saved_at_unix`) and on
-resume from the background (from the pause time). The Welcome Back screen comes in Phase 3.
+resume from the background (from the pause time). Absences of at least `ui.welcome_back_min_s`
+(60 s) open the Welcome Back screen (time away, gain with a count-up, cap and efficiency, paused
+boosts); shorter ones show a toast.
 
 ## Onboarding and disclosure (`src/core/disclosure.gd`)
 
 First launch plays the boot sequence (about 15 s, tap to skip). Only the Terminal exists at first;
 Rigs unlocks at `ui.unlock_rigs_lifetime_hashes` (15) lifetime hashes, Upgrades after
-`ui.unlock_upgrades_rigs_owned` (1) rig. Each unlock adds a console line and a toast. One-time
+`ui.unlock_upgrades_rigs_owned` (1) rig, Exploits when the first prestige becomes available (or
+after any prestige), More (Stats & Badges, Settings, Diagnostics) after the first badge, which
+is the first rig. Operations arrive in Phase 5. Each unlock adds a console line and a toast. One-time
 hints: "hold EXECUTE to auto-tap" (after 12 taps in a session, until the first hold) and
 "long-press an upgrade for details" (until the first long-press).
 
@@ -100,7 +104,58 @@ hints: "hold EXECUTE to auto-tap" (after 12 taps in a session, until the first h
   production, the cheapest.
 - **Next goal**: the first rig never bought, with the time to afford it at the current rate.
 
+## Badges (`data/achievements.json`, 68)
+
+Rig counts (1, 25, 100 per rig), lifetime hashes (1e3 ... 1e33), taps, events caught, operations,
+prestiges, play time, offline hours, plus 8 secrets: Touch Grass (72 h away), Sleepless (open at
+4 AM), Panic Button (prestige within `prestige.panic_window_s` of it becoming available), Hoarder
+(`secrets.hoarder_run_hashes` in a run with no upgrades), Minimalist (`secrets.minimalist_run_hashes`
+with only Burner Laptops), Full Throttle (overclock during a production frenzy), Ghost in the Logs
+(`secrets.ghost_streak` events missed in a row), Jackpot (a free rig from an event). Names and
+descriptions are templates filled from the condition (`{rig}`, `{count}`, `{hours}`). Each badge
+adds +1% to the additive pool and is permanent.
+
+## Prestige: Wipe & Reinstall (`src/core/prestige.gd`)
+
+`zd_gain = floor((run_hashes / prestige.base) ^ prestige.exponent)` (1e12, 0.5). Resets hashes,
+rigs, revealed rigs, upgrades, buffs, overclock and the event timer; keeps credits, Zero-Days,
+exploits, badges, stats, flags (tabs, hints) and settings. Unspent Zero-Days add +1% each to the
+additive pool; installing exploits spends them. The Exploits tab shows the preview (gain, new
+total, multiplier change, next Zero-Day threshold) and needs a 1.5 s hold.
+
+## Exploit Tree (`data/exploits.json`, 30 nodes)
+
+Three branches of ten (Brute Force, Social Engineering, Persistence), costs 1-21 Zero-Days
+(Fibonacci), each node requiring its parent. Persistence reaches an offline cap of 24 h
+(4 + 4 + 4 + 12) and 100% offline efficiency, cron jobs for all tiers, +1 operation slot and the
+`buy_max_default` unlock.
+
+## Intrusion events (`data/events.json`, `src/core/event_director.gd`)
+
+First event after 90 s, then every U(180, 420) s times `event_interval_mult`; each lasts 12 s; one
+at a time; the countdown only runs while the app is in the foreground with no modal open and the
+boot finished. Rewards by weight: lump sum 45% (60-300 s of idle production, at least 20 taps),
+production frenzy 30% (x7 for 30 s), tap frenzy 15% (x20 for 15 s), free rig 5% (+1 of a random
+owned tier 2+ rig), data cache 5% (1-3 Credits once lifetime reaches
+`operations.unlock_lifetime_hashes`). Rewards that cannot apply fall back to a lump sum. A repeated
+frenzy refreshes instead of stacking. `event_reward_mult` scales lump sums, credits and frenzy
+durations.
+
+## Cron jobs (`src/core/auto_buy.gd`)
+
+Every `auto_buy.interval_s` of active play, each automated rig buys one unit if it costs at most
+`auto_buy.max_spend_fraction` (25%) of current hashes.
+
+## Settings
+
+Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA palette on black),
+Battery Saver, audio volumes and mute, haptics, CRT intensity and per-effect toggles (the last
+three groups are stored now and used in Phase 6), export/import, reset (button, then a 3 s hold;
+old files are kept in an `unreadable_<time>` folder), version and build, credits, repository link.
+Settings live in `settings.json` next to the saves, so importing a save never changes them.
+
 ## Known limitations
 
-- Prestige, events, operations, badges: later phases.
+- Operations, Credits spending, Black Market, story beats: Phase 5. Audio, haptics, CRT: Phase 6.
+- The active event icon is not saved: closing the app while one is on screen loses it.
 - `auto_buy` cron jobs do not act offline in v1 (brief 7.4).

@@ -61,6 +61,36 @@ public repository: all items passed.
 - [x] iPhone: nothing under the Dynamic Island or the home indicator; buttons easy to hit.
 - [x] The first hour feels right: nothing important takes much longer than the "Next" estimate.
 
+## Phase 4: meta systems
+
+On Windows first, then on the iPhone. Debug builds (Windows editor runs) have a "Debug tools"
+section at the bottom of MORE → DIAG (+1 h of production, 1 h time warp, make prestige
+available, trigger an event, unlock tabs); the release IPA does not.
+
+- [ ] Overclock: tapping fills the meter; at 100% the button pulses (not with Reduce Motion);
+      activating gives x3 (rate in the top bar), then a cooldown countdown.
+- [ ] Intrusion events: first one about 90 s after starting (not during the boot sequence or
+      with a dialog open); it disappears after about 12 s; tapping it gives a reward (toast and
+      console line).
+- [ ] MORE appears after the first rig; STATS update live; BADGES shows progress bars and `???`
+      for secrets; each new badge shows a toast without interrupting tapping.
+- [ ] EXPLOITS appears when the first Zero-Day is reachable; the preview shows gain, new total and
+      multiplier; holding WIPE & REINSTALL for 1.5 s resets the run (releasing early cancels).
+- [ ] After the reset: hashes, rigs and upgrades are gone; badges, Zero-Days and tabs remain.
+- [ ] Exploit Tree: drag to pan, pinch (iPhone) or +/- to zoom, tap a node for details, INSTALL
+      spends Zero-Days and the bonus explanation updates.
+- [ ] Kill and relaunch after a prestige and an exploit purchase: everything is still there.
+- [ ] Welcome Back: background the app (or close it) for more than a minute; the screen shows time
+      away, the gain counting up (tap skips it) and the cap/efficiency explanation.
+- [ ] Settings: language EN/IT/Auto, number notation, text size, High Contrast, Reduce Motion,
+      Battery Saver all apply immediately and survive a relaunch.
+- [ ] Export copies a NR1 string (toast) and writes `nullroute_export.txt` in Files; Import → PASTE
+      or FROM FILE → CHECK shows the preview; REPLACE restores it.
+- [ ] Reset save: RESET SAVE, then hold 3 s; a new game starts; the old files are in an
+      `unreadable_<time>` folder in Files.
+- [ ] Diagnostics: values update; COPY DIAGNOSTICS puts useful text in the clipboard.
+- [ ] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
