@@ -8,7 +8,7 @@ A hacker-themed idle/incremental game for iPhone. You are an unnamed process tha
 forgotten server: absorb hardware, crack fictional corporate vaults, and grow from a burner laptop
 into a rogue AI core. Terminal-noir, phosphor-green, no ads, no purchases, no network, no tracking.
 
-> **Status:** early development (Phases 0-3: foundations, core simulation, saves, core UI). Everything in the game is fictional.
+> **Status:** early development (Phases 0-5: foundations, core simulation, saves, core UI, meta systems, Operations and Black Market). Everything in the game is fictional.
 
 ## Tech
 

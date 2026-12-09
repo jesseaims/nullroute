@@ -9,7 +9,7 @@ su un server dimenticato: assorbi hardware, forzi i caveau di corporation immagi
 un portatile usa-e-getta a un'IA ribelle. Estetica terminal-noir verde fosforo, niente pubblicità,
 niente acquisti, niente rete, niente tracciamento.
 
-> **Stato:** sviluppo iniziale (Fasi 0-3: fondamenta, simulazione, salvataggi, interfaccia). Tutto nel gioco è inventato.
+> **Stato:** sviluppo iniziale (Fasi 0-5: fondamenta, simulazione, salvataggi, interfaccia, sistemi meta, Operazioni e Black Market). Tutto nel gioco è inventato.
 
 ## Tecnologia
 

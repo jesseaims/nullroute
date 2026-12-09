@@ -96,6 +96,33 @@ persistence) were checked on Windows only; on the iPhone they wait for a natural
 - [ ] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
       *(Not seen yet: it appears only 5 days after the last export.)*
 
+## Phase 5: Operations, Black Market, story
+
+On Windows first, then on the iPhone. DIAG debug tools (debug builds only) add "+500 credits";
+the 1 h time warp also moves running operations forward.
+
+- [ ] OPS appears at 1M lifetime hashes (toast); the top bar shows Credits and Zero-Days.
+- [ ] Pick a target and a duration: cost, reward, time and loot chance update; LAUNCH pays the
+      hashes and the slot shows a progress bar and the time left. With all slots busy the button
+      says so.
+- [ ] Start a 5-minute operation, **close the app completely** (swipe it away) and reopen after
+      more than 5 minutes: Welcome Back says "1 operations finished", the console and a toast
+      announce it, the OPS tab shows a badge, and COLLECT (pulsing) pays the Credits.
+- [ ] Start a 30-minute operation, background the app (no kill) for a while, come back: the time
+      left has gone down by the real time away.
+- [ ] Kill and relaunch with an operation still running: it is still there with the right time
+      left.
+- [ ] MORE → MARKET: Credits shown; TRY shows a theme for a few seconds and goes back; BUY spends
+      Credits and switches to the theme; USE switches between owned themes; the theme survives a
+      relaunch. Check that each theme (Paper especially) is readable everywhere.
+- [ ] Spare Botnet adds a slot; Rented Botnet is locked until Spare Botnet is owned; Time Capsule
+      adds about 1 h of production (console line).
+- [ ] Wipe & Reinstall with a running operation: the preview warns that it will be cancelled;
+      Credits, themes and Black Market items remain.
+- [ ] Story lines appear (blue-ish) as milestones are reached, typed out letter by letter; a tap
+      on the console shows the whole line; Reduce Motion shows them at once.
+- [ ] Italian: OPS, MARKET and the story lines are translated.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)

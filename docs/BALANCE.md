@@ -56,6 +56,13 @@ Strategies run on the pure core with a virtual clock (1 s steps, no real waiting
    `tools/gen_upgrades.gd`), global constants in `data/balance.json`.
 3. Re-run until every target is `ok`, then commit data and report numbers together.
 
+## Phase 5 note
+
+The simulator does not run Operations or the Black Market. Operations cost a fixed number of
+seconds of production and pay Credits, which buy only cosmetics, two extra slots, a smaller
+overclock cooldown and Time Capsules (one hour of idle production each). None of them change the
+hash pacing targets enough to matter, so the Phase 4 numbers below still stand.
+
 ## Current status (Phase 4)
 
 Active, 5 taps/s, with badges: first rig 0:03, 3 rigs 0:17, tier 3 4:55, tier 5 17:29, tier 6

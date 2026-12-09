@@ -46,7 +46,7 @@ Badges will contribute to `global_add` when achievements land (Phase 4).
 
 ## Effects (`src/core/effects.gd`)
 
-All upgrades (and later exploits, badges, black-market items) are lists of effects folded into
+All upgrades (and exploits, badges, Black Market items) are lists of effects folded into
 one `EffectTotals`. Types: `gen_mult`, `global_mult`, `global_add`, `tap_add`, `tap_mult`,
 `tap_rate_pct`, `cost_mult` (rig or `all`), `offline_cap_hours`, `offline_efficiency`,
 `event_interval_mult`, `event_reward_mult`, `overclock_power`, `overclock_duration`,
@@ -146,6 +146,62 @@ durations.
 Every `auto_buy.interval_s` of active play, each automated rig buys one unit if it costs at most
 `auto_buy.max_spend_fraction` (25%) of current hashes.
 
+## Operations (`data/operations.json`, `src/core/operations.gd`)
+
+Unlock at `operations.unlock_lifetime_hashes` (1e6 lifetime hashes; this also opens the OPS tab).
+Eight fictional targets, each unlocked by its own lifetime-hashes threshold (1e6 to 1e20), each
+with four tiers:
+
+| Tier | Duration | Cost (seconds of idle production) | Credits (x target multiplier) | Loot chance |
+|---|---|---|---|---|
+| 1 | 5 min | 120 | 5 | 3% |
+| 2 | 30 min | 600 | 30 | 8% |
+| 3 | 2 h | 2400 | 140 | 20% |
+| 4 | 8 h | 9000 | 600 | 40% |
+
+Target multipliers: 1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 6.5 (rounded Credits are stored in the data).
+
+```
+slots  = clamp(operations.base_slots (1) + op_slots, 1, operations.max_slots (4))
+cost   = max(idle_rate, operations.min_cost_rate) * cost_rate_seconds     (hashes, paid at start)
+reward = max(round(reward_credits * op_reward_mult), 1)                   (Credits, on collect)
+```
+
+An operation stores `started_at_unix` and `ends_at_unix` and finishes on the **wall clock**, so it
+keeps running while the app is closed. A clock set backwards never shows more than the full
+duration and never finishes early. Finished operations are announced once (console line, toast,
+badge on the OPS tab) and counted in the Welcome Back report; Credits arrive only on COLLECT.
+Each collect rolls the tier's loot chance (injected RNG) for a **theme fragment**;
+`operations.fragments_per_theme` (5) fragments unlock the next locked theme in shop order. No
+roll happens once every theme is owned. Prestige cancels running operations and keeps finished
+ones (the preview says how many it would cancel).
+
+## Black Market (`data/black_market.json`, `src/core/black_market.gd`)
+
+Bought with Credits, kept across prestiges. Reached from MORE → MARKET once OPS is unlocked.
+
+| Item | Kind | Price | Effect |
+|---|---|---|---|
+| Amber CRT, Ice Blue, Magenta Synthwave, Paper | theme | 150, 200, 300, 400 | Cosmetic palette (all WCAG AA). TRY previews for 8 s. |
+| Spare Botnet | upgrade | 250 | `op_slots` +1 |
+| Rented Botnet | upgrade (needs Spare Botnet) | 1000 | `op_slots` +1 |
+| Liquid Coolant | upgrade | 400 | `overclock_cooldown_mult` x0.8 |
+| Time Capsule | consumable | 60 | `idle_rate * 3600` hashes at once; buyable again |
+
+Upgrade items are folded into the Simulation totals like upgrades and exploits. The equipped theme
+is `GameState.active_theme` (empty = Phosphor, always owned); High Contrast still overrides it.
+App icon variants were **skipped**: alternate icons need native iOS code (`setAlternateIconName`)
+that Godot does not expose without a plugin, and adding addons needs the owner's approval.
+
+## Story beats (`data/story.json`, `src/core/story.gd`)
+
+40 one-line console messages (en/it) with ordinary conditions (taps, rigs, lifetime hashes,
+events, operations, prestiges, the first exploit, play time, longest absence). Checked in the
+discovery tick; seen ids are stored in `flags.story_seen`. The first check on an older save marks
+every beat already earned as seen and shows only the last one. The newest console line is typed
+out at 60 characters/s (a tap shows it at once; off with Reduce Motion); story lines use the
+theme's `info` color.
+
 ## Settings
 
 Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA palette on black),
@@ -156,6 +212,7 @@ Settings live in `settings.json` next to the saves, so importing a save never ch
 
 ## Known limitations
 
-- Operations, Credits spending, Black Market, story beats: Phase 5. Audio, haptics, CRT: Phase 6.
+- Audio, haptics, CRT: Phase 6.
+- Credits are earned only from Operations and the rare data-cache event reward.
 - The active event icon is not saved: closing the app while one is on screen loses it.
 - `auto_buy` cron jobs do not act offline in v1 (brief 7.4).

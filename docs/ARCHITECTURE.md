@@ -46,6 +46,10 @@ src/ui/        scenes that render state and call GameService
 | `event_director.gd` | `EventDirector` | Intrusion events with an injected RNG: timing, one at a time, weighted rewards. |
 | `auto_buy.gd` | `AutoBuy` | Cron jobs from `auto_buy` effects (active play only). |
 | `game_settings.gd` | `GameSettings` | Player preferences with validation (stored apart from the save). |
+| `content/operation_def.gd`, `content/market_item_def.gd`, `content/story_beat_def.gd` | `OperationDef`, `MarketItemDef`, `StoryBeatDef` | Parsed Operation targets, Black Market items and story beats. |
+| `operations.gd` | `Operations` | Slots, cost, reward, wall-clock progress, collect with loot (injected RNG), offline count, prestige handling. |
+| `black_market.gd` | `BlackMarket` | Item status and purchase, theme ownership/equip, loot fragments, Time Capsule. |
+| `story.gd` | `Story` | One-time story beats (seen ids in `GameState.flags`). |
 
 ### Caching and the tick
 

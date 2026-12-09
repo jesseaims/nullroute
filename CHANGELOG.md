@@ -7,6 +7,11 @@ All notable changes to this project are documented here. Format based on
 ## [Unreleased]
 
 ### Added
+- Phase 5 economy: OPS tab with 8 fictional targets x 4 durations (5 min to 8 h) that run on the
+  wall clock, also while the app is closed, and pay Credits on collect; up to 4 slots; theme
+  fragments as loot. Black Market in MORE: 4 new themes (Amber CRT, Ice Blue, Magenta Synthwave,
+  Paper) with try/buy/equip, two extra slots, Liquid Coolant, Time Capsule. 40 story beats typed
+  out in the Terminal. Credits and Zero-Days in the top bar; finished operations in Welcome Back.
 - Phase 4 meta systems: 68 badges (8 secret, +1% production each), Wipe & Reinstall prestige
   with preview and hold-to-confirm, 30-node Exploit Tree (pan/zoom), intrusion events with
   weighted rewards, overclock UI, cron-job auto-buy, Welcome Back screen, MORE tab (stats,
@@ -32,3 +37,6 @@ All notable changes to this project are documented here. Format based on
 - iOS workflow on macOS producing an unsigned `.ipa` for sideloading.
 - Procedurally generated app icon (`tools/gen_icons.gd`).
 - Docs: `CLAUDE.md`, `docs/IOS_BUILD.md`, `docs/QA_CHECKLIST.md`, `docs/ARCHITECTURE.md`.
+
+### Changed
+- Phosphor theme: the dim text color is now `#5E886C` (contrast 4.66:1, WCAG AA).
