@@ -29,7 +29,20 @@
   },
   "prestige": {
     "base": "1e12",
-    "exponent": 0.5
+    "exponent": 0.5,
+    "panic_window_s": 120
+  },
+  "operations": {
+    "unlock_lifetime_hashes": "1e6"
+  },
+  "auto_buy": {
+    "interval_s": 1,
+    "max_spend_fraction": 0.25
+  },
+  "secrets": {
+    "ghost_streak": 10,
+    "hoarder_run_hashes": "1e9",
+    "minimalist_run_hashes": "1e6"
   },
   "simulation": {
     "step_s": 0.1,

@@ -1,0 +1,55 @@
+extends GutTest
+
+
+func test_round_trip() -> void:
+	var settings := GameSettings.new()
+	settings.language = "it"
+	settings.number_format = "scientific"
+	settings.text_size = "l"
+	settings.reduce_motion = true
+	settings.master_volume = 0.3
+	settings.effects["rain"] = false
+	var back: GameSettings = GameSettings.from_dict(
+		JSON.parse_string(JSON.stringify(settings.to_dict()))
+	)
+	assert_eq(back.to_dict(), settings.to_dict())
+
+
+func test_invalid_values_keep_defaults() -> void:
+	var back: GameSettings = (
+		GameSettings
+		. from_dict(
+			{
+				"language": "klingon",
+				"text_size": 3,
+				"reduce_motion": "yes",
+				"master_volume": 7,
+				"sfx_volume": -1,
+				"effects": {"rain": "no", "glitch": false},
+			}
+		)
+	)
+	assert_eq(back.language, "auto")
+	assert_eq(back.text_size, "m")
+	assert_false(back.reduce_motion)
+	assert_eq(back.master_volume, 1.0, "clamped")
+	assert_eq(back.sfx_volume, 0.0, "clamped")
+	assert_true(back.effects["rain"])
+	assert_false(back.effects["glitch"])
+	assert_eq(GameSettings.from_dict(null).to_dict(), GameSettings.new().to_dict())
+
+
+func test_resolved_language_and_number_mode() -> void:
+	var settings := GameSettings.new()
+	assert_eq(settings.resolved_language("it"), "it")
+	assert_eq(settings.resolved_language("de"), "en")
+	settings.language = "en"
+	assert_eq(settings.resolved_language("it"), "en")
+	settings.number_format = "engineering"
+	assert_eq(settings.number_mode(), NumberFormat.Mode.ENGINEERING)
+
+
+func test_cycle() -> void:
+	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "m"), "l")
+	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "l"), "s")
+	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "bogus"), "s")

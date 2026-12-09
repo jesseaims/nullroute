@@ -1,6 +1,6 @@
 class_name Simulation
 extends RefCounted
-## Game rules applied to a GameState: production, taps, purchases, buffs, overclock.
+## Game rules applied to a GameState: production, taps, purchases, buffs, overclock, exploits.
 ##
 ## Production math (single source of truth):
 ##   prod_g         = owned_g * base_prod_g * milestone_mult_g * gen_mult_g * synergy_g
@@ -14,6 +14,7 @@ extends RefCounted
 ## buffs starting or ending). The tick never loops over upgrades and allocates nothing.
 
 enum UpgradeStatus { HIDDEN, TEASED, AVAILABLE, OWNED }
+enum ExploitStatus { LOCKED, AVAILABLE, OWNED }
 
 var content: ContentDB
 var state: GameState
@@ -221,6 +222,38 @@ func buy_upgrade(upgrade_id: String) -> bool:
 	return true
 
 
+## Exploit Tree node state: owned, available (requirements met) or locked.
+func exploit_status(exploit_id: String) -> ExploitStatus:
+	if state.exploits.has(exploit_id):
+		return ExploitStatus.OWNED
+	var node: ExploitDef = content.exploit(exploit_id)
+	if node == null or not Conditions.all_met(node.requires, state, custom_conditions):
+		return ExploitStatus.LOCKED
+	return ExploitStatus.AVAILABLE
+
+
+## True when the node is available and enough unspent Zero-Days are left.
+func can_buy_exploit(exploit_id: String) -> bool:
+	if exploit_status(exploit_id) != ExploitStatus.AVAILABLE:
+		return false
+	return state.zero_days >= content.exploit(exploit_id).cost
+
+
+## Buys an Exploit Tree node with Zero-Days (they stop counting for the unspent bonus).
+func buy_exploit(exploit_id: String) -> bool:
+	if not can_buy_exploit(exploit_id):
+		return false
+	state.zero_days -= content.exploit(exploit_id).cost
+	state.exploits[exploit_id] = true
+	_dirty = true
+	return true
+
+
+## Re-checks which rigs are revealed (after a reset or a state change).
+func refresh_reveals() -> void:
+	_check_reveals()
+
+
 ## Starts overclock if the meter is full and no cooldown runs.
 func activate_overclock() -> bool:
 	if not Overclock.activate(state, content.balance, totals()):
@@ -243,6 +276,11 @@ func _refresh() -> void:
 		var upg: UpgradeDef = content.upgrade(upgrade_id)
 		if upg != null:
 			effect_lists.append(upg.effects)
+	for exploit_id: String in state.exploits:
+		var node: ExploitDef = content.exploit(exploit_id)
+		if node != null:
+			effect_lists.append(node.effects)
+	effect_lists.append(Achievements.bonus_effects(state, content))
 	_totals = Effects.aggregate(effect_lists)
 	_base_rate = _compute_base_rate(_totals, "", 0)
 	_rate = _compute_rate(_totals, _base_rate)

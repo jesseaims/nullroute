@@ -6,8 +6,10 @@ extends RefCounted
 const TAB_TERMINAL: String = "terminal"
 const TAB_RIGS: String = "rigs"
 const TAB_UPGRADES: String = "upgrades"
-## Display order of the tabs (more arrive in Phases 4-5).
-const TAB_ORDER: PackedStringArray = [TAB_TERMINAL, TAB_RIGS, TAB_UPGRADES]
+const TAB_EXPLOITS: String = "exploits"
+const TAB_MORE: String = "more"
+## Display order of the tabs (Operations arrive in Phase 5).
+const TAB_ORDER: PackedStringArray = [TAB_TERMINAL, TAB_RIGS, TAB_UPGRADES, TAB_EXPLOITS, TAB_MORE]
 
 const FLAG_TABS: String = "tabs_unlocked"
 const FLAG_HINTS: String = "hints_seen"
@@ -76,6 +78,10 @@ static func _condition_met(state: GameState, balance: Balance, tab: String) -> b
 			for rig_id: String in state.generators:
 				rigs += state.generators[rig_id]
 			return rigs >= int(balance.get_float("ui.unlock_upgrades_rigs_owned"))
+		TAB_EXPLOITS:
+			return state.prestiges > 0 or bool(state.flags.get(Prestige.FLAG_EVER_READY, false))
+		TAB_MORE:
+			return not state.achievements.is_empty()
 	return false
 
 
