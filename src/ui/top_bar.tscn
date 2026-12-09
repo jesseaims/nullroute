@@ -25,6 +25,13 @@ theme_type_variation = &"AccentLabel"
 text = "0/s"
 horizontal_alignment = 1
 
+[node name="CurrencyLabel" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+
 [node name="DetailsLabel" type="Label" parent="Rows"]
 unique_name_in_owner = true
 visible = false

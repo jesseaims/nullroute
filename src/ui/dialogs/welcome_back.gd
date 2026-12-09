@@ -33,6 +33,10 @@ func show_report(report: Dictionary) -> void:
 	if buffs > 0:
 		var text: String = tr("UI_WB_BUFFS_PAUSED").format({"count": buffs})
 		content.add_child(UiBuild.label(text, ThemeBuilder.DIM_LABEL))
+	var ops: int = int(report.get("operations_finished", 0))
+	if ops > 0:
+		var ops_text: String = tr("UI_WB_OPERATIONS").format({"count": ops})
+		content.add_child(UiBuild.label(ops_text, ThemeBuilder.ACCENT_LABEL, true))
 	content.add_child(UiBuild.button(tr("UI_CONTINUE"), close))
 	_elapsed_s = 0.0
 	_counting = not GameService.settings.reduce_motion

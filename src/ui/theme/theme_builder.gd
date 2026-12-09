@@ -168,6 +168,8 @@ static func color_for_kind(colors: Dictionary, kind: String) -> Color:
 			return colors["accent"]
 		ConsoleLog.KIND_WARNING:
 			return colors["warning"]
+		ConsoleLog.KIND_STORY:
+			return colors["info"]
 	return colors["text"]
 
 

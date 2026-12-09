@@ -1,6 +1,7 @@
 class_name TopBar
 extends PanelContainer
-## Persistent top bar: hashes (big) and rate; tapping it toggles detailed stats (brief 8.2).
+## Persistent top bar: hashes (big), rate, and Credits and Zero-Days once the player has any;
+## tapping it toggles detailed stats (brief 8.2).
 
 const REFRESH_INTERVAL_S: float = 0.1
 
@@ -8,6 +9,7 @@ var _refresh_s: float = 0.0
 
 @onready var _hashes_label: Label = %HashesLabel
 @onready var _rate_label: Label = %RateLabel
+@onready var _currency_label: Label = %CurrencyLabel
 @onready var _details_label: Label = %DetailsLabel
 
 
@@ -34,6 +36,12 @@ func refresh() -> void:
 	var state: GameState = GameService.state
 	_set_text(_hashes_label, UiFormat.big(state.hashes))
 	_set_text(_rate_label, UiFormat.rate(GameService.sim.rate()))
+	var currencies: bool = state.credits > 0 or state.zero_days > 0 or state.prestiges > 0
+	currencies = currencies or Disclosure.is_unlocked(state, Disclosure.TAB_OPS)
+	_currency_label.visible = currencies
+	if currencies:
+		var values: Dictionary = {"credits": state.credits, "zero_days": state.zero_days}
+		_set_text(_currency_label, tr("UI_TOP_CURRENCIES").format(values))
 	if not _details_label.visible:
 		return
 	var lines: PackedStringArray = [

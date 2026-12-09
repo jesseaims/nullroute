@@ -14,6 +14,8 @@ const HINT_OVERCLOCK: String = "overclock_ready"
 ## Overclock button pulse when ready (skipped with Reduce Motion).
 const PULSE_SPEED: float = 5.0
 const PULSE_DEPTH: float = 0.35
+## Typewriter speed of the newest console line (skipped by a tap and by Reduce Motion).
+const TYPE_CHARS_PER_S: float = 60.0
 
 var _holding: bool = false
 var _held_s: float = 0.0
@@ -23,6 +25,8 @@ var _quick_buy: Dictionary = {}
 var _refresh_s: float = 0.0
 var _advice_s: float = ADVICE_INTERVAL_S
 var _pulse_t: float = 0.0
+## Characters shown while the newest line is typed out; -1 when everything is shown.
+var _typed: float = -1.0
 
 @onready var _console: RichTextLabel = %Console
 @onready var _next_goal_label: Label = %NextGoalLabel
@@ -42,7 +46,8 @@ func _ready() -> void:
 	_execute_button.button_down.connect(_on_execute_down)
 	_execute_button.button_up.connect(_on_execute_up)
 	_quick_buy_button.pressed.connect(_on_quick_buy)
-	Events.console_line.connect(func(_entry: Dictionary) -> void: redraw_console())
+	Events.console_line.connect(func(_entry: Dictionary) -> void: redraw_console(true))
+	_console.gui_input.connect(_on_console_input)
 	Events.state_replaced.connect(refresh)
 	Events.settings_changed.connect(redraw_console, CONNECT_DEFERRED)
 	redraw_console()
@@ -67,6 +72,7 @@ func _process(delta: float) -> void:
 				_hint_label.hide()
 	if not is_visible_in_tree():
 		return
+	_type_out(delta)
 	_animate_overclock(delta)
 	_refresh_s += delta
 	_advice_s += delta
@@ -127,14 +133,37 @@ func _on_overclock() -> void:
 
 
 ## Rebuilds the console text from GameService.console.
-func redraw_console() -> void:
+## Redraws the log; with `type_last` the newest line is typed out letter by letter.
+func redraw_console(type_last: bool = false) -> void:
 	var lines: PackedStringArray = []
+	var last_length: int = 0
 	for entry: Dictionary in GameService.console.entries():
 		var kind: String = str(entry["kind"])
 		var color: Color = ThemeBuilder.color_for_kind(ThemeBuilder.current_colors, kind)
-		var text: String = UiFormat.console_line(entry).replace("[", "[lb]")
-		lines.append("[color=#%s]> %s[/color]" % [color.to_html(false), text])
+		var plain: String = "> " + UiFormat.console_line(entry)
+		last_length = plain.length()
+		lines.append("[color=#%s]%s[/color]" % [color.to_html(false), plain.replace("[", "[lb]")])
 	_console.text = "\n".join(lines)
+	_typed = -1.0
+	if type_last and is_visible_in_tree() and not GameService.settings.reduce_motion:
+		_typed = float(maxi(_console.get_total_character_count() - last_length, 0))
+	_console.visible_characters = int(_typed)
+
+
+func _type_out(delta: float) -> void:
+	if _typed < 0.0:
+		return
+	_typed += delta * TYPE_CHARS_PER_S
+	if _typed >= _console.get_total_character_count():
+		_typed = -1.0
+	_console.visible_characters = int(_typed)
+
+
+func _on_console_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null and click.pressed and _typed >= 0.0:
+		_typed = -1.0
+		_console.visible_characters = -1
 
 
 func _on_execute_down() -> void:

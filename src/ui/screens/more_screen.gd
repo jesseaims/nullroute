@@ -1,6 +1,7 @@
 class_name MoreScreen
 extends VBoxContainer
-## MORE tab (brief 8.2): Stats, Badges, Settings and Diagnostics behind a row of chips.
+## MORE tab (brief 8.2): Stats, Badges, Black Market, Settings and Diagnostics behind a row of
+## chips. The Black Market chip appears once Operations (and so Credits) are unlocked.
 
 signal import_requested
 signal toast_requested(text: String)
@@ -8,6 +9,7 @@ signal toast_requested(text: String)
 const REFRESH_INTERVAL_S: float = 0.5
 const PANE_STATS: String = "stats"
 const PANE_BADGES: String = "badges"
+const PANE_MARKET: String = "market"
 const PANE_SETTINGS: String = "settings"
 const PANE_DIAGNOSTICS: String = "diagnostics"
 
@@ -29,9 +31,14 @@ func _ready() -> void:
 	diagnostics.toast_requested.connect(func(text: String) -> void: toast_requested.emit(text))
 	_add_pane(PANE_STATS, "UI_PANE_STATS", StatsPane.new())
 	_add_pane(PANE_BADGES, "UI_PANE_BADGES", BadgesPane.new())
+	var market := MarketPane.new()
+	market.toast_requested.connect(func(text: String) -> void: toast_requested.emit(text))
+	_add_pane(PANE_MARKET, "UI_PANE_MARKET", market)
 	_add_pane(PANE_SETTINGS, "UI_PANE_SETTINGS", settings)
 	_add_pane(PANE_DIAGNOSTICS, "UI_PANE_DIAGNOSTICS", diagnostics)
 	visibility_changed.connect(_on_visibility_changed)
+	Events.state_replaced.connect(_update_chips)
+	_update_chips()
 	show_pane(PANE_STATS)
 
 
@@ -71,10 +78,18 @@ func _add_pane(pane: String, key: String, node: Control) -> void:
 	_panes[pane] = node
 
 
+func _update_chips() -> void:
+	var market: bool = Disclosure.is_unlocked(GameService.state, Disclosure.TAB_OPS)
+	_chips[PANE_MARKET].visible = market
+	if not market and _current == PANE_MARKET:
+		show_pane(PANE_STATS)
+
+
 func _refresh_current() -> void:
 	_panes[_current].call("refresh")
 
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
+		_update_chips()
 		_refresh_current()

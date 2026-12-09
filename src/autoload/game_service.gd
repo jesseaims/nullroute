@@ -26,6 +26,7 @@ var _discovery_s: float = 0.0
 var _revealed_count: int = 0
 var _auto_buy_s: float = 0.0
 var _prestige_ready_logged: bool = false
+var _loot_rng := RandomNumberGenerator.new()
 ## Reasons that currently block intrusion events (modals, boot sequence...).
 var _event_blockers: Dictionary[String, bool] = {}
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	director = EventDirector.new(content, rng)
+	_loot_rng.randomize()
 	replace_state(GameState.new())
 	Events.offline_progress.connect(_on_offline_progress)
 
@@ -108,6 +110,13 @@ func check_discoveries() -> void:
 	for tab: String in Disclosure.update(state, content.balance):
 		log_line("LOG_TAB_UNLOCKED", {"tab_key": tab_key(tab)}, ConsoleLog.KIND_SUCCESS)
 		Events.tab_unlocked.emit(tab)
+	for beat: StoryBeatDef in Story.check(state, content):
+		log_line(beat.key, {}, ConsoleLog.KIND_STORY)
+	for index: int in Operations.take_newly_finished(state, now_unix()):
+		var target: OperationDef = content.operation(str(state.operations[index]["target"]))
+		var key: String = target.name_key if target != null else ""
+		log_line("LOG_OP_FINISHED", {"target_key": key}, ConsoleLog.KIND_SUCCESS)
+		Events.operation_finished.emit(str(state.operations[index]["target"]))
 	# Rigs are revealed strictly in list order (Simulation._check_reveals).
 	var revealed: int = mini(state.revealed_generators.size(), content.generators.size())
 	for i: int in range(_revealed_count, revealed):
@@ -129,6 +138,8 @@ static func tab_key(tab: String) -> String:
 			return "TAB_RIGS"
 		Disclosure.TAB_UPGRADES:
 			return "TAB_UPGRADES"
+		Disclosure.TAB_OPS:
+			return "TAB_OPS"
 		Disclosure.TAB_EXPLOITS:
 			return "TAB_EXPLOITS"
 		Disclosure.TAB_MORE:
@@ -209,6 +220,73 @@ func prestige() -> int:
 	Events.prestiged.emit(gain)
 	Events.state_replaced.emit()
 	return gain
+
+
+## Wall-clock time (seconds since the Unix epoch). Operations run on it.
+static func now_unix() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
+## Starts an Operation (pays its hash cost); returns true on success.
+func start_operation(target_id: String, tier: int) -> bool:
+	if not Operations.start(sim, target_id, tier, now_unix()):
+		return false
+	var target: OperationDef = content.operation(target_id)
+	var values: Dictionary = {
+		"target_key": target.name_key, "time_s": Operations.duration_s(content, target_id, tier)
+	}
+	log_line("LOG_OP_STARTED", values)
+	Events.operation_started.emit(target_id, tier)
+	return true
+
+
+## Collects the finished Operation in slot `index`. Returns the report ({} when not finished).
+func collect_operation(index: int) -> Dictionary:
+	if index < 0 or index >= state.operations.size():
+		return {}
+	var target_id: String = str(state.operations[index]["target"])
+	var report: Dictionary = Operations.collect(sim, index, now_unix(), _loot_rng)
+	if report.is_empty():
+		return report
+	report["target"] = target_id
+	var target: OperationDef = content.operation(target_id)
+	var values: Dictionary = {"credits": report["credits"], "target_key": target.name_key}
+	log_line("LOG_OP_COLLECTED", values, ConsoleLog.KIND_SUCCESS)
+	if report["fragment"]:
+		var needed: int = int(content.balance.get_float("operations.fragments_per_theme"))
+		var theme_id: String = str(report["theme"])
+		if theme_id.is_empty():
+			var counts: Dictionary = {"count": state.theme_fragments, "needed": needed}
+			log_line("LOG_OP_FRAGMENT", counts, ConsoleLog.KIND_SUCCESS)
+		else:
+			var name_key: String = str(content.themes[theme_id]["name_key"])
+			log_line("LOG_THEME_UNLOCKED", {"theme_key": name_key}, ConsoleLog.KIND_SUCCESS)
+			Events.theme_unlocked.emit(theme_id)
+	Events.operation_collected.emit(report)
+	return report
+
+
+## Buys a Black Market item; returns true on success. A bought theme is equipped at once.
+func buy_market_item(item_id: String) -> bool:
+	var before: BigNum = state.hashes.copy()
+	if not BlackMarket.buy(sim, item_id):
+		return false
+	var item: MarketItemDef = content.market_item(item_id)
+	log_line("LOG_MARKET_BOUGHT", {"item_key": item.name_key}, ConsoleLog.KIND_SUCCESS)
+	if item.kind == MarketItemDef.KIND_CONSUMABLE:
+		log_line("LOG_TIME_CAPSULE", {"gain": state.hashes.sub(before)}, ConsoleLog.KIND_SUCCESS)
+	Events.market_item_bought.emit(item_id)
+	if item.kind == MarketItemDef.KIND_THEME:
+		equip_theme(item.theme)
+	return true
+
+
+## Equips an owned theme; returns true on success.
+func equip_theme(theme_id: String) -> bool:
+	if not BlackMarket.equip_theme(state, content, theme_id):
+		return false
+	Events.theme_changed.emit()
+	return true
 
 
 ## Replaces the settings and notifies listeners (SaveManager stores them).

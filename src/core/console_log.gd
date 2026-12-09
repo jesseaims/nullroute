@@ -7,6 +7,8 @@ const DEFAULT_CAPACITY: int = 50
 const KIND_INFO: String = "info"
 const KIND_SUCCESS: String = "success"
 const KIND_WARNING: String = "warning"
+## Story beats (typed out letter by letter in the Terminal).
+const KIND_STORY: String = "story"
 
 var capacity: int = DEFAULT_CAPACITY
 var _entries: Array[Dictionary] = []

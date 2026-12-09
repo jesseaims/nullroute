@@ -154,6 +154,8 @@ func test_finished_between_counts_offline_completions() -> void:
 	assert_eq(Operations.finished_between(_sim.state, NOW + 50, NOW + 150), 1)
 	assert_eq(Operations.finished_between(_sim.state, NOW + 50, NOW + 400), 2)
 	assert_eq(Operations.finished_between(_sim.state, NOW + 100, NOW + 400), 1)
+	assert_eq(Operations.finished_count(_sim.state, NOW + 150), 1)
+	assert_eq(Operations.finished_count(_sim.state, NOW + 400), 2)
 
 
 func test_prestige_drops_running_and_keeps_finished() -> void:

@@ -1,0 +1,86 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/ops_screen.gd" id="1_ops"]
+
+[node name="OpsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_ops")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="SlotsLabel" type="Label" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+
+[node name="Hint" type="Label" parent="Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "UI_OPS_HINT"
+autowrap_mode = 3
+
+[node name="SlotsBox" type="VBoxContainer" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="NewLabel" type="Label" parent="Scroll/Rows"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "UI_OPS_NEW"
+
+[node name="TargetsBox" type="VBoxContainer" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TargetDesc" type="Label" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="TiersBox" type="HBoxContainer" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailsLabel" type="Label" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="StartHost" type="VBoxContainer" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NextTargetLabel" type="Label" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="FragmentsLabel" type="Label" parent="Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/components/safe_area_container.gd" id="2_safe"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/screens/more_screen.tscn" id="11_more"]
 [ext_resource type="Script" path="res://src/ui/event_overlay.gd" id="12_event"]
 [ext_resource type="Script" path="res://src/ui/backup_banner.gd" id="13_banner"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/ops_screen.tscn" id="14_ops"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -74,6 +75,11 @@ visible = false
 layout_mode = 1
 
 [node name="UpgradesScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("6_upg")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="OpsScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("14_ops")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

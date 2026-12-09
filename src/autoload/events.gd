@@ -56,3 +56,24 @@ signal intrusion_expired
 signal intrusion_caught(report: Dictionary)
 @warning_ignore("unused_signal")
 signal settings_changed
+
+# Phase 5: Operations, Black Market, story.
+@warning_ignore("unused_signal")
+signal operation_started(target_id: String, tier: int)
+## An operation reached its end time (once per operation; it still waits to be collected).
+@warning_ignore("unused_signal")
+signal operation_finished(target_id: String)
+## Report from Operations.collect, plus "target".
+@warning_ignore("unused_signal")
+signal operation_collected(report: Dictionary)
+@warning_ignore("unused_signal")
+signal market_item_bought(item_id: String)
+## The equipped theme changed (purchase, equip or loot unlock).
+@warning_ignore("unused_signal")
+signal theme_changed
+## A theme became owned through loot fragments.
+@warning_ignore("unused_signal")
+signal theme_unlocked(theme_id: String)
+## Black Market "try": show `theme_id` for a few seconds without owning it.
+@warning_ignore("unused_signal")
+signal theme_preview_requested(theme_id: String)

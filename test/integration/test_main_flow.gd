@@ -74,9 +74,57 @@ func test_prestige_from_the_exploits_screen() -> void:
 
 func test_more_screen_panes_refresh() -> void:
 	var more: Node = _main.get_node("%MoreScreen")
-	for pane: String in ["stats", "badges", "settings", "diagnostics"]:
+	for pane: String in ["stats", "badges", "market", "settings", "diagnostics"]:
 		more.call("show_pane", pane)
 	assert_true(true, "every pane refreshed without errors")
+
+
+func test_ops_screen_starts_and_collects_an_operation() -> void:
+	var state: GameState = GameService.state
+	state.lifetime_hashes = BigNum.from_float(1e7)
+	state.hashes = BigNum.from_float(1e7)
+	GameService.check_discoveries()
+	assert_true(Disclosure.is_unlocked(state, Disclosure.TAB_OPS))
+	_main.call("_show_tab", Disclosure.TAB_OPS)
+	var ops: Node = _main.get_node("%OpsScreen")
+	ops.call("refresh")
+	var start: TapRow = ops.get("_start_row")
+	start.tapped.emit()
+	assert_eq(state.operations.size(), 1)
+	state.operations[0]["ends_at_unix"] = GameService.now_unix() - 1
+	ops.call("refresh")
+	var views: Array[Dictionary] = ops.get("_slot_views")
+	var collect: TapRow = views[0]["collect"]
+	assert_true(collect.visible)
+	collect.tapped.emit()
+	assert_eq(state.operations.size(), 0)
+	assert_gt(state.credits, 0)
+	# Leave OPS so after_each's state swap does not rebuild it while the scene is freed.
+	_main.call("_show_tab", Disclosure.TAB_TERMINAL)
+	await get_tree().process_frame
+
+
+func test_market_buys_and_equips_a_theme() -> void:
+	var state: GameState = GameService.state
+	state.lifetime_hashes = BigNum.from_float(1e7)
+	state.credits = 1000
+	GameService.check_discoveries()
+	var more: Node = _main.get_node("%MoreScreen")
+	_main.call("_show_tab", Disclosure.TAB_MORE)
+	more.call("show_pane", "market")
+	var pane: Node = more.get("_panes")["market"]
+	var cards: Dictionary = pane.get("_cards")
+	(cards["amber_crt"]["action"] as TapRow).tapped.emit()
+	assert_true(BlackMarket.owns_theme(state, "amber_crt"))
+	assert_eq(state.active_theme, "amber_crt", "a bought theme is equipped at once")
+	var amber: Dictionary = GameService.content.themes["amber_crt"]["colors"]
+	assert_eq(ThemeBuilder.current_colors["background"], amber["background"])
+	(cards["phosphor"]["action"] as TapRow).tapped.emit()
+	assert_eq(BlackMarket.active_theme(state, GameService.content), "phosphor")
+	(cards["paper"]["try"] as TapRow).tapped.emit()
+	var paper: Dictionary = GameService.content.themes["paper"]["colors"]
+	assert_eq(ThemeBuilder.current_colors["background"], paper["background"], "try previews")
+	assert_false(BlackMarket.owns_theme(state, "paper"))
 
 
 func test_batch_mode_exploit_sets_max_buy_mode() -> void:
@@ -90,7 +138,7 @@ func test_batch_mode_exploit_sets_max_buy_mode() -> void:
 
 func test_more_panes_let_drags_reach_the_scroll_container() -> void:
 	var more: Node = _main.get_node("%MoreScreen")
-	for pane: String in ["stats", "badges", "settings", "diagnostics"]:
+	for pane: String in ["stats", "badges", "market", "settings", "diagnostics"]:
 		more.call("show_pane", pane)
 	await get_tree().process_frame
 	var blocking: PackedStringArray = []

@@ -213,7 +213,11 @@ func save_settings() -> void:
 
 
 ## Debug builds only: applies `seconds` of offline time through the real offline path.
+## Operations run on the wall clock, so their times move back by `seconds` as well.
 func debug_time_warp(seconds: int) -> Dictionary:
+	for slot: Dictionary in GameService.state.operations:
+		slot["started_at_unix"] = int(slot["started_at_unix"]) - seconds
+		slot["ends_at_unix"] = int(slot["ends_at_unix"]) - seconds
 	return _apply_offline(seconds, "debug")
 
 
@@ -301,6 +305,10 @@ func _apply_offline(elapsed_s: int, origin: String) -> Dictionary:
 	var report: Dictionary = Offline.apply(GameService.sim, elapsed_s)
 	report["origin"] = origin
 	report["buffs_paused"] = GameService.state.buffs.size()
+	var now: int = now_unix()
+	report["operations_finished"] = Operations.finished_between(
+		GameService.state, now - elapsed_s, now
+	)
 	GameService.record_open()
 	last_offline_report = report
 	_diag(

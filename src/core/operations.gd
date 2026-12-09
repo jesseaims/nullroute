@@ -126,6 +126,15 @@ static func take_newly_finished(state: GameState, now_unix: int) -> Array[int]:
 	return found
 
 
+## Finished operations waiting to be collected.
+static func finished_count(state: GameState, now_unix: int) -> int:
+	var count: int = 0
+	for slot: Dictionary in state.operations:
+		if is_finished(slot, now_unix):
+			count += 1
+	return count
+
+
 ## Operations that finished in (`from_unix`, `to_unix`] (welcome-back report).
 static func finished_between(state: GameState, from_unix: int, to_unix: int) -> int:
 	var count: int = 0

@@ -83,6 +83,53 @@ func test_offline_progress_on_load() -> void:
 	assert_almost_eq(GameService.state.hashes.to_float(), expected, expected * 0.01 + 1.0)
 
 
+func test_operations_survive_restart_and_offline_time() -> void:
+	SaveManager.load_game()
+	var state: GameState = GameService.state
+	state.generators["burner_laptop"] = 10
+	state.lifetime_hashes = BigNum.from_float(1e7)
+	state.hashes = BigNum.from_float(1e7)
+	GameService.sim.mark_dirty()
+	assert_true(GameService.start_operation("helix_biolabs", 0))
+	var ends: int = int(state.operations[0]["ends_at_unix"])
+	assert_true(SaveManager.save_now("test"))
+	# The app closes for two hours: the save is now two hours old.
+	var saved: GameState = SaveCodec.state_from_dict(SaveCodec.state_to_dict(state))
+	for slot: Dictionary in saved.operations:
+		slot["started_at_unix"] = int(slot["started_at_unix"]) - 2 * HOUR
+		slot["ends_at_unix"] = int(slot["ends_at_unix"]) - 2 * HOUR
+	_write_doc(saved, SaveManager.now_unix() - 2 * HOUR)
+	GameService.replace_state(GameState.new())
+	watch_signals(Events)
+	SaveManager.load_game()
+	assert_eq(GameService.state.operations.size(), 1, "the operation survived the restart")
+	assert_eq(int(GameService.state.operations[0]["ends_at_unix"]), ends - 2 * HOUR)
+	var report: Dictionary = SaveManager.last_offline_report
+	assert_eq(report.get("operations_finished", 0), 1, "finished while the app was closed")
+	GameService.check_discoveries()
+	assert_signal_emitted(Events, "operation_finished")
+	var credits: int = GameService.state.credits
+	var collected: Dictionary = GameService.collect_operation(0)
+	assert_gt(int(collected["credits"]), 0)
+	assert_eq(GameService.state.credits, credits + int(collected["credits"]))
+	assert_eq(GameService.state.operations_done, 1)
+
+
+func test_debug_time_warp_moves_operations() -> void:
+	SaveManager.load_game()
+	var state: GameState = GameService.state
+	state.generators["burner_laptop"] = 10
+	state.lifetime_hashes = BigNum.from_float(1e7)
+	state.hashes = BigNum.from_float(1e7)
+	GameService.sim.mark_dirty()
+	assert_true(GameService.start_operation("helix_biolabs", 1))
+	var now: int = SaveManager.now_unix()
+	assert_false(Operations.is_finished(state.operations[0], now))
+	var report: Dictionary = SaveManager.debug_time_warp(HOUR)
+	assert_true(Operations.is_finished(state.operations[0], now))
+	assert_eq(report["operations_finished"], 1)
+
+
 func test_clock_moved_back_gives_no_offline_gain() -> void:
 	var state := GameState.new()
 	state.generators["burner_laptop"] = 10

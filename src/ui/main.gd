@@ -5,9 +5,13 @@ extends Control
 const BADGE_INTERVAL_S: float = 0.5
 ## Frame cap with Battery Saver on (0 = uncapped).
 const BATTERY_SAVER_FPS: int = 30
+## How long the Black Market "try" shows a theme.
+const THEME_PREVIEW_S: float = 8.0
 
 var _current_tab: String = ""
 var _badge_s: float = 0.0
+var _preview_theme: String = ""
+var _preview_s: float = 0.0
 var _screens: Dictionary[String, Control] = {}
 var _welcome_back: WelcomeBack
 var _load_failed: LoadFailedDialog
@@ -29,11 +33,16 @@ func _ready() -> void:
 		Disclosure.TAB_TERMINAL: %TerminalScreen,
 		Disclosure.TAB_RIGS: %RigsScreen,
 		Disclosure.TAB_UPGRADES: %UpgradesScreen,
+		Disclosure.TAB_OPS: %OpsScreen,
 		Disclosure.TAB_EXPLOITS: _exploits,
 		Disclosure.TAB_MORE: _more,
 	}
 	_nav_bar.tab_selected.connect(_on_tab_selected)
 	Events.settings_changed.connect(_apply_settings)
+	Events.theme_changed.connect(_end_theme_preview)
+	Events.theme_preview_requested.connect(_start_theme_preview)
+	Events.operation_finished.connect(_on_operation_finished)
+	Events.theme_unlocked.connect(_on_theme_unlocked)
 	Events.badge_unlocked.connect(_on_badge_unlocked)
 	Events.prestiged.connect(_on_prestiged)
 	_event_overlay.caught.connect(_on_event_caught)
@@ -64,20 +73,44 @@ func _process(delta: float) -> void:
 		_nav_bar.set_badge(
 			Disclosure.TAB_UPGRADES, Advisor.affordable_upgrade_count(GameService.sim)
 		)
+		_nav_bar.set_badge(
+			Disclosure.TAB_OPS, Operations.finished_count(GameService.state, GameService.now_unix())
+		)
+	if not _preview_theme.is_empty():
+		_preview_s -= delta
+		if _preview_s <= 0.0:
+			_end_theme_preview()
 
 
-## Applies GameService.settings: language, number notation, theme (text size, contrast) and
-## Battery Saver.
+## Applies GameService.settings: language, number notation, theme (the equipped or previewed
+## palette, text size, contrast) and Battery Saver.
 func _apply_settings() -> void:
 	var settings: GameSettings = GameService.settings
 	TranslationServer.set_locale(settings.resolved_language(OS.get_locale_language()))
 	UiFormat.mode = settings.number_mode()
-	var base: Dictionary = GameService.content.themes[ContentDB.DEFAULT_THEME]["colors"]
+	var theme_id: String = _preview_theme
+	if theme_id.is_empty():
+		theme_id = BlackMarket.active_theme(GameService.state, GameService.content)
+	var base: Dictionary = GameService.content.themes[theme_id]["colors"]
 	var colors: Dictionary = ThemeBuilder.palette(base, settings.high_contrast)
 	ThemeBuilder.current_colors = colors
 	theme = ThemeBuilder.build(colors, ThemeBuilder.TEXT_SCALES.get(settings.text_size, 1.0))
 	Engine.max_fps = BATTERY_SAVER_FPS if settings.battery_saver else 0
 	OS.low_processor_usage_mode = settings.battery_saver
+
+
+func _start_theme_preview(theme_id: String) -> void:
+	if not GameService.content.themes.has(theme_id):
+		return
+	_preview_theme = theme_id
+	_preview_s = THEME_PREVIEW_S
+	Events.settings_changed.emit()
+
+
+## Ends a "try" preview and redraws with the equipped theme (also after a purchase or equip).
+func _end_theme_preview() -> void:
+	_preview_theme = ""
+	Events.settings_changed.emit()
 
 
 func _add_dialogs() -> void:
@@ -114,6 +147,7 @@ func _on_tab_unlocked(tab: String) -> void:
 
 
 func _on_state_replaced() -> void:
+	_end_theme_preview()
 	_nav_bar.set_tabs(Disclosure.unlocked_tabs(GameService.state))
 	_show_tab(Disclosure.TAB_TERMINAL)
 
@@ -133,6 +167,17 @@ func _on_badge_unlocked(badge_id: String) -> void:
 	var badge: AchievementDef = GameService.content.achievement(badge_id)
 	var name: String = UiFormat.badge_name(badge, GameService.content)
 	_toast(tr("TOAST_BADGE").format({"name": name, "pct": roundi(badge.bonus_pct)}))
+
+
+func _on_operation_finished(target_id: String) -> void:
+	var target: OperationDef = GameService.content.operation(target_id)
+	if target != null:
+		_toast(tr("TOAST_OP_FINISHED").format({"target": tr(target.name_key)}))
+
+
+func _on_theme_unlocked(theme_id: String) -> void:
+	var name_key: String = str(GameService.content.themes[theme_id]["name_key"])
+	_toast(tr("TOAST_THEME_UNLOCKED").format({"theme": tr(name_key)}))
 
 
 func _on_prestiged(zero_days: int) -> void:

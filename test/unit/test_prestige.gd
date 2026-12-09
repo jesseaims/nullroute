@@ -140,4 +140,4 @@ func test_prestige_survives_save_round_trip() -> void:
 	assert_eq(loaded.zero_days, 9)
 	assert_eq(loaded.prestiges, 1)
 	assert_true(loaded.exploits.has("x_root"))
-	assert_eq(loaded.prestige_layers[0]["count"], 1)
+	assert_eq(int(loaded.prestige_layers[0]["count"]), 1)
