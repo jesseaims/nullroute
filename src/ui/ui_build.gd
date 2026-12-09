@@ -33,6 +33,13 @@ static func button(text: String, on_press: Callable, variation: String = "") -> 
 	return result
 
 
+## A button-looking row for scrollable lists (see TapRow): drags always scroll.
+static func list_button(text: String, on_tap: Callable, danger: bool = false) -> TapRow:
+	var result := TapRow.new(text, danger)
+	result.tapped.connect(on_tap)
+	return result
+
+
 ## A hold-to-confirm button calling `on_confirmed`.
 static func hold_button(text: String, on_confirmed: Callable) -> HoldButton:
 	var result := HoldButton.new()

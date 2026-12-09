@@ -13,7 +13,7 @@ var _log: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 16)
-	add_child(UiBuild.button("UI_DIAG_COPY", _on_copy))
+	add_child(UiBuild.list_button("UI_DIAG_COPY", _on_copy))
 	_metrics = UiBuild.label("")
 	add_child(_metrics)
 	if OS.is_debug_build():
@@ -73,11 +73,11 @@ func _add_debug_tools() -> void:
 		GameService.debug_add_hashes(
 			GameService.sim.rate().mul_float(3600.0).add(BigNum.from_float(1e3))
 		)
-	add_child(UiBuild.button("UI_DEBUG_ADD_HASHES", add_hashes))
+	add_child(UiBuild.list_button("UI_DEBUG_ADD_HASHES", add_hashes))
 	var warp: Callable = func() -> void:
 		var report: Dictionary = SaveManager.debug_time_warp(3600)
 		toast_requested.emit(UiFormat.big(report["gain"] as BigNum))
-	add_child(UiBuild.button("UI_DEBUG_WARP", warp))
-	add_child(UiBuild.button("UI_DEBUG_PRESTIGE", GameService.debug_force_prestige))
-	add_child(UiBuild.button("UI_DEBUG_EVENT", GameService.debug_trigger_event))
-	add_child(UiBuild.button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))
+	add_child(UiBuild.list_button("UI_DEBUG_WARP", warp))
+	add_child(UiBuild.list_button("UI_DEBUG_PRESTIGE", GameService.debug_force_prestige))
+	add_child(UiBuild.list_button("UI_DEBUG_EVENT", GameService.debug_trigger_event))
+	add_child(UiBuild.list_button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))

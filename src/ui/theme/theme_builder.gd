@@ -36,6 +36,9 @@ const EXECUTE_BUTTON: String = "ExecuteButton"
 const DANGER_BUTTON: String = "DangerButton"
 const EVENT_BUTTON: String = "EventButton"
 const MODAL_BACKDROP: String = "ModalBackdrop"
+const LIST_ROW: String = "ListRowPanel"
+const LIST_ROW_DANGER: String = "ListRowDangerPanel"
+const LIST_ROW_LABEL: String = "ListRowLabel"
 const TREE_NODE: String = "TreeNodeLabel"
 const TREE_NODE_SELECTED: String = "TreeNodeSelectedLabel"
 
@@ -116,6 +119,11 @@ static func build(colors: Dictionary, text_scale: float = 1.0) -> Theme:
 	theme.set_type_variation(EVENT_BUTTON, "Button")
 	_button(theme, EVENT_BUTTON, background, warning, warning, dim, accent, BORDER_STRONG)
 	theme.set_font_size("font_size", EVENT_BUTTON, _scaled(SIZE_SMALL, text_scale))
+	theme.set_type_variation(LIST_ROW, "PanelContainer")
+	theme.set_stylebox("panel", LIST_ROW, _box(panel, border, BORDER))
+	theme.set_type_variation(LIST_ROW_DANGER, "PanelContainer")
+	theme.set_stylebox("panel", LIST_ROW_DANGER, _box(panel, danger, BORDER_STRONG))
+	_label_variation(theme, LIST_ROW_LABEL, text, _scaled(SIZE_BODY, text_scale), bold)
 	theme.set_type_variation(MODAL_BACKDROP, "PanelContainer")
 	var backdrop: StyleBoxFlat = _box(Color(background, 0.85), Color(background, 0.85), 0)
 	backdrop.set_corner_radius_all(0)

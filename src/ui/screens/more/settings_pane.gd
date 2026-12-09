@@ -46,9 +46,9 @@ func refresh() -> void:
 	for effect: String in GameSettings.EFFECTS:
 		_effect_toggle(effect)
 	_header("UI_SETTINGS_SAVE")
-	_rows.add_child(UiBuild.button(tr("UI_EXPORT"), _on_export))
-	_rows.add_child(UiBuild.button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
-	_rows.add_child(UiBuild.button(tr("UI_RESET"), _on_reset, ThemeBuilder.DANGER_BUTTON))
+	_rows.add_child(UiBuild.list_button(tr("UI_EXPORT"), _on_export))
+	_rows.add_child(UiBuild.list_button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
+	_rows.add_child(UiBuild.list_button(tr("UI_RESET"), _on_reset, true))
 	_reset_hold = UiBuild.hold_button(tr("UI_RESET_HOLD"), _on_reset_confirmed)
 	_reset_hold.hold_time_s = 3.0
 	_reset_hold.hide()
@@ -59,7 +59,9 @@ func refresh() -> void:
 	var about: Dictionary = {"version": version, "build": commit}
 	_rows.add_child(UiBuild.label(tr("UI_ABOUT_VERSION").format(about)))
 	_rows.add_child(UiBuild.label(tr("UI_CREDITS_TEXT"), ThemeBuilder.DIM_LABEL))
-	_rows.add_child(UiBuild.button(tr("UI_OPEN_REPO"), func() -> void: OS.shell_open(REPO_URL)))
+	_rows.add_child(
+		UiBuild.list_button(tr("UI_OPEN_REPO"), func() -> void: OS.shell_open(REPO_URL))
+	)
 
 
 func _header(key: String) -> void:
@@ -68,7 +70,7 @@ func _header(key: String) -> void:
 
 func _choice(key: String, value: String, on_press: Callable) -> void:
 	var text: String = tr(key).format({"value": value})
-	_rows.add_child(UiBuild.button(text, on_press))
+	_rows.add_child(UiBuild.list_button(text, on_press))
 
 
 func _toggle(key: String, property: String) -> void:
@@ -94,7 +96,7 @@ func _effect_toggle(effect: String) -> void:
 		var copy: GameSettings = _copy()
 		copy.effects[effect] = not on
 		GameService.apply_settings(copy)
-	_rows.add_child(UiBuild.button(text, on_press))
+	_rows.add_child(UiBuild.list_button(text, on_press))
 
 
 func _change(property: String, value: Variant) -> void:
