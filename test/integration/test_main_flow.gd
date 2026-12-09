@@ -99,6 +99,16 @@ func test_ops_screen_starts_and_collects_an_operation() -> void:
 	collect.tapped.emit()
 	assert_eq(state.operations.size(), 0)
 	assert_gt(state.credits, 0)
+	var hints: int = 0
+	for entry: Dictionary in GameService.console.entries():
+		if entry["key"] == "LOG_HINT_MARKET":
+			hints += 1
+	assert_eq(hints, 1, "the first collect explains where Credits go")
+	ops.emit_signal("market_requested")
+	assert_true(_main.get_node("%MoreScreen").visible, "OPEN BLACK MARKET leads to MORE")
+	assert_eq(_main.get_node("%MoreScreen").get("_current"), "market")
+	_main.get_node("%TopBar").emit_signal("currencies_tapped")
+	assert_eq(_main.get_node("%MoreScreen").get("_current"), "market")
 	# Leave OPS so after_each's state swap does not rebuild it while the scene is freed.
 	_main.call("_show_tab", Disclosure.TAB_TERMINAL)
 	await get_tree().process_frame

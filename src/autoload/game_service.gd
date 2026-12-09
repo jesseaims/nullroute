@@ -5,6 +5,8 @@ extends Node
 const DATA_DIR: String = "res://data"
 ## How often unlocks and reveals are checked (they need no per-frame precision).
 const DISCOVERY_INTERVAL_S: float = 0.25
+## One-time console hint after the first collected operation.
+const HINT_MARKET: String = "spend_credits"
 ## Credits granted by the debug tool.
 const DEBUG_CREDITS: int = 500
 
@@ -254,6 +256,9 @@ func collect_operation(index: int) -> Dictionary:
 	var target: OperationDef = content.operation(target_id)
 	var values: Dictionary = {"credits": report["credits"], "target_key": target.name_key}
 	log_line("LOG_OP_COLLECTED", values, ConsoleLog.KIND_SUCCESS)
+	if not Disclosure.hint_seen(state, HINT_MARKET):
+		Disclosure.mark_hint(state, HINT_MARKET)
+		log_line("LOG_HINT_MARKET", {}, ConsoleLog.KIND_SUCCESS)
 	if report["fragment"]:
 		var needed: int = int(content.balance.get_float("operations.fragments_per_theme"))
 		var theme_id: String = str(report["theme"])

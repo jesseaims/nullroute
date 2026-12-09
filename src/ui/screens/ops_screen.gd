@@ -2,7 +2,10 @@ class_name OpsScreen
 extends Control
 ## OPS tab (brief 4.9): running operations in their slots, then a picker for a new one
 ## (target, duration tier, cost and reward). Operations run on the wall clock; a finished one
-## waits here for the player to collect it.
+## waits here for the player to collect it. A footer explains where Credits are spent.
+
+## Asks main to open MORE → MARKET.
+signal market_requested
 
 const REFRESH_INTERVAL_S: float = 0.25
 ## Collect button pulse (skipped with Reduce Motion).
@@ -32,6 +35,8 @@ var _tier_rows: Array[TapRow] = []
 
 func _ready() -> void:
 	%StartHost.add_child(_start_row)
+	var market: TapRow = UiBuild.list_button("UI_OPS_GO_MARKET", market_requested.emit)
+	%MarketHost.add_child(market)
 	_start_row.tapped.connect(_on_start)
 	for tier: int in ContentDB.OPERATION_TIERS:
 		var row := TapRow.new()

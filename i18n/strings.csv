@@ -517,3 +517,6 @@ UI_PRESTIGE_OPS_LOST,"{count} running operations will be cancelled (finished one
 TOAST_OP_FINISHED,"Operation complete: {target}","Operazione completata: {target}"
 TOAST_THEME_UNLOCKED,"Theme unlocked: {theme}","Tema sbloccato: {theme}"
 UI_DEBUG_CREDITS,"DEBUG: +500 credits","DEBUG: +500 crediti"
+UI_OPS_MARKET_HINT,"Spend Credits in the Black Market: themes, extra slots, overclock coolant, Time Capsules.","Spendi i Crediti nel Black Market: temi, slot extra, refrigerante per l'overclock, capsule temporali."
+UI_OPS_GO_MARKET,"OPEN BLACK MARKET","APRI IL BLACK MARKET"
+LOG_HINT_MARKET,"credits acquired · spend them in MORE > MARKET (or tap CR at the top)","crediti ottenuti · spendili in ALTRO > MARKET (o tocca CR in alto)"

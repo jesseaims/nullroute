@@ -121,6 +121,9 @@ the 1 h time warp also moves running operations forward.
       Credits, themes and Black Market items remain.
 - [ ] Story lines appear (blue-ish) as milestones are reached, typed out letter by letter; a tap
       on the console shows the whole line; Reduce Motion shows them at once.
+- [ ] Where Credits go: the first COLLECT adds a console line pointing to MORE > MARKET; the
+      bottom of OPS explains the Black Market and OPEN BLACK MARKET opens it; tapping "CR · ZD"
+      in the top bar opens it too (tapping elsewhere on the top bar still shows the details).
 - [ ] Italian: OPS, MARKET and the story lines are translated.
 
 ## Full checklist (from the brief, section 14)

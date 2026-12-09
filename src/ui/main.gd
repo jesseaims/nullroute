@@ -42,6 +42,8 @@ func _ready() -> void:
 	Events.theme_changed.connect(_end_theme_preview)
 	Events.theme_preview_requested.connect(_start_theme_preview)
 	Events.operation_finished.connect(_on_operation_finished)
+	%OpsScreen.market_requested.connect(open_market)
+	%TopBar.currencies_tapped.connect(open_market)
 	Events.theme_unlocked.connect(_on_theme_unlocked)
 	Events.badge_unlocked.connect(_on_badge_unlocked)
 	Events.prestiged.connect(_on_prestiged)
@@ -105,6 +107,17 @@ func _start_theme_preview(theme_id: String) -> void:
 	_preview_theme = theme_id
 	_preview_s = THEME_PREVIEW_S
 	Events.settings_changed.emit()
+
+
+## Shows MORE → MARKET (only once the Black Market is unlocked, together with OPS).
+func open_market() -> void:
+	var state: GameState = GameService.state
+	if not Disclosure.is_unlocked(state, Disclosure.TAB_OPS):
+		return
+	if not Disclosure.is_unlocked(state, Disclosure.TAB_MORE):
+		return
+	_show_tab(Disclosure.TAB_MORE)
+	_more.show_pane(MoreScreen.PANE_MARKET)
 
 
 ## Ends a "try" preview and redraws with the equipped theme (also after a purchase or equip).

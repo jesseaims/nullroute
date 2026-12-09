@@ -1,7 +1,11 @@
 class_name TopBar
 extends PanelContainer
 ## Persistent top bar: hashes (big), rate, and Credits and Zero-Days once the player has any;
-## tapping it toggles detailed stats (brief 8.2).
+## tapping the currency line opens the Black Market, tapping elsewhere toggles detailed stats
+## (brief 8.2).
+
+## The currency line (Credits · Zero-Days) was tapped.
+signal currencies_tapped
 
 const REFRESH_INTERVAL_S: float = 0.1
 
@@ -20,6 +24,13 @@ func _ready() -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		var on_currencies: bool = (
+			_currency_label.visible
+			and (_currency_label.get_global_rect().has_point(click.global_position))
+		)
+		if on_currencies:
+			currencies_tapped.emit()
+			return
 		_details_label.visible = not _details_label.visible
 		refresh()
 
