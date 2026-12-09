@@ -5,6 +5,8 @@ extends Node
 const DATA_DIR: String = "res://data"
 ## How often unlocks and reveals are checked (they need no per-frame precision).
 const DISCOVERY_INTERVAL_S: float = 0.25
+## Credits granted by the debug tool.
+const DEBUG_CREDITS: int = 500
 
 var content: ContentDB
 var state: GameState
@@ -313,6 +315,11 @@ func debug_force_prestige() -> void:
 func debug_trigger_event() -> void:
 	director.clear()
 	state.events_next_in_s = 0.001
+
+
+## Debug builds only: adds DEBUG_CREDITS Credits (Black Market testing).
+func debug_add_credits() -> void:
+	state.credits += DEBUG_CREDITS
 
 
 ## Debug builds only: unlocks every tab.

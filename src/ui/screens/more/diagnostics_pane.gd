@@ -81,3 +81,4 @@ func _add_debug_tools() -> void:
 	add_child(UiBuild.list_button("UI_DEBUG_PRESTIGE", GameService.debug_force_prestige))
 	add_child(UiBuild.list_button("UI_DEBUG_EVENT", GameService.debug_trigger_event))
 	add_child(UiBuild.list_button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))
+	add_child(UiBuild.list_button("UI_DEBUG_CREDITS", GameService.debug_add_credits))

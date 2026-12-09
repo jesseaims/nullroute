@@ -516,3 +516,4 @@ UI_TOP_CURRENCIES,"{credits} CR · {zero_days} ZD","{credits} CR · {zero_days} 
 UI_PRESTIGE_OPS_LOST,"{count} running operations will be cancelled (finished ones are kept).","{count} operazioni in corso verranno annullate (quelle finite restano)."
 TOAST_OP_FINISHED,"Operation complete: {target}","Operazione completata: {target}"
 TOAST_THEME_UNLOCKED,"Theme unlocked: {theme}","Tema sbloccato: {theme}"
+UI_DEBUG_CREDITS,"DEBUG: +500 credits","DEBUG: +500 crediti"
