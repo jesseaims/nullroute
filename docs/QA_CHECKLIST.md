@@ -68,7 +68,7 @@ section at the bottom of MORE → DIAG (+1 h of production, 1 h time warp, make 
 available, trigger an event, unlock tabs); the release IPA does not.
 
 Run 2026-12-09 by the owner on Windows and on the iPhone, after two touch-scrolling fixes in the
-More tab: all items passed. The prestige cycle and the Exploit Tree (pan, pinch, install,
+More tab: all items passed except the backup banner, which cannot appear yet. The prestige cycle and the Exploit Tree (pan, pinch, install,
 persistence) were checked on Windows only; on the iPhone they wait for a natural first prestige.
 
 - [x] Overclock: tapping fills the meter; at 100% the button pulses (not with Reduce Motion);
@@ -93,7 +93,8 @@ persistence) were checked on Windows only; on the iPhone they wait for a natural
 - [x] Reset save: RESET SAVE, then hold 3 s; a new game starts; the old files are in an
       `unreadable_<time>` folder in Files.
 - [x] Diagnostics: values update; COPY DIAGNOSTICS puts useful text in the clipboard.
-- [x] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
+- [ ] Backup banner (only if the last export is older than 5 days): EXPORT / LATER / DISMISS work.
+      *(Not seen yet: it appears only 5 days after the last export.)*
 
 ## Full checklist (from the brief, section 14)
 
