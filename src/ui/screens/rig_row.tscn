@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/rig_row.gd" id="1_row"]
+
+[node name="RigRow" type="PanelContainer"]
+mouse_filter = 1
+script = ExtResource("1_row")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="GlyphLabel" type="Label" parent="Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GlyphLabel"
+
+[node name="Info" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Columns/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text_overrun_behavior = 3
+
+[node name="InfoLabel" type="Label" parent="Columns/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text_overrun_behavior = 3
+
+[node name="MilestoneBar" type="ProgressBar" parent="Columns/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="MilestoneLabel" type="Label" parent="Columns/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text_overrun_behavior = 3
+
+[node name="BuyButton" type="Button" parent="Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1

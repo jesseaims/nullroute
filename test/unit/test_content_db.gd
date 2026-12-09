@@ -1,0 +1,152 @@
+extends GutTest
+
+
+func _db_with(gens: Array, upgs: Array, balance: Dictionary = TestContent.BALANCE) -> ContentDB:
+	return ContentDB.from_data(gens, upgs, balance.duplicate(true))
+
+
+func _has_error(db: ContentDB, fragment: String) -> bool:
+	for message: String in db.errors:
+		if message.contains(fragment):
+			return true
+	return false
+
+
+func test_fixture_is_valid() -> void:
+	var db: ContentDB = TestContent.db()
+	assert_true(db.is_valid(), "\n".join(db.errors))
+	assert_eq(db.generators.size(), 2)
+	assert_eq(db.generators[0].id, "alpha")
+	assert_not_null(db.upgrade("alpha_x2"))
+	assert_null(db.upgrade("missing"))
+
+
+func test_real_data_is_valid() -> void:
+	var db: ContentDB = ContentDB.load_from_dir("res://data")
+	assert_true(db.is_valid(), "\n".join(db.errors))
+	assert_eq(db.generators.size(), 10)
+	assert_eq(db.upgrades.size(), 78)
+	assert_almost_eq(db.balance.get_float("overclock.power"), 3.0, 1e-12)
+	assert_almost_eq(db.balance.get_big("prestige.base").to_float(), 1e12, 1.0)
+
+
+func test_real_data_has_50_generator_upgrades() -> void:
+	var db: ContentDB = ContentDB.load_from_dir("res://data")
+	var count: int = 0
+	for upg: UpgradeDef in db.upgrades:
+		if upg.category == "generator":
+			count += 1
+	assert_eq(count, 50)
+
+
+func test_duplicate_generator_id() -> void:
+	var gens: Array = TestContent.generators()
+	var dup: Dictionary = (gens[1] as Dictionary).duplicate(true)
+	dup["id"] = "alpha"
+	gens.append(dup)
+	assert_true(_has_error(_db_with(gens, []), "duplicate id"))
+
+
+func test_generators_must_increase() -> void:
+	var gens: Array = TestContent.generators()
+	(gens[1] as Dictionary)["base_cost"] = "5"
+	(gens[1] as Dictionary)["base_prod"] = "0.5"
+	var db: ContentDB = _db_with(gens, [])
+	assert_true(_has_error(db, "must cost more"))
+	assert_true(_has_error(db, "must produce more"))
+
+
+func test_generator_numeric_sanity() -> void:
+	var gens: Array = TestContent.generators()
+	(gens[0] as Dictionary)["growth"] = 1.0
+	(gens[0] as Dictionary)["base_cost"] = "-3"
+	(gens[0] as Dictionary)["milestones"] = [10, 5]
+	var db: ContentDB = _db_with(gens, [])
+	assert_true(_has_error(db, "'growth' must be > 1"))
+	assert_true(_has_error(db, "'base_cost' must be a numeric string"))
+	assert_true(_has_error(db, "milestones must be increasing"))
+
+
+func test_upgrade_references_must_resolve() -> void:
+	var upgs: Array = TestContent.upgrades()
+	(upgs[0] as Dictionary)["requires"] = [{"type": "gen_owned", "id": "ghost", "min": 1}]
+	(upgs[1] as Dictionary)["effects"] = [{"type": "gen_mult", "target": "ghost", "factor": 2}]
+	(upgs[2] as Dictionary)["requires"] = [{"type": "upgrade_owned", "id": "nope"}]
+	var db: ContentDB = _db_with(TestContent.generators(), upgs)
+	assert_true(_has_error(db, "unknown rig 'ghost'"))
+	assert_true(_has_error(db, "unknown upgrade 'nope'"))
+
+
+func test_upgrade_schema_errors() -> void:
+	var upgs: Array = TestContent.upgrades()
+	(upgs[0] as Dictionary)["effects"] = []
+	(upgs[1] as Dictionary)["cost"] = {"currency": "gold", "amount": "5"}
+	(upgs[2] as Dictionary)["category"] = "misc"
+	(upgs[3] as Dictionary).erase("name_key")
+	upgs.append((upgs[4] as Dictionary).duplicate(true))
+	var db: ContentDB = _db_with(TestContent.generators(), upgs)
+	assert_true(_has_error(db, "'effects' must not be empty"))
+	assert_true(_has_error(db, "unknown currency 'gold'"))
+	assert_true(_has_error(db, "unknown category 'misc'"))
+	assert_true(_has_error(db, "'name_key' must be a non-empty string"))
+	assert_true(_has_error(db, "duplicate id 'tap_x3'"))
+
+
+func test_self_requirement() -> void:
+	var upgs: Array = TestContent.upgrades()
+	(upgs[0] as Dictionary)["requires"] = [{"type": "upgrade_owned", "id": "alpha_x2"}]
+	assert_true(_has_error(_db_with(TestContent.generators(), upgs), "requires itself"))
+
+
+func test_balance_missing_values() -> void:
+	var balance: Dictionary = TestContent.BALANCE.duplicate(true)
+	(balance["overclock"] as Dictionary).erase("power")
+	(balance["prestige"] as Dictionary)["base"] = 12
+	var db: ContentDB = _db_with(TestContent.generators(), [], balance)
+	assert_true(_has_error(db, "'overclock.power' must be a number"))
+	assert_true(_has_error(db, "'prestige.base' must be a numeric string"))
+
+
+func test_wrong_top_level_types() -> void:
+	var db: ContentDB = ContentDB.from_data({}, "x", [])
+	assert_true(_has_error(db, "generators.json: must be an array"))
+	assert_true(_has_error(db, "upgrades.json: must be an array"))
+	assert_true(_has_error(db, "balance.json: must be an object"))
+
+
+func test_missing_directory_reports_files() -> void:
+	var db: ContentDB = ContentDB.load_from_dir("res://does_not_exist")
+	assert_true(_has_error(db, "file not found"))
+
+
+func test_string_keys() -> void:
+	var keys: PackedStringArray = TestContent.db().string_keys()
+	assert_has(keys, "GEN_ALPHA_NAME")
+	assert_has(keys, "UPG_TAP_X3_DESC")
+
+
+func _themes(colors: Dictionary) -> Array:
+	return [{"id": "phosphor", "name_key": "THEME_PHOSPHOR_NAME", "colors": colors}]
+
+
+func test_themes_parse_and_validate() -> void:
+	var colors: Dictionary = {}
+	for color_name: String in ContentDB.THEME_COLORS:
+		colors[color_name] = "#102030"
+	var db: ContentDB = ContentDB.from_data(
+		TestContent.generators(), TestContent.upgrades(), TestContent.BALANCE, _themes(colors)
+	)
+	assert_true(db.is_valid(), "\n".join(db.errors))
+	var parsed: Dictionary = db.themes["phosphor"]["colors"]
+	assert_true((parsed["text"] as Color).is_equal_approx(Color.html("#102030")))
+	assert_true(db.string_keys().has("THEME_PHOSPHOR_NAME"))
+	colors.erase("accent")
+	colors["text"] = "green-ish"
+	var bad: ContentDB = ContentDB.from_data(
+		TestContent.generators(), TestContent.upgrades(), TestContent.BALANCE, _themes(colors)
+	)
+	assert_eq(bad.errors.size(), 2)
+	var missing: ContentDB = ContentDB.from_data(
+		TestContent.generators(), TestContent.upgrades(), TestContent.BALANCE, []
+	)
+	assert_false(missing.is_valid())

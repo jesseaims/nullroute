@@ -1,0 +1,80 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/ui/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://src/ui/components/safe_area_container.gd" id="2_safe"]
+[ext_resource type="PackedScene" path="res://src/ui/top_bar.tscn" id="3_top"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/terminal_screen.tscn" id="4_term"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/rigs_screen.tscn" id="5_rigs"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/upgrades_screen.tscn" id="6_upg"]
+[ext_resource type="PackedScene" path="res://src/ui/nav_bar.tscn" id="7_nav"]
+[ext_resource type="PackedScene" path="res://src/ui/toast_layer.tscn" id="8_toast"]
+[ext_resource type="PackedScene" path="res://src/ui/boot_sequence.tscn" id="9_boot"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Backdrop" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BackdropPanel"
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_safe")
+
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="TopBar" parent="SafeArea/Layout" instance=ExtResource("3_top")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Screens" type="Control" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TerminalScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("4_term")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="RigsScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("5_rigs")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="UpgradesScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("6_upg")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="NavBar" parent="SafeArea/Layout" instance=ExtResource("7_nav")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ToastLayer" parent="." instance=ExtResource("8_toast")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="BootSequence" parent="." instance=ExtResource("9_boot")]
+unique_name_in_owner = true
+layout_mode = 1

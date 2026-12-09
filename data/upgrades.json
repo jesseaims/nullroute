@@ -1,0 +1,1894 @@
+[
+  {
+    "id": "burner_laptop_t1",
+    "category": "generator",
+    "name_key": "UPG_BURNER_LAPTOP_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.5e2"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "burner_laptop",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "burner_laptop_t2",
+    "category": "generator",
+    "name_key": "UPG_BURNER_LAPTOP_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "7.5e2"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "burner_laptop",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "burner_laptop_t3",
+    "category": "generator",
+    "name_key": "UPG_BURNER_LAPTOP_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "7.5e3"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "burner_laptop",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "burner_laptop_t4",
+    "category": "generator",
+    "name_key": "UPG_BURNER_LAPTOP_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "7.5e4"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "burner_laptop",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "burner_laptop_t5",
+    "category": "generator",
+    "name_key": "UPG_BURNER_LAPTOP_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "7.5e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "burner_laptop",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "pi_cluster_t1",
+    "category": "generator",
+    "name_key": "UPG_PI_CLUSTER_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.2e3"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "pi_cluster",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "pi_cluster_t2",
+    "category": "generator",
+    "name_key": "UPG_PI_CLUSTER_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e3"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "pi_cluster",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "pi_cluster_t3",
+    "category": "generator",
+    "name_key": "UPG_PI_CLUSTER_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e4"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "pi_cluster",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "pi_cluster_t4",
+    "category": "generator",
+    "name_key": "UPG_PI_CLUSTER_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "pi_cluster",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "pi_cluster_t5",
+    "category": "generator",
+    "name_key": "UPG_PI_CLUSTER_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e6"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "pi_cluster",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rack_server_t1",
+    "category": "generator",
+    "name_key": "UPG_RACK_SERVER_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.6e4"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rack_server",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rack_server_t2",
+    "category": "generator",
+    "name_key": "UPG_RACK_SERVER_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rack_server",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rack_server_t3",
+    "category": "generator",
+    "name_key": "UPG_RACK_SERVER_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e6"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rack_server",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rack_server_t4",
+    "category": "generator",
+    "name_key": "UPG_RACK_SERVER_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e7"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rack_server",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rack_server_t5",
+    "category": "generator",
+    "name_key": "UPG_RACK_SERVER_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rack_server",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_t1",
+    "category": "generator",
+    "name_key": "UPG_GPU_RIG_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.6e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "gpu_rig",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_t2",
+    "category": "generator",
+    "name_key": "UPG_GPU_RIG_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "8e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "gpu_rig",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_t3",
+    "category": "generator",
+    "name_key": "UPG_GPU_RIG_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "8e6"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "gpu_rig",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_t4",
+    "category": "generator",
+    "name_key": "UPG_GPU_RIG_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "8e7"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "gpu_rig",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_t5",
+    "category": "generator",
+    "name_key": "UPG_GPU_RIG_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "8e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "gpu_rig",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "fpga_array_t1",
+    "category": "generator",
+    "name_key": "UPG_FPGA_ARRAY_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2e6"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "fpga_array",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "fpga_array_t2",
+    "category": "generator",
+    "name_key": "UPG_FPGA_ARRAY_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e7"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "fpga_array",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "fpga_array_t3",
+    "category": "generator",
+    "name_key": "UPG_FPGA_ARRAY_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "fpga_array",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "fpga_array_t4",
+    "category": "generator",
+    "name_key": "UPG_FPGA_ARRAY_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e9"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "fpga_array",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "fpga_array_t5",
+    "category": "generator",
+    "name_key": "UPG_FPGA_ARRAY_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e10"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "fpga_array",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "datacenter_pod_t1",
+    "category": "generator",
+    "name_key": "UPG_DATACENTER_POD_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.6e7"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "datacenter_pod",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "datacenter_pod_t2",
+    "category": "generator",
+    "name_key": "UPG_DATACENTER_POD_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "datacenter_pod",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "datacenter_pod_t3",
+    "category": "generator",
+    "name_key": "UPG_DATACENTER_POD_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e9"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "datacenter_pod",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "datacenter_pod_t4",
+    "category": "generator",
+    "name_key": "UPG_DATACENTER_POD_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e10"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "datacenter_pod",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "datacenter_pod_t5",
+    "category": "generator",
+    "name_key": "UPG_DATACENTER_POD_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.3e11"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "datacenter_pod",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "quantum_annealer_t1",
+    "category": "generator",
+    "name_key": "UPG_QUANTUM_ANNEALER_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "3.5e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "quantum_annealer",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "quantum_annealer_t2",
+    "category": "generator",
+    "name_key": "UPG_QUANTUM_ANNEALER_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.75e9"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "quantum_annealer",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "quantum_annealer_t3",
+    "category": "generator",
+    "name_key": "UPG_QUANTUM_ANNEALER_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.75e10"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "quantum_annealer",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "quantum_annealer_t4",
+    "category": "generator",
+    "name_key": "UPG_QUANTUM_ANNEALER_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.75e11"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "quantum_annealer",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "quantum_annealer_t5",
+    "category": "generator",
+    "name_key": "UPG_QUANTUM_ANNEALER_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.75e12"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "quantum_annealer",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "neural_cracker_t1",
+    "category": "generator",
+    "name_key": "UPG_NEURAL_CRACKER_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e9"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "neural_cracker",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "neural_cracker_t2",
+    "category": "generator",
+    "name_key": "UPG_NEURAL_CRACKER_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.5e10"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "neural_cracker",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "neural_cracker_t3",
+    "category": "generator",
+    "name_key": "UPG_NEURAL_CRACKER_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.5e11"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "neural_cracker",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "neural_cracker_t4",
+    "category": "generator",
+    "name_key": "UPG_NEURAL_CRACKER_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.5e12"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "neural_cracker",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "neural_cracker_t5",
+    "category": "generator",
+    "name_key": "UPG_NEURAL_CRACKER_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2.5e13"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "neural_cracker",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "orbital_swarm_t1",
+    "category": "generator",
+    "name_key": "UPG_ORBITAL_SWARM_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "7.5e10"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "orbital_swarm",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "orbital_swarm",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "orbital_swarm_t2",
+    "category": "generator",
+    "name_key": "UPG_ORBITAL_SWARM_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "3.75e11"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "orbital_swarm",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "orbital_swarm",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "orbital_swarm_t3",
+    "category": "generator",
+    "name_key": "UPG_ORBITAL_SWARM_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "3.75e12"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "orbital_swarm",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "orbital_swarm",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "orbital_swarm_t4",
+    "category": "generator",
+    "name_key": "UPG_ORBITAL_SWARM_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "3.75e13"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "orbital_swarm",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "orbital_swarm",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "orbital_swarm_t5",
+    "category": "generator",
+    "name_key": "UPG_ORBITAL_SWARM_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "3.75e14"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "orbital_swarm",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "orbital_swarm",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rogue_ai_core_t1",
+    "category": "generator",
+    "name_key": "UPG_ROGUE_AI_CORE_T1_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1.2e12"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rogue_ai_core",
+        "min": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rogue_ai_core",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rogue_ai_core_t2",
+    "category": "generator",
+    "name_key": "UPG_ROGUE_AI_CORE_T2_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e12"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rogue_ai_core",
+        "min": 10
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rogue_ai_core",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rogue_ai_core_t3",
+    "category": "generator",
+    "name_key": "UPG_ROGUE_AI_CORE_T3_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e13"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rogue_ai_core",
+        "min": 25
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rogue_ai_core",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rogue_ai_core_t4",
+    "category": "generator",
+    "name_key": "UPG_ROGUE_AI_CORE_T4_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e14"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rogue_ai_core",
+        "min": 50
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rogue_ai_core",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "rogue_ai_core_t5",
+    "category": "generator",
+    "name_key": "UPG_ROGUE_AI_CORE_T5_NAME",
+    "desc_key": "UPG_GEN_TIER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "6e15"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rogue_ai_core",
+        "min": 100
+      }
+    ],
+    "effects": [
+      {
+        "type": "gen_mult",
+        "target": "rogue_ai_core",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "tap_01",
+    "category": "tap",
+    "name_key": "UPG_TAP_01_NAME",
+    "desc_key": "UPG_TAP_01_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "50"
+    },
+    "requires": [
+      {
+        "type": "taps_total",
+        "min": 15.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_add",
+        "amount": 1.0
+      }
+    ]
+  },
+  {
+    "id": "tap_02",
+    "category": "tap",
+    "name_key": "UPG_TAP_02_NAME",
+    "desc_key": "UPG_TAP_02_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "500"
+    },
+    "requires": [
+      {
+        "type": "taps_total",
+        "min": 100.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_mult",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "tap_03",
+    "category": "tap",
+    "name_key": "UPG_TAP_03_NAME",
+    "desc_key": "UPG_TAP_03_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e3"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e3"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_rate_pct",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "tap_04",
+    "category": "tap",
+    "name_key": "UPG_TAP_04_NAME",
+    "desc_key": "UPG_TAP_04_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e4"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e4"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_mult",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "tap_05",
+    "category": "tap",
+    "name_key": "UPG_TAP_05_NAME",
+    "desc_key": "UPG_TAP_05_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e5"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e5"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_rate_pct",
+        "pct": 2.0
+      }
+    ]
+  },
+  {
+    "id": "tap_06",
+    "category": "tap",
+    "name_key": "UPG_TAP_06_NAME",
+    "desc_key": "UPG_TAP_06_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e6"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e6"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_mult",
+        "factor": 3.0
+      }
+    ]
+  },
+  {
+    "id": "tap_07",
+    "category": "tap",
+    "name_key": "UPG_TAP_07_NAME",
+    "desc_key": "UPG_TAP_07_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e7"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e7"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_rate_pct",
+        "pct": 3.0
+      }
+    ]
+  },
+  {
+    "id": "tap_08",
+    "category": "tap",
+    "name_key": "UPG_TAP_08_NAME",
+    "desc_key": "UPG_TAP_08_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e8"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e8"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_mult",
+        "factor": 3.0
+      }
+    ]
+  },
+  {
+    "id": "tap_09",
+    "category": "tap",
+    "name_key": "UPG_TAP_09_NAME",
+    "desc_key": "UPG_TAP_09_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e9"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e9"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_rate_pct",
+        "pct": 4.0
+      }
+    ]
+  },
+  {
+    "id": "tap_10",
+    "category": "tap",
+    "name_key": "UPG_TAP_10_NAME",
+    "desc_key": "UPG_TAP_10_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e10"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e10"
+      }
+    ],
+    "effects": [
+      {
+        "type": "tap_mult",
+        "factor": 5.0
+      }
+    ]
+  },
+  {
+    "id": "firmware_oc_1",
+    "category": "global",
+    "name_key": "UPG_FIRMWARE_OC_1_NAME",
+    "desc_key": "UPG_FIRMWARE_OC_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e4"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "5e3"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.5
+      }
+    ]
+  },
+  {
+    "id": "firmware_oc_2",
+    "category": "global",
+    "name_key": "UPG_FIRMWARE_OC_2_NAME",
+    "desc_key": "UPG_FIRMWARE_OC_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e6"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "firmware_oc_1"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "5e5"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.5
+      }
+    ]
+  },
+  {
+    "id": "firmware_oc_3",
+    "category": "global",
+    "name_key": "UPG_FIRMWARE_OC_3_NAME",
+    "desc_key": "UPG_FIRMWARE_OC_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e8"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "firmware_oc_2"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "5e7"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.5
+      }
+    ]
+  },
+  {
+    "id": "firmware_oc_4",
+    "category": "global",
+    "name_key": "UPG_FIRMWARE_OC_4_NAME",
+    "desc_key": "UPG_FIRMWARE_OC_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e10"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "firmware_oc_3"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "5e9"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.5
+      }
+    ]
+  },
+  {
+    "id": "firmware_oc_5",
+    "category": "global",
+    "name_key": "UPG_FIRMWARE_OC_5_NAME",
+    "desc_key": "UPG_FIRMWARE_OC_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e12"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "firmware_oc_4"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "5e11"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.5
+      }
+    ]
+  },
+  {
+    "id": "packet_sniffer",
+    "category": "global",
+    "name_key": "UPG_PACKET_SNIFFER_NAME",
+    "desc_key": "UPG_PACKET_SNIFFER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e3"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e3"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_add",
+        "amount": 0.1
+      }
+    ]
+  },
+  {
+    "id": "better_cooling",
+    "category": "global",
+    "name_key": "UPG_BETTER_COOLING_NAME",
+    "desc_key": "UPG_BETTER_COOLING_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2e4"
+    },
+    "requires": [
+      {
+        "type": "taps_total",
+        "min": 300.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "overclock_duration",
+        "seconds": 10.0
+      }
+    ]
+  },
+  {
+    "id": "cron_daemon",
+    "category": "global",
+    "name_key": "UPG_CRON_DAEMON_NAME",
+    "desc_key": "UPG_CRON_DAEMON_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e5"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "2e5"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 1.25
+      }
+    ]
+  },
+  {
+    "id": "coolant_loop",
+    "category": "global",
+    "name_key": "UPG_COOLANT_LOOP_NAME",
+    "desc_key": "UPG_COOLANT_LOOP_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "2e6"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "better_cooling"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "1e6"
+      }
+    ],
+    "effects": [
+      {
+        "type": "overclock_cooldown_mult",
+        "factor": 0.75
+      }
+    ]
+  },
+  {
+    "id": "dark_fiber",
+    "category": "global",
+    "name_key": "UPG_DARK_FIBER_NAME",
+    "desc_key": "UPG_DARK_FIBER_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e7"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "packet_sniffer"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "2e7"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_add",
+        "amount": 0.25
+      }
+    ]
+  },
+  {
+    "id": "voltage_coil",
+    "category": "global",
+    "name_key": "UPG_VOLTAGE_COIL_NAME",
+    "desc_key": "UPG_VOLTAGE_COIL_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e9"
+    },
+    "requires": [
+      {
+        "type": "upgrade_owned",
+        "id": "coolant_loop"
+      },
+      {
+        "type": "lifetime_hashes",
+        "min": "5e8"
+      }
+    ],
+    "effects": [
+      {
+        "type": "overclock_power",
+        "add": 1.0
+      }
+    ]
+  },
+  {
+    "id": "trust_bypass",
+    "category": "global",
+    "name_key": "UPG_TRUST_BYPASS_NAME",
+    "desc_key": "UPG_TRUST_BYPASS_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "1e11"
+    },
+    "requires": [
+      {
+        "type": "lifetime_hashes",
+        "min": "5e10"
+      }
+    ],
+    "effects": [
+      {
+        "type": "global_mult",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "syn_01",
+    "category": "synergy",
+    "name_key": "UPG_SYN_01_NAME",
+    "desc_key": "UPG_SYN_01_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e4"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "burner_laptop",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "rack_server",
+        "source": "burner_laptop",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "syn_02",
+    "category": "synergy",
+    "name_key": "UPG_SYN_02_NAME",
+    "desc_key": "UPG_SYN_02_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e5"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "pi_cluster",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "gpu_rig",
+        "source": "pi_cluster",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "syn_03",
+    "category": "synergy",
+    "name_key": "UPG_SYN_03_NAME",
+    "desc_key": "UPG_SYN_03_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e6"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "rack_server",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "fpga_array",
+        "source": "rack_server",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "syn_04",
+    "category": "synergy",
+    "name_key": "UPG_SYN_04_NAME",
+    "desc_key": "UPG_SYN_04_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e7"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "gpu_rig",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "datacenter_pod",
+        "source": "gpu_rig",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "syn_05",
+    "category": "synergy",
+    "name_key": "UPG_SYN_05_NAME",
+    "desc_key": "UPG_SYN_05_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e8"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "fpga_array",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "quantum_annealer",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "quantum_annealer",
+        "source": "fpga_array",
+        "pct": 1.0
+      }
+    ]
+  },
+  {
+    "id": "syn_06",
+    "category": "synergy",
+    "name_key": "UPG_SYN_06_NAME",
+    "desc_key": "UPG_SYN_06_DESC",
+    "cost": {
+      "currency": "hashes",
+      "amount": "5e9"
+    },
+    "requires": [
+      {
+        "type": "gen_owned",
+        "id": "datacenter_pod",
+        "min": 50.0
+      },
+      {
+        "type": "gen_owned",
+        "id": "neural_cracker",
+        "min": 10.0
+      }
+    ],
+    "effects": [
+      {
+        "type": "synergy",
+        "target": "neural_cracker",
+        "source": "datacenter_pod",
+        "pct": 1.0
+      }
+    ]
+  }
+]

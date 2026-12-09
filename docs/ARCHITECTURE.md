@@ -1,0 +1,131 @@
+# Architecture
+
+Living document. The target design is in `docs/PROJECT_BRIEF.md`, section 6; this file records
+what actually exists.
+
+## Layers
+
+```
+data/*.json ──► ContentDB (validated, immutable at runtime)
+src/core/      pure logic: state + rules, injected time (dt) and randomness
+src/autoload/  thin glue singletons (Events, GameService, SaveManager)
+src/ui/        scenes that render state and call GameService
+```
+
+`src/core/` never touches `Node`, `SceneTree`, autoloads, `Input`, `OS` or `DisplayServer`
+(it may read files through `FileAccess`, only in `ContentDB.load_from_dir`).
+
+## Core (`src/core/`)
+
+| File | Class | Role |
+|---|---|---|
+| `bignum.gd` | `BigNum` | Non-negative mantissa/exponent number; `*_in_place` ops for hot paths. |
+| `number_format.gd` | `NumberFormat` | Short / scientific / engineering display, 3 significant digits. |
+| `content/generator_def.gd`, `content/upgrade_def.gd` | `GeneratorDef`, `UpgradeDef` | Parsed content records. |
+| `content/balance.gd` | `Balance` | Dotted-path access to `balance.json` + required-key validation. |
+| `content_db.gd` | `ContentDB` | Loads, parses and validates content (ids, references, sanity). |
+| `effects.gd`, `effect_totals.gd` | `Effects`, `EffectTotals` | Effect registry, validation and aggregation. |
+| `conditions.gd` | `Conditions` | The one evaluator for `requires` / `condition` (+ progress, validation). |
+| `economy.gd` | `Economy` | Cost formulas, bulk buy, `max_affordable`, milestones. |
+| `game_state.gd`, `buff.gd` | `GameState`, `Buff` | All mutable data; temporary multipliers. |
+| `overclock.gd` | `Overclock` | Meter, decay, activation, cooldown. |
+| `simulation.gd` | `Simulation` | Production/tap math with cached totals, tick, taps, purchases, reveals, upgrade status, previews. |
+| `offline.gd` | `Offline` | Closed-form offline progress (cap, efficiency, clock rollback). |
+| `fixed_step.gd` | `FixedStep` | Frame delta → whole logic steps, with a catch-up cap. |
+| `save/save_codec.gd` | `SaveCodec` | GameState ⇄ versioned, checksummed JSON; export strings. |
+| `save/migrations.gd` | `Migrations` | Schema migration chain; Phase 0 skeleton save import. |
+| `save/save_store.gd` | `SaveStore` | Atomic writes, 3 rotating backups, ordered recovery. |
+| `save/backup_reminder.gd` | `BackupReminder` | When to nag about exporting (7-day sideload expiry). |
+| `disclosure.gd` | `Disclosure` | Tab unlocks, one-time hints and the boot flag (stored in `GameState.flags`). |
+| `advisor.gd` | `Advisor` | Payback times, best-payback rig, quick buy, next goal and its ETA, upgrade badge count. |
+| `console_log.gd` | `ConsoleLog` | 50-line Terminal log of translation keys + arguments. |
+
+### Caching and the tick
+
+`Simulation` caches `EffectTotals`, base rate, rate, tap value and reveal thresholds. They are
+rebuilt only after `mark_dirty()` (purchases, buffs starting/ending). `tick(dt)` uses the cached
+rate (`hashes += rate * dt` via `add_scaled_in_place`), never loops over upgrades and allocates
+nothing. GameService feeds it fixed 0.1 s steps through `FixedStep` (1 s catch-up cap; longer
+gaps go through the offline path).
+
+## Autoloads (`src/autoload/`)
+
+| Singleton | Role |
+|---|---|
+| `Events` | Signal bus (state replaced, taps, purchases, saves, offline report, load failures). |
+| `GameService` | Owns `ContentDB`, `GameState` and `Simulation`; runs the fixed-step tick; UI commands. |
+| `SaveManager` | Load on start, autosave, lifecycle saves, offline progress, export/import. |
+
+## UI (`src/ui/`)
+
+One script per scene, same name; nodes are reached with `%UniqueName`. Screens refresh from
+GameService on a timer while visible (10 Hz; advice that previews many purchases at 2 Hz) and
+when they become visible. Buttons call GameService; nothing in the UI computes game values.
+
+| Scene / script | Role |
+|---|---|
+| `main.tscn` | Root: theme, language, safe area, top bar, screens, tab bar, toasts, boot overlay. |
+| `top_bar.tscn` | Hashes and rate; tap for lifetime, tap value, play time. |
+| `nav_bar.tscn` | Bottom tabs, added as `Disclosure` unlocks them; badge on Upgrades. |
+| `screens/terminal_screen.tscn` | Console, next goal, quick buy, EXECUTE (hold = auto-tap at `tap.auto_tap_rate`). |
+| `screens/rigs_screen.tscn` + `rig_row.tscn` | Buy modes x1/x10/x100/MAX, rows with milestone bar, best payback highlighted, only the next locked rig shown as `???`. |
+| `screens/upgrades_screen.tscn` + `upgrade_card.tscn` | Filters, cards sorted by cost, long-press details with requirements. |
+| `toast_layer.tscn`, `boot_sequence.tscn` | Non-blocking notifications; first-launch typewriter boot (tap to skip). |
+| `theme/theme_builder.gd` | Builds the `Theme` from `data/themes.json` + JetBrains Mono; type variations (`DimLabel`, `HighlightPanel`, `ExecuteButton`, ...). |
+| `components/safe_area_container.gd` | Margins from `DisplayServer.get_display_safe_area()` on mobile. |
+| `ui_format.gd`, `glyphs.gd` | Locale-aware numbers/durations, console line and upgrade texts; ASCII rig glyphs. |
+
+Language: the device language if it is `en` or `it`, otherwise English (a setting arrives in
+Phase 4). All text goes through translation keys in `i18n/strings.csv`; keys are never built
+dynamically, so `validate_data.gd` can check that every key used in `src/` exists and that
+none is unused.
+
+## Saves (brief section 7)
+
+Files live in `user://saves/` (visible in the iOS Files app):
+
+- `save.json`: `{schema_version, app_version, saved_at_unix, checksum, state}`. The checksum is
+  SHA-256 of a canonical JSON of the state as parsed back from text (sorted keys, every number
+  rounded to 12 significant digits), so hand edits or truncation are detected while last-bit
+  float parsing differences between platforms (seen on iOS) are not.
+- `save.tmp`: written first, read back and parsed, then renamed over `save.json` after rotating
+  `save.json` → `save.bak1` → `save.bak2` → `save.bak3`. A crash at any point leaves a valid file.
+- Load order: `save.json`, `save.tmp`, `save.bak1..3`; the first valid one wins and a recovery is
+  reported. Loading never deletes or rewrites anything. If files exist but none is valid,
+  autosave is blocked until the player retries, imports, or confirms a fresh start (which first
+  copies the unreadable files into `unreadable_<timestamp>/`).
+- `save.pre_import.json`: copy of the save taken before an import overwrites it.
+- `nullroute_export.txt`: the last export string `NR1:<base64 gzip JSON>:<crc32>`.
+
+Saves happen every `save.autosave_interval_s` (10 s), after each upgrade purchase, and on
+`APPLICATION_PAUSED` (iOS gives about 5 s), focus out and quit. Migrations: one function per
+schema step in `Migrations.steps()`, each covered by a frozen fixture in `test/fixtures/`.
+The Phase 0 `user://skeleton_save.json` is migrated once (taps → hashes) when no save exists.
+
+Headless runs (tests, tools) never touch the real save: SaveManager is disabled unless
+`NULLROUTE_SAVE_DIR` is set, and the test runners point it at `build/test-saves/`.
+
+## Tools (`tools/`, headless `SceneTree` scripts)
+
+| Script | Role |
+|---|---|
+| `validate_data.gd` | Content + translation validation (CI). |
+| `gen_upgrades.gd` | Regenerates the 50 per-rig upgrades in `data/upgrades.json`. |
+| `balance_sim.gd` | Policy-driven player on a virtual clock; pacing report and `--assert`. |
+| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder. |
+
+## Translations
+
+`i18n/strings.csv` (`keys,en,it`). Content references keys only. Placeholders such as `{rig}`
+are filled by the UI with `String.format`.
+
+## Tests (`test/`)
+
+GUT. `unit/` covers every core module (golden values computed by hand in comments),
+`integration/` drives SaveManager + GameService on a scratch folder, `smoke/` instantiates every
+scene. `fixtures/` holds frozen save files (never regenerate an existing one). `helpers/test_content.gd` is a small hand-made content set.
+
+## Build info
+
+`project.godot` has `nullroute/build/commit="dev"`. The iOS workflow rewrites it to the short git
+SHA before export; the app reads it with `ProjectSettings.get_setting()`.

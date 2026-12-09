@@ -1,0 +1,17 @@
+[
+  {
+    "id": "phosphor",
+    "name_key": "THEME_PHOSPHOR_NAME",
+    "colors": {
+      "background": "#050A06",
+      "panel": "#0A140D",
+      "border": "#14301C",
+      "text": "#B8F5C8",
+      "dim": "#4A6B55",
+      "accent": "#39FF6A",
+      "warning": "#FFB000",
+      "danger": "#FF3B5C",
+      "info": "#4FC3F7"
+    }
+  }
+]

@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/top_bar.gd" id="1_top"]
+
+[node name="TopBar" type="PanelContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_top")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HashesLabel" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigLabel"
+text = "0"
+horizontal_alignment = 1
+
+[node name="RateLabel" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "0/s"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1

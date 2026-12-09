@@ -1,0 +1,105 @@
+{
+  "app_version": "0.1.0",
+  "checksum": "fc303e3c69b576829b17cb0e925fe46b97907415ff883fd088331cefc663e8d1",
+  "playtime_s": 5231.4,
+  "saved_at_unix": 1765300000,
+  "schema_version": 1,
+  "state": {
+    "achievements": {
+      "progress": {},
+      "unlocked": []
+    },
+    "black_market": {
+      "items": [],
+      "themes": [
+        "default"
+      ]
+    },
+    "buffs": [
+      {
+        "factor": 3.0,
+        "id": "overclock",
+        "kind": "production",
+        "remaining_s": 12.5
+      }
+    ],
+    "currencies": {
+      "credits": 42,
+      "hashes": {
+        "e": 20,
+        "m": 1.2345678901234
+      },
+      "kernel_fragments": 0,
+      "zero_days": 7
+    },
+    "events": {
+      "caught": 2,
+      "next_in_s": 211.0,
+      "seen": 3
+    },
+    "exploits": [],
+    "flags": {
+      "tabs_unlocked": [
+        "terminal",
+        "rigs",
+        "upgrades"
+      ],
+      "tutorial_done": true
+    },
+    "generators": {
+      "burner_laptop": {
+        "owned": 55
+      },
+      "pi_cluster": {
+        "owned": 30
+      },
+      "rack_server": {
+        "owned": 12
+      }
+    },
+    "operations": {
+      "slots": []
+    },
+    "overclock": {
+      "cooldown_remaining_s": 80.0,
+      "meter": 40.0,
+      "seconds_since_tap": 1.5
+    },
+    "prestige_layers": [
+      {
+        "count": 0,
+        "id": "zero_day"
+      }
+    ],
+    "revealed_generators": [
+      "burner_laptop",
+      "pi_cluster",
+      "rack_server",
+      "gpu_rig"
+    ],
+    "run": {
+      "hashes_total": {
+        "e": 21,
+        "m": 3.5
+      },
+      "started_at_unix": 1765290000,
+      "taps": 321
+    },
+    "stats": {
+      "lifetime_hashes": {
+        "e": 22,
+        "m": 9.87
+      },
+      "offline_hours_max": 9.5,
+      "operations_done": 0,
+      "playtime_s": 5231.4,
+      "prestiges": 1,
+      "taps_total": 4321
+    },
+    "upgrades": [
+      "burner_laptop_t1",
+      "tap_01",
+      "firmware_oc_1"
+    ]
+  }
+}

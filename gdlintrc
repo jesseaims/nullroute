@@ -1,0 +1,10 @@
+# gdlint configuration (gdtoolkit 4.x). Defaults plus project limits.
+max-line-length: 100
+max-file-lines: 1000
+# Core value types (BigNum) and test suites legitimately expose many public functions.
+max-public-methods: 40
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  addons: null
+  build: null

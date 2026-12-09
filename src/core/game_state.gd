@@ -1,0 +1,54 @@
+class_name GameState
+extends RefCounted
+## All mutable game data. Plain data only: logic lives in Simulation and friends.
+## Serialization arrives with the save codec (Phase 2).
+
+# Currencies.
+var hashes: BigNum = BigNum.zero()
+var credits: int = 0
+var zero_days: int = 0
+var kernel_fragments: int = 0
+
+# Current run (reset on prestige).
+var run_hashes: BigNum = BigNum.zero()
+var run_taps: int = 0
+var run_started_at_unix: int = 0
+## Owned count per rig id.
+var generators: Dictionary[String, int] = {}
+## Rigs shown in the list (revealed once hashes reached a fraction of their cost).
+var revealed_generators: Dictionary[String, bool] = {}
+var upgrades: Dictionary[String, bool] = {}
+var buffs: Array[Buff] = []
+var overclock_meter: float = 0.0
+var overclock_cooldown_s: float = 0.0
+var seconds_since_tap: float = 0.0
+
+# Permanent progress.
+var exploits: Dictionary[String, bool] = {}
+var achievements: Dictionary[String, bool] = {}
+var prestige_layers: Array[Dictionary] = [{"id": "zero_day", "count": 0}]
+var flags: Dictionary = {}
+
+# Stats.
+var lifetime_hashes: BigNum = BigNum.zero()
+var taps_total: int = 0
+var events_seen: int = 0
+var events_caught: int = 0
+var events_next_in_s: float = -1.0
+var operations_done: int = 0
+var prestiges: int = 0
+var playtime_s: float = 0.0
+var offline_hours_max: float = 0.0
+
+
+## Owned count of a rig (0 when never bought).
+func owned(rig_id: String) -> int:
+	return generators.get(rig_id, 0)
+
+
+## Remaining seconds of a buff by id, 0 when inactive.
+func buff_remaining(buff_id: String) -> float:
+	for buff: Buff in buffs:
+		if buff.id == buff_id:
+			return buff.remaining_s
+	return 0.0
