@@ -75,4 +75,5 @@ output. Logs go to `build/test-logs/`.
 - Phase 0 (foundations + walking skeleton): done, verified on device 2026-12-09.
 - Phase 1 (core simulation, no UI): done.
 - Phase 2 (saves, offline progress): done, verified on device 2026-12-09.
-- Phase 3 (core UI, theme, i18n, tuning): in review.
+- Phase 3 (core UI, theme, i18n, tuning): done, verified on Windows and device 2026-12-09.
+- Phase 4 (meta systems): in progress.

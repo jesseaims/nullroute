@@ -44,24 +44,27 @@ bit for bit on iOS); fixed by hashing the re-parsed state rounded to 12 signific
 
 On Windows (`& $env:GODOT --path .`, portrait window) and then on the iPhone.
 
-- [ ] First launch (no save): the boot sequence types out; a tap skips it; it never comes back.
-- [ ] Only TERMINAL at start; RIGS appears at 15 hashes, UPGRADES after the first rig, each with a
+Run 2026-12-09 by the owner on Windows and on the iPhone (iOS 27.2.1), first build from the
+public repository: all items passed.
+
+- [x] First launch (no save): the boot sequence types out; a tap skips it; it never comes back.
+- [x] Only TERMINAL at start; RIGS appears at 15 hashes, UPGRADES after the first rig, each with a
       toast and a console line.
-- [ ] Holding EXECUTE auto-taps (about 6 per second); the hint about holding disappears after.
-- [ ] Next goal line and quick-buy button make sense; quick buy buys what it says.
-- [ ] Rigs: x1/x10/x100/MAX change quantity and price; milestone bar fills; "best value" row is
+- [x] Holding EXECUTE auto-taps (about 6 per second); the hint about holding disappears after.
+- [x] Next goal line and quick-buy button make sense; quick buy buys what it says.
+- [x] Rigs: x1/x10/x100/MAX change quantity and price; milestone bar fills; "best value" row is
       highlighted; only one `???` row below the last revealed rig.
-- [ ] Upgrades: filters work, the tab shows how many are affordable, long-press opens the details.
-- [ ] Scrolling the Rigs and Upgrades lists by dragging does not buy anything by accident.
-- [ ] Tapping the top bar shows lifetime hashes, tap value and play time.
-- [ ] iPhone in Italian: all text in Italian, numbers with a comma (`4,35K`); nothing clipped.
-- [ ] iPhone: nothing under the Dynamic Island or the home indicator; buttons easy to hit.
-- [ ] The first hour feels right: nothing important takes much longer than the "Next" estimate.
+- [x] Upgrades: filters work, the tab shows how many are affordable, long-press opens the details.
+- [x] Scrolling the Rigs and Upgrades lists by dragging does not buy anything by accident.
+- [x] Tapping the top bar shows lifetime hashes, tap value and play time.
+- [x] iPhone in Italian: all text in Italian, numbers with a comma (`4,35K`); nothing clipped.
+- [x] iPhone: nothing under the Dynamic Island or the home indicator; buttons easy to hit.
+- [x] The first hour feels right: nothing important takes much longer than the "Next" estimate.
 
 ## Full checklist (from the brief, section 14)
 
-- [ ] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock.
-- [ ] Safe areas correct (Dynamic Island, home indicator); nothing is clipped. *(Phase 3)*
+- [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
+- [x] Safe areas correct (Dynamic Island, home indicator); nothing is clipped. (2026-12-09)
 - [ ] Touch: tap, hold-to-auto-tap, long-press, scrolling lists, pan/zoom of the Exploit Tree.
       *(Phases 3-4)*
 - [ ] Audio: sounds play; silent switch and other-audio behavior acceptable; sliders work. *(Phase 6)*
@@ -74,6 +77,6 @@ On Windows (`& $env:GODOT --path .`, portrait window) and then on the iPhone.
 - [ ] 7-day expiry: backup reminder appears; re-sign and install over the old one keeps data.
 - [ ] Performance: smooth 60 FPS with default effects; battery/thermal sane after 15 min; Battery
       Saver works. *(Phase 6)*
-- [ ] Languages: EN/IT complete, no clipped or missing strings; number formats correct. *(Phase 3)*
+- [x] Languages: EN/IT complete, no clipped or missing strings; number formats correct. (2026-12-09)
 - [ ] Accessibility: Reduce Motion, High Contrast, text size. *(Phase 6)*
 - [ ] Diagnostics screen copies useful info. *(Phase 4)*
