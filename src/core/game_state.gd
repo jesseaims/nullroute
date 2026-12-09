@@ -29,6 +29,18 @@ var achievements: Dictionary[String, bool] = {}
 var prestige_layers: Array[Dictionary] = [{"id": "zero_day", "count": 0}]
 var flags: Dictionary = {}
 
+# Operations and Black Market (Phase 5).
+## Operation slots in use: {target, tier, started_at_unix, ends_at_unix, announced}.
+var operations: Array[Dictionary] = []
+## Owned Black Market items by id (count; upgrades are 0 or 1).
+var market_items: Dictionary[String, int] = {}
+## Owned themes by id (the default theme is always owned).
+var themes_owned: Dictionary[String, bool] = {}
+## Theme in use; empty means the default theme.
+var active_theme: String = ""
+## Loot fragments towards the next locked theme.
+var theme_fragments: int = 0
+
 # Stats.
 var lifetime_hashes: BigNum = BigNum.zero()
 var taps_total: int = 0

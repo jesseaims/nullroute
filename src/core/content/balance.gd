@@ -32,6 +32,10 @@ const REQUIRED_NUMBERS: Array[String] = [
 	"secrets.ghost_streak",
 	"ui.welcome_back_min_s",
 	"features.backup_reminder_snooze_hours",
+	"operations.base_slots",
+	"operations.max_slots",
+	"operations.min_cost_rate",
+	"operations.fragments_per_theme",
 ]
 ## Tunables stored as BigNum strings.
 const REQUIRED_BIG_NUMBERS: Array[String] = [

@@ -11,6 +11,11 @@ const THEMES_FILE: String = "themes.json"
 const ACHIEVEMENTS_FILE: String = "achievements.json"
 const EXPLOITS_FILE: String = "exploits.json"
 const EVENTS_FILE: String = "events.json"
+const OPERATIONS_FILE: String = "operations.json"
+const MARKET_FILE: String = "black_market.json"
+const STORY_FILE: String = "story.json"
+## Every Operation target has this many duration tiers (5 min, 30 min, 2 h, 8 h).
+const OPERATION_TIERS: int = 4
 const EXPLOIT_BRANCHES: Array[String] = ["brute_force", "social", "persistence"]
 ## Colors every theme must define (brief 8.4).
 const THEME_COLORS: Array[String] = [
@@ -28,6 +33,9 @@ var themes: Dictionary[String, Dictionary] = {}
 var achievements: Array[AchievementDef] = []
 var exploits: Array[ExploitDef] = []
 var events: EventsDef = EventsDef.new()
+var operations: Array[OperationDef] = []
+var market_items: Array[MarketItemDef] = []
+var story: Array[StoryBeatDef] = []
 ## One message per problem found while parsing or validating. Empty means valid.
 var errors: PackedStringArray = []
 
@@ -35,6 +43,8 @@ var _generator_index: Dictionary[String, GeneratorDef] = {}
 var _upgrade_index: Dictionary[String, UpgradeDef] = {}
 var _achievement_index: Dictionary[String, AchievementDef] = {}
 var _exploit_index: Dictionary[String, ExploitDef] = {}
+var _operation_index: Dictionary[String, OperationDef] = {}
+var _market_index: Dictionary[String, MarketItemDef] = {}
 
 
 ## Loads and validates the JSON files in `dir_path`.
@@ -49,6 +59,11 @@ static func load_from_dir(dir_path: String) -> ContentDB:
 		_read_json(dir_path.path_join(ACHIEVEMENTS_FILE), read_errors),
 		_read_json(dir_path.path_join(EXPLOITS_FILE), read_errors),
 		_read_json(dir_path.path_join(EVENTS_FILE), read_errors)
+	)
+	db.add_economy(
+		_read_json(dir_path.path_join(OPERATIONS_FILE), read_errors),
+		_read_json(dir_path.path_join(MARKET_FILE), read_errors),
+		_read_json(dir_path.path_join(STORY_FILE), read_errors)
 	)
 	read_errors.append_array(db.errors)
 	db.errors = read_errors
@@ -77,6 +92,14 @@ func add_meta(achievements_raw: Variant, exploits_raw: Variant, events_raw: Vari
 	_parse_events(events_raw)
 
 
+## Parses and validates Operations, the Black Market and story beats (Phase 5). Called by
+## `load_from_dir`; tests call it after `from_data` (with themes) when they need these systems.
+func add_economy(operations_raw: Variant, market_raw: Variant, story_raw: Variant) -> void:
+	_parse_operations(operations_raw)
+	_parse_market(market_raw)
+	_parse_story(story_raw)
+
+
 ## True when no errors were found.
 func is_valid() -> bool:
 	return errors.is_empty()
@@ -102,6 +125,16 @@ func exploit(exploit_id: String) -> ExploitDef:
 	return _exploit_index.get(exploit_id)
 
 
+## Operation target by id, or null.
+func operation(target_id: String) -> OperationDef:
+	return _operation_index.get(target_id)
+
+
+## Black Market item by id, or null.
+func market_item(item_id: String) -> MarketItemDef:
+	return _market_index.get(item_id)
+
+
 ## Every translation key referenced by content.
 func string_keys() -> PackedStringArray:
 	var keys: PackedStringArray = []
@@ -121,7 +154,140 @@ func string_keys() -> PackedStringArray:
 		keys.append(node.desc_key)
 	for kind: Dictionary in events.kinds:
 		keys.append(str(kind.get("name_key", "")))
+	for target: OperationDef in operations:
+		keys.append(target.name_key)
+		keys.append(target.desc_key)
+	for item: MarketItemDef in market_items:
+		keys.append(item.name_key)
+		keys.append(item.desc_key)
+	for beat: StoryBeatDef in story:
+		keys.append(beat.key)
 	return keys
+
+
+func _parse_operations(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("operations.json: must be an array")
+		return
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "operations.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var dict: Dictionary = list[i]
+		var target := OperationDef.new()
+		target.id = _req_string(dict, "id", where)
+		where = "%s ('%s')" % [where, target.id]
+		if _operation_index.has(target.id):
+			errors.append("%s: duplicate id" % where)
+			continue
+		target.name_key = _req_string(dict, "name_key", where)
+		target.desc_key = _req_string(dict, "desc_key", where)
+		target.unlock_lifetime_hashes = _req_big(dict, "unlock_lifetime_hashes", where)
+		target.tiers = _req_object_list(dict, "tiers", where, true)
+		if target.tiers.size() != OPERATION_TIERS:
+			errors.append("%s: needs exactly %d tiers" % [where, OPERATION_TIERS])
+		for tier: Dictionary in target.tiers:
+			_check_operation_tier(tier, where)
+		operations.append(target)
+		_operation_index[target.id] = target
+
+
+func _check_operation_tier(tier: Dictionary, where: String) -> void:
+	for key: String in ["duration_s", "cost_rate_seconds", "reward_credits"]:
+		if _req_number(tier, key, where + " tier") <= 0.0:
+			errors.append("%s: tier '%s' must be > 0" % [where, key])
+	var chance: float = _req_number(tier, "loot_chance", where + " tier")
+	if chance < 0.0 or chance > 1.0:
+		errors.append("%s: tier 'loot_chance' must be in [0, 1]" % where)
+
+
+func _parse_market(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("black_market.json: must be an array")
+		return
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "black_market.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var item: MarketItemDef = _parse_market_item(list[i] as Dictionary, where)
+		if _market_index.has(item.id):
+			errors.append("%s: duplicate id '%s'" % [where, item.id])
+			continue
+		market_items.append(item)
+		_market_index[item.id] = item
+	var ids: Dictionary = {"rig": _generator_index, "upgrade": _upgrade_index}
+	for item: MarketItemDef in market_items:
+		var where: String = "black_market.json ('%s')" % item.id
+		for condition: Dictionary in item.requires:
+			errors.append_array(Conditions.validate(condition, ids, where))
+			if str(condition.get("type", "")) == "market_owned":
+				if not _market_index.has(str(condition.get("id", ""))):
+					errors.append("%s: unknown item '%s'" % [where, condition.get("id", "")])
+		for effect: Dictionary in item.effects:
+			errors.append_array(Effects.validate(effect, _generator_index, where))
+
+
+func _parse_market_item(dict: Dictionary, where: String) -> MarketItemDef:
+	var item := MarketItemDef.new()
+	item.id = _req_string(dict, "id", where)
+	where = "%s ('%s')" % [where, item.id]
+	item.kind = _req_string(dict, "kind", where)
+	if not item.kind in MarketItemDef.KINDS:
+		errors.append("%s: unknown kind '%s'" % [where, item.kind])
+	item.name_key = _req_string(dict, "name_key", where)
+	item.desc_key = _req_string(dict, "desc_key", where)
+	item.cost_credits = int(_req_number(dict, "cost_credits", where))
+	if item.cost_credits < 1:
+		errors.append("%s: 'cost_credits' must be >= 1" % where)
+	item.requires = _req_object_list(dict, "requires", where, false)
+	item.effects = _req_object_list(dict, "effects", where, false)
+	match item.kind:
+		MarketItemDef.KIND_THEME:
+			item.theme = _req_string(dict, "theme", where)
+			if not themes.is_empty() and not themes.has(item.theme):
+				errors.append("%s: unknown theme '%s'" % [where, item.theme])
+		MarketItemDef.KIND_UPGRADE:
+			if item.effects.is_empty():
+				errors.append("%s: an upgrade item needs effects" % where)
+		MarketItemDef.KIND_CONSUMABLE:
+			item.grant_production_s = _req_number(dict, "grant_production_s", where)
+			if item.grant_production_s <= 0.0:
+				errors.append("%s: 'grant_production_s' must be > 0" % where)
+	return item
+
+
+func _parse_story(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("story.json: must be an array")
+		return
+	var ids: Dictionary = {"rig": _generator_index, "upgrade": _upgrade_index}
+	var seen: Dictionary = {}
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "story.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var dict: Dictionary = list[i]
+		var beat := StoryBeatDef.new()
+		beat.id = _req_string(dict, "id", where)
+		if seen.has(beat.id):
+			errors.append("%s: duplicate id '%s'" % [where, beat.id])
+			continue
+		seen[beat.id] = true
+		beat.key = _req_string(dict, "key", where)
+		var condition: Variant = dict.get("condition")
+		if typeof(condition) != TYPE_DICTIONARY:
+			errors.append("%s: 'condition' must be an object" % where)
+			continue
+		beat.condition = condition
+		errors.append_array(Conditions.validate(condition, ids, where))
+		_check_exploit_ref(beat.condition, where)
+		story.append(beat)
 
 
 func _parse_achievements(raw: Variant) -> void:

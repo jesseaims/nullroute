@@ -33,7 +33,11 @@
     "panic_window_s": 120
   },
   "operations": {
-    "unlock_lifetime_hashes": "1e6"
+    "unlock_lifetime_hashes": "1e6",
+    "base_slots": 1,
+    "max_slots": 4,
+    "min_cost_rate": 1,
+    "fragments_per_theme": 5
   },
   "auto_buy": {
     "interval_s": 1,

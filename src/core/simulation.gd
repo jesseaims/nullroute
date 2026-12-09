@@ -280,6 +280,10 @@ func _refresh() -> void:
 		var node: ExploitDef = content.exploit(exploit_id)
 		if node != null:
 			effect_lists.append(node.effects)
+	for item_id: String in state.market_items:
+		var item: MarketItemDef = content.market_item(item_id)
+		if item != null and item.kind == MarketItemDef.KIND_UPGRADE:
+			effect_lists.append(item.effects)
 	effect_lists.append(Achievements.bonus_effects(state, content))
 	_totals = Effects.aggregate(effect_lists)
 	_base_rate = _compute_base_rate(_totals, "", 0)

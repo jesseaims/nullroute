@@ -38,19 +38,25 @@ static func next_threshold(sim: Simulation) -> BigNum:
 	return base.mul(BigNum.from_float(next).pow_float(1.0 / exponent))
 
 
-## Preview for the confirm panel: {gain, zero_days_after, pool_now, pool_after, mult_change}.
-## `pool_*` are the additive production pools (1 + bonuses); `mult_change` their ratio.
-static func preview(sim: Simulation) -> Dictionary:
+## Preview for the confirm panel: {gain, zero_days_after, pool_now, pool_after, mult_change,
+## ops_lost}. `pool_*` are the additive production pools (1 + bonuses); `mult_change` their ratio;
+## `ops_lost` the running operations that prestige at `now_unix` would cancel.
+static func preview(sim: Simulation, now_unix: int = 0) -> Dictionary:
 	var gain: int = zd_gain(sim.state.run_hashes, sim.content.balance)
 	var unit: float = sim.content.balance.get_float("production.zd_unit_bonus")
 	var pool_now: float = 1.0 + sim.totals().global_add + sim.state.zero_days * unit
 	var pool_after: float = pool_now + gain * unit
+	var ops_lost: int = 0
+	for slot: Dictionary in sim.state.operations:
+		if not Operations.is_finished(slot, now_unix):
+			ops_lost += 1
 	return {
 		"gain": gain,
 		"zero_days_after": sim.state.zero_days + gain,
 		"pool_now": pool_now,
 		"pool_after": pool_after,
 		"mult_change": pool_after / pool_now,
+		"ops_lost": ops_lost,
 	}
 
 
@@ -92,6 +98,7 @@ static func perform(sim: Simulation, now_unix: int) -> int:
 	state.overclock_cooldown_s = 0.0
 	state.seconds_since_tap = 0.0
 	state.events_next_in_s = -1.0
+	Operations.on_prestige(state, now_unix)
 	sim.mark_dirty()
 	sim.refresh_reveals()
 	return gain

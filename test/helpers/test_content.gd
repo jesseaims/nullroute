@@ -19,7 +19,14 @@ const BALANCE: Dictionary = {
 	"upgrades": {"tease_ratio": 0.5},
 	"offline": {"cap_hours": 4, "efficiency": 0.5, "max_elapsed_days": 7},
 	"prestige": {"base": "1e12", "exponent": 0.5, "panic_window_s": 120},
-	"operations": {"unlock_lifetime_hashes": "1e6"},
+	"operations":
+	{
+		"unlock_lifetime_hashes": "1e6",
+		"base_slots": 1,
+		"max_slots": 4,
+		"min_cost_rate": 1,
+		"fragments_per_theme": 2,
+	},
 	"auto_buy": {"interval_s": 1, "max_spend_fraction": 0.25},
 	"secrets": {"ghost_streak": 10, "hoarder_run_hashes": "1e9", "minimalist_run_hashes": "1e6"},
 	"simulation": {"step_s": 0.1, "max_catch_up_s": 1.0},
@@ -100,6 +107,96 @@ static func meta_db() -> ContentDB:
 	var content: ContentDB = db()
 	content.add_meta(achievements(), exploits(), events())
 	return content
+
+
+## Like meta_db(), plus Operations, Black Market, story and two themes.
+static func economy_db() -> ContentDB:
+	var content: ContentDB = ContentDB.from_data(
+		generators(), upgrades(), BALANCE.duplicate(true), themes()
+	)
+	content.add_meta(achievements(), exploits(), events())
+	content.add_economy(operations(), market(), story())
+	return content
+
+
+static func themes() -> Array:
+	var colors: Dictionary = {}
+	for key: String in ContentDB.THEME_COLORS:
+		colors[key] = "#808080"
+	colors["background"] = "#000000"
+	colors["text"] = "#FFFFFF"
+	return [
+		{"id": "phosphor", "name_key": "THEME_PHOSPHOR_NAME", "colors": colors},
+		{"id": "amber", "name_key": "THEME_AMBER_NAME", "colors": colors},
+		{"id": "ice", "name_key": "THEME_ICE_NAME", "colors": colors},
+	]
+
+
+## Target "alpha_corp" (open at 1e6 lifetime) and "beta_corp" (1e9). Tier i lasts 100 * (i + 1) s,
+## costs 10 * (i + 1) seconds of production and pays 5 * (i + 1) Credits; loot chance 0.5.
+static func operations() -> Array:
+	return [_target("alpha_corp", "1e6"), _target("beta_corp", "1e9")]
+
+
+static func market() -> Array:
+	return [
+		_item("theme_amber", "theme", 10, {"theme": "amber"}),
+		_item("theme_ice", "theme", 20, {"theme": "ice"}),
+		_item("slot_1", "upgrade", 30, {"effects": [{"type": "op_slots", "add": 1}]}),
+		_item(
+			"slot_2",
+			"upgrade",
+			40,
+			{
+				"effects": [{"type": "op_slots", "add": 1}],
+				"requires": [{"type": "market_owned", "id": "slot_1"}],
+			}
+		),
+		_item("capsule", "consumable", 5, {"grant_production_s": 100}),
+	]
+
+
+static func story() -> Array:
+	return [
+		{"id": "tap_1", "key": "STORY_TAP_1", "condition": {"type": "taps_total", "min": 1}},
+		{"id": "tap_10", "key": "STORY_TAP_10", "condition": {"type": "taps_total", "min": 10}},
+		{"id": "alpha_1", "key": "STORY_ALPHA_1", "condition": _owned("alpha", 1)},
+	]
+
+
+static func _target(target_id: String, unlock: String) -> Dictionary:
+	var tiers: Array = []
+	for i: int in ContentDB.OPERATION_TIERS:
+		(
+			tiers
+			. append(
+				{
+					"duration_s": 100 * (i + 1),
+					"cost_rate_seconds": 10 * (i + 1),
+					"reward_credits": 5 * (i + 1),
+					"loot_chance": 0.5,
+				}
+			)
+		)
+	return {
+		"id": target_id,
+		"name_key": "OPS_%s_NAME" % target_id.to_upper(),
+		"desc_key": "OPS_%s_DESC" % target_id.to_upper(),
+		"unlock_lifetime_hashes": unlock,
+		"tiers": tiers,
+	}
+
+
+static func _item(item_id: String, kind: String, cost: int, extra: Dictionary) -> Dictionary:
+	var item: Dictionary = {
+		"id": item_id,
+		"kind": kind,
+		"name_key": "MKT_%s_NAME" % item_id.to_upper(),
+		"desc_key": "MKT_%s_DESC" % item_id.to_upper(),
+		"cost_credits": cost,
+	}
+	item.merge(extra)
+	return item
 
 
 static func achievements() -> Array:

@@ -1,0 +1,10 @@
+[
+  {"id": "theme_amber_crt", "kind": "theme", "theme": "amber_crt", "cost_credits": 150, "requires": [], "effects": [], "name_key": "MKT_THEME_AMBER_CRT_NAME", "desc_key": "MKT_THEME_AMBER_CRT_DESC"},
+  {"id": "theme_ice_blue", "kind": "theme", "theme": "ice_blue", "cost_credits": 200, "requires": [], "effects": [], "name_key": "MKT_THEME_ICE_BLUE_NAME", "desc_key": "MKT_THEME_ICE_BLUE_DESC"},
+  {"id": "theme_magenta_synthwave", "kind": "theme", "theme": "magenta_synthwave", "cost_credits": 300, "requires": [], "effects": [], "name_key": "MKT_THEME_MAGENTA_SYNTHWAVE_NAME", "desc_key": "MKT_THEME_MAGENTA_SYNTHWAVE_DESC"},
+  {"id": "theme_paper", "kind": "theme", "theme": "paper", "cost_credits": 400, "requires": [], "effects": [], "name_key": "MKT_THEME_PAPER_NAME", "desc_key": "MKT_THEME_PAPER_DESC"},
+  {"id": "extra_slot_1", "kind": "upgrade", "cost_credits": 250, "requires": [], "effects": [{"type": "op_slots", "add": 1}], "name_key": "MKT_EXTRA_SLOT_1_NAME", "desc_key": "MKT_EXTRA_SLOT_1_DESC"},
+  {"id": "extra_slot_2", "kind": "upgrade", "cost_credits": 1000, "requires": [{"type": "market_owned", "id": "extra_slot_1"}], "effects": [{"type": "op_slots", "add": 1}], "name_key": "MKT_EXTRA_SLOT_2_NAME", "desc_key": "MKT_EXTRA_SLOT_2_DESC"},
+  {"id": "overclock_coolant", "kind": "upgrade", "cost_credits": 400, "requires": [], "effects": [{"type": "overclock_cooldown_mult", "factor": 0.8}], "name_key": "MKT_OVERCLOCK_COOLANT_NAME", "desc_key": "MKT_OVERCLOCK_COOLANT_DESC"},
+  {"id": "time_capsule", "kind": "consumable", "cost_credits": 60, "requires": [], "effects": [], "grant_production_s": 3600, "name_key": "MKT_TIME_CAPSULE_NAME", "desc_key": "MKT_TIME_CAPSULE_DESC"}
+]

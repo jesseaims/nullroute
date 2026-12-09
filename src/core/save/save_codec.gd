@@ -18,6 +18,8 @@ const ERR_CHECKSUM: String = "checksum"
 const ERR_MIGRATION: String = "migration"
 const ERR_FORMAT: String = "bad_format"
 const ERR_CRC: String = "crc"
+## Theme id that pre-Phase-5 saves list as owned; it means the default theme.
+const LEGACY_DEFAULT_THEME: String = "default"
 
 static var _crc_table: PackedInt64Array = PackedInt64Array()
 
@@ -177,7 +179,7 @@ static func state_to_dict(state: GameState) -> Dictionary:
 		"upgrades": state.upgrades.keys(),
 		"exploits": state.exploits.keys(),
 		"achievements": {"unlocked": state.achievements.keys(), "progress": {}},
-		"operations": {"slots": []},
+		"operations": {"slots": _slots_to_array(state.operations)},
 		"buffs": buffs,
 		"overclock":
 		{
@@ -201,7 +203,13 @@ static func state_to_dict(state: GameState) -> Dictionary:
 			"offline_hours_max": state.offline_hours_max,
 		},
 		"flags": state.flags.duplicate(true),
-		"black_market": {"themes": ["default"], "items": []},
+		"black_market":
+		{
+			"themes": state.themes_owned.keys(),
+			"items": state.market_items.duplicate(),
+			"active_theme": state.active_theme,
+			"fragments": state.theme_fragments,
+		},
 		"prestige_layers": state.prestige_layers.duplicate(true),
 	}
 
@@ -271,7 +279,60 @@ static func state_from_dict(data: Dictionary) -> GameState:
 		for layer: Variant in layers as Array:
 			if typeof(layer) == TYPE_DICTIONARY:
 				state.prestige_layers.append((layer as Dictionary).duplicate(true))
+	state.operations = _slots_from(_dict(data, "operations").get("slots"))
+	_read_market(state, _dict(data, "black_market"))
 	return state
+
+
+static func _slots_to_array(slots: Array[Dictionary]) -> Array:
+	var out: Array = []
+	for slot: Dictionary in slots:
+		out.append(slot.duplicate(true))
+	return out
+
+
+static func _slots_from(raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if typeof(raw) != TYPE_ARRAY:
+		return out
+	for item: Variant in raw as Array:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var d: Dictionary = item
+		var target: String = str(d.get("target", ""))
+		if target.is_empty():
+			continue
+		var slot: Dictionary = {
+			"target": target,
+			"tier": _int(d, "tier"),
+			"started_at_unix": _int(d, "started_at_unix"),
+			"ends_at_unix": _int(d, "ends_at_unix"),
+			"announced": d.get("announced", false) == true,
+		}
+		out.append(slot)
+	return out
+
+
+## Black Market block. Schema-1 saves written before Phase 5 hold
+## {"themes": ["default"], "items": []}: "default" is the always-owned default theme.
+static func _read_market(state: GameState, market: Dictionary) -> void:
+	for theme_id: String in _strings(market.get("themes")):
+		if theme_id != LEGACY_DEFAULT_THEME:
+			state.themes_owned[theme_id] = true
+	var items: Variant = market.get("items")
+	if typeof(items) == TYPE_DICTIONARY:
+		for item_id: Variant in items as Dictionary:
+			var count: int = _int(items as Dictionary, item_id)
+			if count > 0 and not str(item_id).is_empty():
+				state.market_items[str(item_id)] = count
+	elif typeof(items) == TYPE_ARRAY:
+		for item_id: String in _strings(items):
+			state.market_items[item_id] = 1
+	var active: Variant = market.get("active_theme", "")
+	state.active_theme = str(active) if typeof(active) == TYPE_STRING else ""
+	if state.active_theme == LEGACY_DEFAULT_THEME:
+		state.active_theme = ""
+	state.theme_fragments = _int(market, "fragments")
 
 
 static func _decoded(doc: Dictionary, migrated_from: int) -> Dictionary:

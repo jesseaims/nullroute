@@ -7,11 +7,71 @@
       "panel": "#0A140D",
       "border": "#14301C",
       "text": "#B8F5C8",
-      "dim": "#4A6B55",
+      "dim": "#5E886C",
       "accent": "#39FF6A",
       "warning": "#FFB000",
       "danger": "#FF3B5C",
       "info": "#4FC3F7"
+    }
+  },
+  {
+    "id": "amber_crt",
+    "name_key": "THEME_AMBER_CRT_NAME",
+    "colors": {
+      "background": "#0B0703",
+      "panel": "#171007",
+      "border": "#3A2810",
+      "text": "#FFD9A0",
+      "dim": "#A57F4F",
+      "accent": "#FFB000",
+      "warning": "#FF7A1A",
+      "danger": "#FF4D4D",
+      "info": "#E8C878"
+    }
+  },
+  {
+    "id": "ice_blue",
+    "name_key": "THEME_ICE_BLUE_NAME",
+    "colors": {
+      "background": "#03080D",
+      "panel": "#08131C",
+      "border": "#173247",
+      "text": "#C8E9FF",
+      "dim": "#6F93AD",
+      "accent": "#4FC3F7",
+      "warning": "#FFC857",
+      "danger": "#FF5C7A",
+      "info": "#9AE6FF"
+    }
+  },
+  {
+    "id": "magenta_synthwave",
+    "name_key": "THEME_MAGENTA_SYNTHWAVE_NAME",
+    "colors": {
+      "background": "#0C0414",
+      "panel": "#170A24",
+      "border": "#3B1A57",
+      "text": "#F6D6FF",
+      "dim": "#A27DB8",
+      "accent": "#FF4FD8",
+      "warning": "#FFD166",
+      "danger": "#FF5C5C",
+      "info": "#5CE1E6"
+    }
+  },
+  {
+    "id": "paper",
+    "name_key": "THEME_PAPER_NAME",
+    "colors": {
+      "background": "#F4F1E8",
+      "panel": "#FFFDF7",
+      "border": "#8A8270",
+      "text": "#14120E",
+      "dim": "#4E493E",
+      "accent": "#0B5D1E",
+      "warning": "#8A4B00",
+      "danger": "#A3001B",
+      "info": "#00507A"
     }
   }
 ]

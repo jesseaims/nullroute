@@ -11,6 +11,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	"lifetime_hashes": {"min": "big"},
 	"upgrade_owned": {"id": "upgrade"},
 	"exploit_owned": {"id": "string"},
+	"market_owned": {"id": "string"},
 	"taps_total": {"min": "number"},
 	"events_caught": {"min": "number"},
 	"operations_done": {"min": "number"},
@@ -66,6 +67,8 @@ static func progress(
 			return 1.0 if state.upgrades.has(str(condition.get("id", ""))) else 0.0
 		"exploit_owned":
 			return 1.0 if state.exploits.has(str(condition.get("id", ""))) else 0.0
+		"market_owned":
+			return 1.0 if state.market_items.has(str(condition.get("id", ""))) else 0.0
 		"taps_total":
 			return _ratio(state.taps_total, target)
 		"events_caught":
