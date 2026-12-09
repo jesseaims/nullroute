@@ -15,7 +15,7 @@ func show_toast(text: String, variation: String = ThemeBuilder.ACCENT_LABEL) -> 
 	while _stack.get_child_count() >= MAX_TOASTS:
 		var oldest: Node = _stack.get_child(0)
 		_stack.remove_child(oldest)
-		oldest.queue_free()
+		oldest.free()
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = ThemeBuilder.HIGHLIGHT_PANEL
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

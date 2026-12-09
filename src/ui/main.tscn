@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/components/safe_area_container.gd" id="2_safe"]
@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://src/ui/nav_bar.tscn" id="7_nav"]
 [ext_resource type="PackedScene" path="res://src/ui/toast_layer.tscn" id="8_toast"]
 [ext_resource type="PackedScene" path="res://src/ui/boot_sequence.tscn" id="9_boot"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/exploits_screen.tscn" id="10_expl"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/more_screen.tscn" id="11_more"]
+[ext_resource type="Script" path="res://src/ui/event_overlay.gd" id="12_event"]
+[ext_resource type="Script" path="res://src/ui/backup_banner.gd" id="13_banner"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -48,6 +52,13 @@ theme_override_constants/separation = 20
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="BackupBanner" type="PanelContainer" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"HighlightPanel"
+script = ExtResource("13_banner")
+
 [node name="Screens" type="Control" parent="SafeArea/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -66,6 +77,27 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="ExploitsScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("10_expl")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="MoreScreen" parent="SafeArea/Layout/Screens" instance=ExtResource("11_more")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="EventOverlay" type="Control" parent="SafeArea/Layout/Screens"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_event")
 
 [node name="NavBar" parent="SafeArea/Layout" instance=ExtResource("7_nav")]
 unique_name_in_owner = true

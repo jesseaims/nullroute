@@ -1,35 +1,53 @@
 extends Control
-## Root scene: theme, language, layout (top bar, screens, tab bar) and overlays (toasts, boot).
+## Root scene: theme, settings, layout (top bar, screens, tab bar) and overlays (toasts, intrusion
+## events, dialogs, boot).
 
-const SUPPORTED_LANGUAGES: PackedStringArray = ["en", "it"]
-const FALLBACK_LANGUAGE: String = "en"
 const BADGE_INTERVAL_S: float = 0.5
+## Frame cap with Battery Saver on (0 = uncapped).
+const BATTERY_SAVER_FPS: int = 30
 
 var _current_tab: String = ""
 var _badge_s: float = 0.0
 var _screens: Dictionary[String, Control] = {}
+var _welcome_back: WelcomeBack
+var _load_failed: LoadFailedDialog
+var _import: ImportDialog
 
 @onready var _nav_bar: NavBar = %NavBar
 @onready var _toast_layer: ToastLayer = %ToastLayer
 @onready var _boot: BootSequence = %BootSequence
+@onready var _event_overlay: EventOverlay = %EventOverlay
+@onready var _backup_banner: BackupBanner = %BackupBanner
+@onready var _exploits: ExploitsScreen = %ExploitsScreen
+@onready var _more: MoreScreen = %MoreScreen
 
 
 func _ready() -> void:
-	_apply_language()
-	var colors: Dictionary = GameService.content.themes[ContentDB.DEFAULT_THEME]["colors"]
-	theme = ThemeBuilder.build(colors)
+	_apply_settings()
+	_add_dialogs()
 	_screens = {
 		Disclosure.TAB_TERMINAL: %TerminalScreen,
 		Disclosure.TAB_RIGS: %RigsScreen,
 		Disclosure.TAB_UPGRADES: %UpgradesScreen,
+		Disclosure.TAB_EXPLOITS: _exploits,
+		Disclosure.TAB_MORE: _more,
 	}
 	_nav_bar.tab_selected.connect(_on_tab_selected)
+	Events.settings_changed.connect(_apply_settings)
+	Events.badge_unlocked.connect(_on_badge_unlocked)
+	Events.prestiged.connect(_on_prestiged)
+	_event_overlay.caught.connect(_on_event_caught)
+	_more.import_requested.connect(_import.start)
+	_more.toast_requested.connect(_toast)
+	_backup_banner.toast_requested.connect(_toast)
+	_load_failed.import_requested.connect(_import.start)
+	Events.backup_reminder_due.connect(_backup_banner.present)
 	Events.tab_unlocked.connect(_on_tab_unlocked)
 	Events.state_replaced.connect(_on_state_replaced)
 	Events.offline_progress.connect(_on_offline_progress)
 	Events.save_failed.connect(_on_save_failed)
 	Events.save_recovered.connect(_on_save_recovered)
-	Events.save_load_failed.connect(func(_report: Dictionary) -> void: _warn_load_failed())
+	Events.save_load_failed.connect(func(_report: Dictionary) -> void: _load_failed.open())
 	_on_state_replaced()
 	_show_startup_notices()
 	if Disclosure.boot_done(GameService.state):
@@ -48,11 +66,31 @@ func _process(delta: float) -> void:
 		)
 
 
-func _apply_language() -> void:
-	var language: String = OS.get_locale_language()
-	if not SUPPORTED_LANGUAGES.has(language):
-		language = FALLBACK_LANGUAGE
-	TranslationServer.set_locale(language)
+## Applies GameService.settings: language, number notation, theme (text size, contrast) and
+## Battery Saver.
+func _apply_settings() -> void:
+	var settings: GameSettings = GameService.settings
+	TranslationServer.set_locale(settings.resolved_language(OS.get_locale_language()))
+	UiFormat.mode = settings.number_mode()
+	var base: Dictionary = GameService.content.themes[ContentDB.DEFAULT_THEME]["colors"]
+	var colors: Dictionary = ThemeBuilder.palette(base, settings.high_contrast)
+	ThemeBuilder.current_colors = colors
+	theme = ThemeBuilder.build(colors, ThemeBuilder.TEXT_SCALES.get(settings.text_size, 1.0))
+	Engine.max_fps = BATTERY_SAVER_FPS if settings.battery_saver else 0
+	OS.low_processor_usage_mode = settings.battery_saver
+
+
+func _add_dialogs() -> void:
+	_welcome_back = WelcomeBack.new()
+	_load_failed = LoadFailedDialog.new()
+	_import = ImportDialog.new()
+	for dialog: Control in [_welcome_back, _load_failed, _import] as Array[Control]:
+		add_child(dialog)
+		move_child(dialog, _toast_layer.get_index())
+
+
+func _toast(text: String) -> void:
+	_toast_layer.show_toast(text)
 
 
 func _show_tab(tab: String) -> void:
@@ -82,8 +120,29 @@ func _on_state_replaced() -> void:
 
 func _on_offline_progress(report: Dictionary) -> void:
 	var gain: BigNum = report["gain"]
-	if not gain.is_zero():
+	if gain.is_zero():
+		return
+	var minimum: float = GameService.content.balance.get_float("ui.welcome_back_min_s")
+	if float(report["elapsed_s"]) >= minimum and str(report.get("origin", "")) != "debug":
+		_welcome_back.show_report(report)
+	else:
 		_toast_layer.show_toast(tr("TOAST_OFFLINE").format({"gain": UiFormat.big(gain)}))
+
+
+func _on_badge_unlocked(badge_id: String) -> void:
+	var badge: AchievementDef = GameService.content.achievement(badge_id)
+	var name: String = UiFormat.badge_name(badge, GameService.content)
+	_toast(tr("TOAST_BADGE").format({"name": name, "pct": roundi(badge.bonus_pct)}))
+
+
+func _on_prestiged(zero_days: int) -> void:
+	_toast(tr("TOAST_PRESTIGE").format({"count": zero_days}))
+
+
+func _on_event_caught(_report: Dictionary) -> void:
+	var entries: Array[Dictionary] = GameService.console.entries()
+	if not entries.is_empty():
+		_toast(UiFormat.console_line(entries[entries.size() - 1]))
 
 
 func _on_save_failed(message: String) -> void:
@@ -98,15 +157,14 @@ func _on_save_recovered(source: String) -> void:
 	)
 
 
-func _warn_load_failed() -> void:
-	_toast_layer.show_toast(tr("TOAST_LOAD_FAILED"), ThemeBuilder.WARNING_LABEL)
-
-
 ## Load and offline results happen before this scene exists: show them now.
 func _show_startup_notices() -> void:
 	if SaveManager.load_blocked:
-		_warn_load_failed()
+		_load_failed.open()
 		return
+	var flags: Dictionary = GameService.state.flags
+	if BackupReminder.should_show(flags, SaveManager.now_unix(), GameService.content.balance):
+		_backup_banner.present()
 	var source: String = str(SaveManager.last_load_report.get("source", ""))
 	if source.begins_with("save.") and source != SaveStore.SAVE_FILE:
 		_on_save_recovered(source)

@@ -35,6 +35,32 @@ custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 text_overrun_behavior = 3
 
+[node name="OverclockRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="OverclockInfo" type="VBoxContainer" parent="OverclockRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="OverclockBar" type="ProgressBar" parent="OverclockRow/OverclockInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+show_percentage = false
+
+[node name="OverclockStatus" type="Label" parent="OverclockRow/OverclockInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="OverclockButton" type="Button" parent="OverclockRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 132)
+layout_mode = 2
+text = "UI_OVERCLOCK"
+
 [node name="HintLabel" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false

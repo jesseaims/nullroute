@@ -33,16 +33,46 @@ const HIGHLIGHT_PANEL: String = "HighlightPanel"
 const TAB_BUTTON: String = "TabButton"
 const CHIP_BUTTON: String = "ChipButton"
 const EXECUTE_BUTTON: String = "ExecuteButton"
+const DANGER_BUTTON: String = "DangerButton"
+const EVENT_BUTTON: String = "EventButton"
+const MODAL_BACKDROP: String = "ModalBackdrop"
+const TREE_NODE: String = "TreeNodeLabel"
+const TREE_NODE_SELECTED: String = "TreeNodeSelectedLabel"
+
+## Font scale per Settings text size.
+const TEXT_SCALES: Dictionary[String, float] = {"s": 0.85, "m": 1.0, "l": 1.2}
+## High Contrast palette overrides (AAA contrast on pure black, brief 8.4).
+const HIGH_CONTRAST: Dictionary[String, Color] = {
+	"background": Color(0, 0, 0),
+	"panel": Color(0, 0, 0),
+	"border": Color(0.75, 0.75, 0.75),
+	"text": Color(1, 1, 1),
+	"dim": Color(0.82, 0.82, 0.82),
+	"pressed": Color(0.22, 0.22, 0.22),
+}
+
+## Palette in use (set by main.gd; read by widgets that draw colors themselves).
+static var current_colors: Dictionary = {}
+
+
+## Palette adjusted for the accessibility settings.
+static func palette(colors: Dictionary, high_contrast: bool) -> Dictionary:
+	var result: Dictionary = colors.duplicate()
+	if high_contrast:
+		for key: String in HIGH_CONTRAST:
+			result[key] = HIGH_CONTRAST[key]
+	return result
 
 
 ## Theme for a palette {"background", "panel", "border", "text", "dim", "accent", "warning",
-## "danger", "info"} (Colors).
-static func build(colors: Dictionary) -> Theme:
+## "danger", "info"} (Colors). `text_scale` multiplies every font size.
+static func build(colors: Dictionary, text_scale: float = 1.0) -> Theme:
 	var theme := Theme.new()
 	var regular: Font = load(FONT_REGULAR)
 	var bold: Font = load(FONT_BOLD)
 	theme.default_font = regular
-	theme.default_font_size = SIZE_BODY
+	theme.default_font_size = _scaled(SIZE_BODY, text_scale)
+	var danger: Color = colors["danger"]
 	var background: Color = colors["background"]
 	var panel: Color = colors["panel"]
 	var border: Color = colors["border"]
@@ -50,14 +80,20 @@ static func build(colors: Dictionary) -> Theme:
 	var dim: Color = colors["dim"]
 	var accent: Color = colors["accent"]
 	var warning: Color = colors["warning"]
+	# Background of pressed buttons (a darker border tone unless the palette sets one).
+	var pressed: Color = colors.get("pressed", border)
 
 	theme.set_color("font_color", "Label", text)
-	_label_variation(theme, DIM_LABEL, dim, SIZE_SMALL, null)
-	_label_variation(theme, HEADER_LABEL, text, SIZE_HEADER, bold)
-	_label_variation(theme, BIG_LABEL, accent, SIZE_BIG, bold)
-	_label_variation(theme, ACCENT_LABEL, accent, SIZE_BODY, null)
-	_label_variation(theme, WARNING_LABEL, warning, SIZE_SMALL, null)
-	_label_variation(theme, GLYPH_LABEL, accent, SIZE_GLYPH, bold)
+	_label_variation(theme, DIM_LABEL, dim, _scaled(SIZE_SMALL, text_scale), null)
+	_label_variation(theme, HEADER_LABEL, text, _scaled(SIZE_HEADER, text_scale), bold)
+	_label_variation(theme, BIG_LABEL, accent, _scaled(SIZE_BIG, text_scale), bold)
+	_label_variation(theme, ACCENT_LABEL, accent, _scaled(SIZE_BODY, text_scale), null)
+	_label_variation(theme, WARNING_LABEL, warning, _scaled(SIZE_SMALL, text_scale), null)
+	_label_variation(theme, GLYPH_LABEL, accent, _scaled(SIZE_GLYPH, text_scale), bold)
+	_label_variation(theme, TREE_NODE, text, _scaled(SIZE_SMALL, text_scale), null)
+	theme.set_stylebox("normal", TREE_NODE, _box(panel, border, BORDER))
+	_label_variation(theme, TREE_NODE_SELECTED, accent, _scaled(SIZE_SMALL, text_scale), bold)
+	theme.set_stylebox("normal", TREE_NODE_SELECTED, _box(panel, accent, BORDER_STRONG))
 
 	theme.set_stylebox("panel", "PanelContainer", _box(panel, border, BORDER))
 	theme.set_stylebox("panel", "Panel", _box(background, background, 0))
@@ -66,17 +102,27 @@ static func build(colors: Dictionary) -> Theme:
 	theme.set_type_variation(HIGHLIGHT_PANEL, "PanelContainer")
 	theme.set_stylebox("panel", HIGHLIGHT_PANEL, _box(panel, accent, BORDER))
 
-	_button(theme, "Button", panel, border, text, dim, accent, BORDER)
+	_button(theme, "Button", panel, border, text, dim, accent, BORDER, pressed)
 	theme.set_font("font", "Button", bold)
 	theme.set_type_variation(CHIP_BUTTON, "Button")
-	_button(theme, CHIP_BUTTON, background, border, dim, dim, accent, BORDER)
-	theme.set_font_size("font_size", CHIP_BUTTON, SIZE_SMALL)
+	_button(theme, CHIP_BUTTON, background, border, dim, dim, accent, BORDER, pressed)
+	theme.set_font_size("font_size", CHIP_BUTTON, _scaled(SIZE_SMALL, text_scale))
 	theme.set_type_variation(EXECUTE_BUTTON, "Button")
 	_button(theme, EXECUTE_BUTTON, panel, accent, accent, dim, background, BORDER_STRONG)
 	theme.set_stylebox("pressed", EXECUTE_BUTTON, _box(accent, accent, BORDER_STRONG))
-	theme.set_font_size("font_size", EXECUTE_BUTTON, SIZE_EXECUTE)
+	theme.set_font_size("font_size", EXECUTE_BUTTON, _scaled(SIZE_EXECUTE, text_scale))
+	theme.set_type_variation(DANGER_BUTTON, "Button")
+	_button(theme, DANGER_BUTTON, panel, danger, danger, dim, accent, BORDER_STRONG)
+	theme.set_type_variation(EVENT_BUTTON, "Button")
+	_button(theme, EVENT_BUTTON, background, warning, warning, dim, accent, BORDER_STRONG)
+	theme.set_font_size("font_size", EVENT_BUTTON, _scaled(SIZE_SMALL, text_scale))
+	theme.set_type_variation(MODAL_BACKDROP, "PanelContainer")
+	var backdrop: StyleBoxFlat = _box(Color(background, 0.85), Color(background, 0.85), 0)
+	backdrop.set_corner_radius_all(0)
+	theme.set_stylebox("panel", MODAL_BACKDROP, backdrop)
 	theme.set_type_variation(TAB_BUTTON, "Button")
 	_tab_button(theme, panel, border, dim, accent)
+	theme.set_font_size("font_size", TAB_BUTTON, _scaled(SIZE_SMALL, text_scale))
 
 	var bar_bg: StyleBoxFlat = _box(background, border, 2)
 	bar_bg.content_margin_top = BAR_HEIGHT / 2.0
@@ -87,9 +133,15 @@ static func build(colors: Dictionary) -> Theme:
 	theme.set_color("default_color", "RichTextLabel", text)
 	theme.set_font("normal_font", "RichTextLabel", regular)
 	theme.set_font("bold_font", "RichTextLabel", bold)
-	theme.set_font_size("normal_font_size", "RichTextLabel", SIZE_SMALL)
-	theme.set_font_size("bold_font_size", "RichTextLabel", SIZE_SMALL)
+	theme.set_font_size("normal_font_size", "RichTextLabel", _scaled(SIZE_SMALL, text_scale))
+	theme.set_font_size("bold_font_size", "RichTextLabel", _scaled(SIZE_SMALL, text_scale))
 	theme.set_stylebox("normal", "RichTextLabel", StyleBoxEmpty.new())
+	for edit_type: String in ["TextEdit", "LineEdit"]:
+		theme.set_stylebox("normal", edit_type, _box(background, border, BORDER))
+		theme.set_stylebox("focus", edit_type, _box(background, accent, BORDER))
+		theme.set_color("font_color", edit_type, text)
+		theme.set_color("font_placeholder_color", edit_type, dim)
+		theme.set_font_size("font_size", edit_type, _scaled(SIZE_SMALL, text_scale))
 
 	var grabber: StyleBoxFlat = _box(dim, dim, 0)
 	grabber.content_margin_left = SCROLL_WIDTH / 2.0
@@ -129,12 +181,14 @@ static func _button(
 	text: Color,
 	dim: Color,
 	accent: Color,
-	width: int
+	width: int,
+	pressed: Color = Color.TRANSPARENT
 ) -> void:
+	var pressed_bg: Color = border if pressed.a <= 0.0 else pressed
 	theme.set_stylebox("normal", type, _box(bg, border, width))
 	theme.set_stylebox("hover", type, _box(bg, accent, width))
-	theme.set_stylebox("pressed", type, _box(border, accent, width))
-	theme.set_stylebox("hover_pressed", type, _box(border, accent, width))
+	theme.set_stylebox("pressed", type, _box(pressed_bg, accent, width))
+	theme.set_stylebox("hover_pressed", type, _box(pressed_bg, accent, width))
 	theme.set_stylebox("disabled", type, _box(bg, border, width))
 	theme.set_stylebox("focus", type, StyleBoxEmpty.new())
 	theme.set_color("font_color", type, text)
@@ -162,6 +216,10 @@ static func _tab_button(
 	theme.set_color("font_pressed_color", TAB_BUTTON, accent)
 	theme.set_color("font_hover_pressed_color", TAB_BUTTON, accent)
 	theme.set_font_size("font_size", TAB_BUTTON, SIZE_SMALL)
+
+
+static func _scaled(size: int, text_scale: float) -> int:
+	return roundi(size * text_scale)
 
 
 static func _box(bg: Color, border: Color, width: int) -> StyleBoxFlat:

@@ -1,0 +1,187 @@
+class_name SettingsPane
+extends VBoxContainer
+## Settings (brief 8.3): language, numbers, text size, accessibility, battery saver, audio,
+## haptics and CRT options (stored now, used from Phase 6), save export/import/reset, version,
+## credits and the repository link.
+
+signal import_requested
+signal toast_requested(text: String)
+
+const REPO_URL: String = "https://github.com/jesseaims/nullroute"
+## Volume and CRT steps for the cycling buttons.
+const LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+var _rows: VBoxContainer
+var _reset_hold: HoldButton
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 16)
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 16)
+	add_child(_rows)
+	Events.settings_changed.connect(refresh, CONNECT_DEFERRED)
+
+
+## Rebuilds every row from the current settings.
+func refresh() -> void:
+	UiBuild.clear(_rows)
+	var settings: GameSettings = GameService.settings
+	_header("UI_SETTINGS_GENERAL")
+	_choice("UI_SET_LANGUAGE", _language_label(settings.language), _cycle_language)
+	_choice("UI_SET_NUMBERS", _number_label(settings.number_format), _cycle_numbers)
+	_choice("UI_SET_TEXT_SIZE", settings.text_size.to_upper(), _cycle_text_size)
+	_header("UI_SETTINGS_ACCESSIBILITY")
+	_toggle("UI_SET_REDUCE_MOTION", "reduce_motion")
+	_toggle("UI_SET_HIGH_CONTRAST", "high_contrast")
+	_toggle("UI_SET_BATTERY_SAVER", "battery_saver")
+	_header("UI_SETTINGS_AUDIO")
+	_rows.add_child(UiBuild.label(tr("UI_SETTINGS_LATER"), ThemeBuilder.DIM_LABEL))
+	_level("UI_SET_MASTER", "master_volume")
+	_level("UI_SET_SFX", "sfx_volume")
+	_level("UI_SET_MUSIC", "music_volume")
+	_toggle("UI_SET_MUTE", "muted")
+	_choice("UI_SET_HAPTICS", _haptics_label(settings.haptics), _cycle_haptics)
+	_level("UI_SET_CRT", "crt_intensity")
+	for effect: String in GameSettings.EFFECTS:
+		_effect_toggle(effect)
+	_header("UI_SETTINGS_SAVE")
+	_rows.add_child(UiBuild.button(tr("UI_EXPORT"), _on_export))
+	_rows.add_child(UiBuild.button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
+	_rows.add_child(UiBuild.button(tr("UI_RESET"), _on_reset, ThemeBuilder.DANGER_BUTTON))
+	_reset_hold = UiBuild.hold_button(tr("UI_RESET_HOLD"), _on_reset_confirmed)
+	_reset_hold.hold_time_s = 3.0
+	_reset_hold.hide()
+	_rows.add_child(_reset_hold)
+	_header("UI_SETTINGS_ABOUT")
+	var commit: String = str(ProjectSettings.get_setting("nullroute/build/commit", "dev"))
+	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	var about: Dictionary = {"version": version, "build": commit}
+	_rows.add_child(UiBuild.label(tr("UI_ABOUT_VERSION").format(about)))
+	_rows.add_child(UiBuild.label(tr("UI_CREDITS_TEXT"), ThemeBuilder.DIM_LABEL))
+	_rows.add_child(UiBuild.button(tr("UI_OPEN_REPO"), func() -> void: OS.shell_open(REPO_URL)))
+
+
+func _header(key: String) -> void:
+	_rows.add_child(UiBuild.label(tr(key), ThemeBuilder.HEADER_LABEL))
+
+
+func _choice(key: String, value: String, on_press: Callable) -> void:
+	var text: String = tr(key).format({"value": value})
+	_rows.add_child(UiBuild.button(text, on_press))
+
+
+func _toggle(key: String, property: String) -> void:
+	var on: bool = bool(GameService.settings.get(property))
+	_choice(key, _on_off(on), func() -> void: _change(property, not on))
+
+
+func _level(key: String, property: String) -> void:
+	var value: float = float(GameService.settings.get(property))
+	var next: float = LEVELS[0]
+	for level: float in LEVELS:
+		if level > value + 0.01:
+			next = level
+			break
+	_choice(key, "%d%%" % roundi(value * 100.0), func() -> void: _change(property, next))
+
+
+func _effect_toggle(effect: String) -> void:
+	var on: bool = GameService.settings.effects.get(effect, true)
+	var label: String = tr("UI_SET_EFFECT").format({"effect": tr(_effect_key(effect))})
+	var text: String = label.format({"value": _on_off(on)})
+	var on_press: Callable = func() -> void:
+		var copy: GameSettings = _copy()
+		copy.effects[effect] = not on
+		GameService.apply_settings(copy)
+	_rows.add_child(UiBuild.button(text, on_press))
+
+
+func _change(property: String, value: Variant) -> void:
+	var copy: GameSettings = _copy()
+	copy.set(property, value)
+	GameService.apply_settings(copy)
+
+
+func _copy() -> GameSettings:
+	return GameSettings.from_dict(GameService.settings.to_dict())
+
+
+func _cycle_language() -> void:
+	_change("language", GameSettings.cycle(GameSettings.LANGUAGES, GameService.settings.language))
+
+
+func _cycle_numbers() -> void:
+	var current: String = GameService.settings.number_format
+	_change("number_format", GameSettings.cycle(GameSettings.NUMBER_FORMATS, current))
+
+
+func _cycle_text_size() -> void:
+	_change(
+		"text_size", GameSettings.cycle(GameSettings.TEXT_SIZES, GameService.settings.text_size)
+	)
+
+
+func _cycle_haptics() -> void:
+	_change("haptics", GameSettings.cycle(GameSettings.HAPTICS, GameService.settings.haptics))
+
+
+func _on_export() -> void:
+	var text: String = SaveManager.export_save()
+	DisplayServer.clipboard_set(text)
+	toast_requested.emit(tr("TOAST_EXPORTED").format({"size": text.length()}))
+
+
+func _on_reset() -> void:
+	_reset_hold.show()
+
+
+func _on_reset_confirmed() -> void:
+	SaveManager.start_fresh_confirmed()
+	toast_requested.emit(tr("TOAST_RESET_DONE"))
+
+
+func _on_off(on: bool) -> String:
+	return tr("UI_ON") if on else tr("UI_OFF")
+
+
+func _language_label(language: String) -> String:
+	match language:
+		"en":
+			return tr("UI_LANG_EN")
+		"it":
+			return tr("UI_LANG_IT")
+	return tr("UI_LANG_AUTO")
+
+
+func _number_label(number_format: String) -> String:
+	match number_format:
+		"scientific":
+			return tr("UI_NUM_SCIENTIFIC")
+		"engineering":
+			return tr("UI_NUM_ENGINEERING")
+	return tr("UI_NUM_SHORT")
+
+
+func _haptics_label(haptics: String) -> String:
+	match haptics:
+		"off":
+			return tr("UI_HAPTICS_OFF")
+		"low":
+			return tr("UI_HAPTICS_LOW")
+	return tr("UI_HAPTICS_NORMAL")
+
+
+static func _effect_key(effect: String) -> String:
+	match effect:
+		"scanlines":
+			return "UI_FX_SCANLINES"
+		"curvature":
+			return "UI_FX_CURVATURE"
+		"chromatic":
+			return "UI_FX_CHROMATIC"
+		"flicker":
+			return "UI_FX_FLICKER"
+		"glitch":
+			return "UI_FX_GLITCH"
+	return "UI_FX_RAIN"

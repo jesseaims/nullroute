@@ -1,7 +1,7 @@
 class_name TerminalScreen
 extends VBoxContainer
-## Terminal tab (brief 8.3): console log, next goal, quick buy and the EXECUTE tap area.
-## Holding EXECUTE auto-taps at tap.auto_tap_rate after a short delay.
+## Terminal tab (brief 8.3): console log, next goal, quick buy, the Overclock meter and button,
+## and the EXECUTE tap area. Holding EXECUTE auto-taps at tap.auto_tap_rate after a short delay.
 
 const REFRESH_INTERVAL_S: float = 0.1
 ## Advice (next goal, quick buy) previews many purchases: refresh it less often.
@@ -10,6 +10,10 @@ const HOLD_DELAY_S: float = 0.4
 const HINT_HOLD: String = "hold_to_auto_tap"
 ## Manual taps before the hold hint appears.
 const HINT_AFTER_TAPS: int = 12
+const HINT_OVERCLOCK: String = "overclock_ready"
+## Overclock button pulse when ready (skipped with Reduce Motion).
+const PULSE_SPEED: float = 5.0
+const PULSE_DEPTH: float = 0.35
 
 var _holding: bool = false
 var _held_s: float = 0.0
@@ -18,24 +22,29 @@ var _session_taps: int = 0
 var _quick_buy: Dictionary = {}
 var _refresh_s: float = 0.0
 var _advice_s: float = ADVICE_INTERVAL_S
-var _colors: Dictionary = {}
+var _pulse_t: float = 0.0
 
 @onready var _console: RichTextLabel = %Console
 @onready var _next_goal_label: Label = %NextGoalLabel
 @onready var _quick_buy_button: Button = %QuickBuyButton
 @onready var _hint_label: Label = %HintLabel
 @onready var _execute_button: Button = %ExecuteButton
+@onready var _overclock_bar: ProgressBar = %OverclockBar
+@onready var _overclock_status: Label = %OverclockStatus
+@onready var _overclock_button: Button = %OverclockButton
 
 
 func _ready() -> void:
 	var rate: float = GameService.content.balance.get_float("tap.auto_tap_rate")
 	_auto_tap = FixedStep.new(1.0 / maxf(rate, 1.0), 1.0)
-	_colors = GameService.content.themes[ContentDB.DEFAULT_THEME]["colors"]
+	_overclock_bar.max_value = GameService.content.balance.get_float("overclock.meter_max")
+	_overclock_button.pressed.connect(_on_overclock)
 	_execute_button.button_down.connect(_on_execute_down)
 	_execute_button.button_up.connect(_on_execute_up)
 	_quick_buy_button.pressed.connect(_on_quick_buy)
 	Events.console_line.connect(func(_entry: Dictionary) -> void: redraw_console())
 	Events.state_replaced.connect(refresh)
+	Events.settings_changed.connect(redraw_console, CONNECT_DEFERRED)
 	redraw_console()
 	refresh()
 	visibility_changed.connect(_on_visibility_changed)
@@ -58,6 +67,7 @@ func _process(delta: float) -> void:
 				_hint_label.hide()
 	if not is_visible_in_tree():
 		return
+	_animate_overclock(delta)
 	_refresh_s += delta
 	_advice_s += delta
 	if _refresh_s >= REFRESH_INTERVAL_S:
@@ -78,13 +88,50 @@ func refresh() -> void:
 	if rigs_open:
 		_quick_buy_button.disabled = _quick_buy.is_empty() or not _affordable(_quick_buy)
 		_quick_buy_button.text = _quick_buy_text()
+	_refresh_overclock()
+
+
+func _refresh_overclock() -> void:
+	var state: GameState = GameService.state
+	var balance: Balance = GameService.content.balance
+	_overclock_bar.value = state.overclock_meter
+	var ready: bool = Overclock.can_activate(state, balance)
+	_overclock_button.disabled = not ready
+	var status: String = tr("UI_OVERCLOCK_CHARGE")
+	if Overclock.is_active(state):
+		var left: float = state.buff_remaining(Overclock.BUFF_ID)
+		status = tr("UI_OVERCLOCK_ACTIVE").format({"time": UiFormat.duration(left)})
+	elif state.overclock_cooldown_s > 0.0:
+		var cooldown: String = UiFormat.duration(state.overclock_cooldown_s)
+		status = tr("UI_OVERCLOCK_COOLDOWN").format({"time": cooldown})
+	elif ready:
+		status = tr("UI_OVERCLOCK_READY")
+		if not Disclosure.hint_seen(state, HINT_OVERCLOCK):
+			Disclosure.mark_hint(state, HINT_OVERCLOCK)
+			GameService.log_line("LOG_HINT_OVERCLOCK", {}, ConsoleLog.KIND_SUCCESS)
+	if _overclock_status.text != status:
+		_overclock_status.text = status
+
+
+func _animate_overclock(delta: float) -> void:
+	if _overclock_button.disabled or GameService.settings.reduce_motion:
+		_overclock_button.modulate.a = 1.0
+		return
+	_pulse_t += delta
+	_overclock_button.modulate.a = 1.0 - PULSE_DEPTH * (0.5 + 0.5 * sin(_pulse_t * PULSE_SPEED))
+
+
+func _on_overclock() -> void:
+	GameService.activate_overclock()
+	_refresh_overclock()
 
 
 ## Rebuilds the console text from GameService.console.
 func redraw_console() -> void:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in GameService.console.entries():
-		var color: Color = ThemeBuilder.color_for_kind(_colors, str(entry["kind"]))
+		var kind: String = str(entry["kind"])
+		var color: Color = ThemeBuilder.color_for_kind(ThemeBuilder.current_colors, kind)
 		var text: String = UiFormat.console_line(entry).replace("[", "[lb]")
 		lines.append("[color=#%s]> %s[/color]" % [color.to_html(false), text])
 	_console.text = "\n".join(lines)
