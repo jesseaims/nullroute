@@ -86,3 +86,21 @@ func test_batch_mode_exploit_sets_max_buy_mode() -> void:
 	for exploit_id: String in ["ps_01", "ps_09"]:
 		assert_true(GameService.buy_exploit(exploit_id))
 	assert_eq(rigs.get("_mode"), Economy.BUY_MAX)
+
+
+func test_more_panes_let_drags_reach_the_scroll_container() -> void:
+	var more: Node = _main.get_node("%MoreScreen")
+	for pane: String in ["stats", "badges", "settings", "diagnostics"]:
+		more.call("show_pane", pane)
+	await get_tree().process_frame
+	var blocking: PackedStringArray = []
+	_collect_blocking(more.get_node("%PaneHost"), blocking)
+	assert_eq(blocking, PackedStringArray(), "controls that would swallow scroll drags")
+
+
+func _collect_blocking(node: Node, found: PackedStringArray) -> void:
+	var control: Control = node as Control
+	if control != null and control.mouse_filter == Control.MOUSE_FILTER_STOP:
+		found.append("%s (%s)" % [control.name, control.get_class()])
+	for child: Node in node.get_children():
+		_collect_blocking(child, found)

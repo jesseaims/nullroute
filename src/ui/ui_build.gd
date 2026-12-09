@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Minimum touch target height in base-viewport pixels (brief 8.1: 44 pt).
 const TOUCH_HEIGHT: int = 132
+## Buttons pass input on (MOUSE_FILTER_PASS) so a drag that starts on them still scrolls the
+## surrounding ScrollContainer, as in the Rigs and Upgrades lists.
 
 
 ## A label with `variation` (ThemeBuilder constant or "" for the default), wrapping text.
@@ -26,6 +28,7 @@ static func button(text: String, on_press: Callable, variation: String = "") -> 
 	result.custom_minimum_size = Vector2(0, TOUCH_HEIGHT)
 	result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	result.mouse_filter = Control.MOUSE_FILTER_PASS
 	result.pressed.connect(on_press)
 	return result
 
@@ -37,6 +40,7 @@ static func hold_button(text: String, on_confirmed: Callable) -> HoldButton:
 	result.theme_type_variation = ThemeBuilder.DANGER_BUTTON
 	result.custom_minimum_size = Vector2(0, TOUCH_HEIGHT)
 	result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	result.mouse_filter = Control.MOUSE_FILTER_PASS
 	result.confirmed.connect(on_confirmed)
 	return result
 

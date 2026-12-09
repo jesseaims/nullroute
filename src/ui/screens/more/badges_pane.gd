@@ -48,7 +48,9 @@ func refresh() -> void:
 
 
 func _add_card(badge: AchievementDef) -> void:
+	# Cards let drags through to the scroll container (see UiBuild).
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var rows := VBoxContainer.new()
 	panel.add_child(rows)
@@ -56,6 +58,7 @@ func _add_card(badge: AchievementDef) -> void:
 	var desc: Label = UiBuild.label("", ThemeBuilder.DIM_LABEL)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(name)
 	rows.add_child(desc)
 	rows.add_child(bar)
