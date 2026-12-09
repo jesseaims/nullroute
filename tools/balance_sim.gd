@@ -4,12 +4,16 @@ extends SceneTree
 ##
 ## Usage:
 ##   godot --headless -s tools/balance_sim.gd -- [--strategy=active|greedy_payback|idle_checker]
-##       [--hours=N] [--tap-rate=N] [--check-every-h=N] [--out=path.md] [--assert]
+##       [--hours=N] [--tap-rate=N] [--check-every-h=N] [--prestige] [--out=path.md] [--assert]
 ## Strategies:
 ##   greedy_payback  never taps; buys the candidate with the best payback as soon as possible.
 ##   active          greedy_payback plus tapping at --tap-rate taps/s and using overclock.
 ##   idle_checker    opens the app every --check-every-h hours, buys greedily, closes it again;
 ##                   time away earns the offline formula (rate * min(away, cap) * efficiency).
+## --prestige (active only) keeps playing the first run until a reset would grant
+## pacing.prestige_at_zd Zero-Days, resets, spends them in the Exploit Tree (best production gain
+## per Zero-Day first) and times the second run to the first-prestige threshold.
+## Badges are unlocked as in the game (each +1%); intrusion events are not simulated.
 ## --assert exits with code 1 when a pacing target in data/balance.json ("pacing") for the
 ## chosen strategy is missed by more than the tolerance.
 
@@ -25,6 +29,7 @@ var strategy: String = "active"
 var hours: float = 1.0
 var tap_rate: float = 5.0
 var check_every_h: float = 6.0
+var prestige_cycle: bool = false
 
 var _sim: Simulation
 var _state: GameState
@@ -36,6 +41,9 @@ var _purchase_log: PackedStringArray = []
 var _checkpoints: PackedStringArray = []
 var _target: Dictionary = {}
 var _next_evaluation_s: float = 0.0
+## Time of the reset when --prestige is used (-1 before it).
+var _prestige_at_s: float = -1.0
+var _exploit_log: PackedStringArray = []
 
 
 func _init() -> void:
@@ -44,6 +52,7 @@ func _init() -> void:
 	hours = float(options.get("hours", hours))
 	tap_rate = float(options.get("tap-rate", tap_rate))
 	check_every_h = float(options.get("check-every-h", check_every_h))
+	prestige_cycle = options.has("prestige")
 	_content = ContentDB.load_from_dir(DATA_DIR)
 	if not _content.is_valid():
 		printerr("balance_sim: invalid content:\n%s" % "\n".join(_content.errors))
@@ -85,6 +94,7 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 func run() -> void:
 	_state = GameState.new()
 	_sim = Simulation.new(_content, _state)
+	SecretBadges.register(_sim)
 	var horizon_s: float = hours * 3600.0
 	if strategy == "idle_checker":
 		_run_idle(horizon_s)
@@ -110,8 +120,58 @@ func _run_active(horizon_s: float, tapping: bool) -> void:
 		if _time_s >= next_checkpoint:
 			_checkpoint()
 			next_checkpoint += CHECKPOINT_EVERY_S
-		if _reached.has("first_prestige") and _time_s >= horizon_s:
+		if prestige_cycle and _prestige_at_s < 0.0 and _ready_for_reset():
+			_reset()
+		if _reached.has("second_run"):
 			break
+		if not prestige_cycle and _reached.has("first_prestige"):
+			break
+
+
+func _ready_for_reset() -> bool:
+	var wanted: int = int(_content.balance.get_float("pacing.prestige_at_zd", 1.0))
+	return Prestige.zd_gain(_state.run_hashes, _content.balance) >= wanted
+
+
+func _reset() -> void:
+	var gain: int = Prestige.perform(_sim, 0)
+	_prestige_at_s = _time_s
+	_target = {}
+	_purchase_log.append("%s prestige +%d ZD" % [_clock(_time_s), gain])
+	while true:
+		var best_id: String = ""
+		var best_score: float = 0.0
+		for node: ExploitDef in _content.exploits:
+			if not _sim.can_buy_exploit(node.id):
+				continue
+			# Production gain per Zero-Day, net of the unspent bonus the purchase removes.
+			var unit: float = _content.balance.get_float("production.zd_unit_bonus")
+			var pool: float = 1.0 + _sim.totals().global_add + _state.zero_days * unit
+			var preview: EffectTotals = _sim.totals().duplicate_totals()
+			for effect: Dictionary in node.effects:
+				Effects.apply(preview, effect)
+			var factor: float = preview.global_mult / _sim.totals().global_mult
+			factor *= 1.0 / preview.cost_mult_all * _sim.totals().cost_mult_all
+			for rig_id: String in preview.gen_mult:
+				factor *= (
+					1.0
+					+ (
+						0.1
+						* (
+							preview.gen_multiplier(rig_id) / _sim.totals().gen_multiplier(rig_id)
+							- 1.0
+						)
+					)
+				)
+			factor *= (pool - node.cost * unit) / pool
+			var score: float = (factor - 1.0) / node.cost
+			if score > best_score:
+				best_score = score
+				best_id = node.id
+		if best_id.is_empty():
+			break
+		_sim.buy_exploit(best_id)
+		_exploit_log.append(best_id)
 
 
 func _run_idle(horizon_s: float) -> void:
@@ -132,6 +192,7 @@ func _run_idle(horizon_s: float) -> void:
 		var away_s: float = minf(interval_s - IDLE_SESSION_S, horizon_s - _time_s)
 		if away_s <= 0.0:
 			break
+		Achievements.check(_sim)
 		var gain: BigNum = _sim.rate().mul_float(minf(away_s, cap_s) * efficiency)
 		_state.hashes.add_in_place(gain)
 		_state.run_hashes.add_in_place(gain)
@@ -227,13 +288,23 @@ func _track_milestones() -> void:
 		_mark("first_rig")
 	if total_owned >= 3:
 		_mark("three_rigs")
-	if _state.run_hashes.ge(_content.balance.get_big("prestige.base")):
+	Achievements.check(_sim)
+	if not _state.run_hashes.ge(_content.balance.get_big("prestige.base")):
+		return
+	if _prestige_at_s < 0.0:
 		_mark("first_prestige")
+	else:
+		_mark("second_run")
 
 
 func _mark(milestone: String) -> void:
-	if not _reached.has(milestone):
-		_reached[milestone] = _time_s
+	if _reached.has(milestone):
+		return
+	if milestone.begins_with("tier_") or milestone.ends_with("rig") or milestone.ends_with("rigs"):
+		if _prestige_at_s >= 0.0:
+			return
+	# The second run is timed from the reset.
+	_reached[milestone] = _time_s - maxf(_prestige_at_s, 0.0)
 
 
 func _checkpoint() -> void:
@@ -246,6 +317,8 @@ func _checkpoint() -> void:
 func check_targets() -> PackedStringArray:
 	var failures: PackedStringArray = []
 	for target: Dictionary in _targets():
+		if target.has("ratio_of") and not prestige_cycle:
+			continue
 		var verdict: String = _verdict(target)
 		if verdict != "ok":
 			failures.append("%s: %s" % [target.get("id"), verdict])
@@ -269,6 +342,8 @@ func _verdict(target: Dictionary) -> String:
 	if not _reached.has(id):
 		return "not reached within %s" % _clock(hours * 3600.0)
 	var actual: float = _reached[id]
+	if target.has("ratio_of"):
+		return _ratio_verdict(target, actual, tolerance)
 	var low: float = 0.0
 	var high: float = INF
 	if target.has("target_s"):
@@ -282,6 +357,17 @@ func _verdict(target: Dictionary) -> String:
 		return "too early (%s, expected >= %s)" % [_clock(actual), _clock(low)]
 	if actual > high:
 		return "too late (%s, expected <= %s)" % [_clock(actual), _clock(high)]
+	return "ok"
+
+
+func _ratio_verdict(target: Dictionary, actual: float, tolerance: float) -> String:
+	var base_id: String = str(target["ratio_of"])
+	if not _reached.has(base_id):
+		return "'%s' not reached" % base_id
+	var ratio: float = actual / _reached[base_id]
+	var wanted: float = float(target.get("target_ratio", 1.0))
+	if absf(ratio - wanted) > wanted * tolerance:
+		return "ratio %.2f, expected %.2f +/- %d%%" % [ratio, wanted, roundi(tolerance * 100)]
 	return "ok"
 
 
@@ -301,9 +387,14 @@ func build_report() -> String:
 	lines.append("|---|---|---|---|")
 	for target: Dictionary in _targets():
 		var id: String = str(target.get("id"))
+		if target.has("ratio_of") and not prestige_cycle:
+			continue
 		var actual: String = _clock(_reached[id]) if _reached.has(id) else "-"
 		lines.append("| %s | %s | %s | %s |" % [id, _describe(target), actual, _verdict(target)])
 	lines.append("")
+	if prestige_cycle:
+		lines.append("Exploits bought after the reset: %s" % ", ".join(_exploit_log))
+		lines.append("")
 	lines.append("## Rig tiers (first purchase)")
 	lines.append("")
 	lines.append("| Tier | Time |")
@@ -327,6 +418,8 @@ func build_report() -> String:
 
 
 func _describe(target: Dictionary) -> String:
+	if target.has("ratio_of"):
+		return "~%s x %s" % [target.get("target_ratio"), target["ratio_of"]]
 	if target.has("target_s"):
 		return "~%s" % _clock(float(target["target_s"]))
 	var low: String = _clock(float(target["min_s"])) if target.has("min_s") else ""

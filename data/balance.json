@@ -61,6 +61,7 @@
   },
   "pacing": {
     "tolerance": 0.25,
+    "prestige_at_zd": 20,
     "targets": [
       { "id": "first_rig", "strategy": "active", "max_s": 20 },
       { "id": "three_rigs", "strategy": "active", "max_s": 120 },
@@ -68,6 +69,7 @@
       { "id": "tier_5", "strategy": "active", "target_s": 900 },
       { "id": "tier_6", "strategy": "active", "target_s": 1800 },
       { "id": "first_prestige", "strategy": "active", "min_s": 3600, "max_s": 5400 },
+      { "id": "second_run", "strategy": "active", "ratio_of": "first_prestige", "target_ratio": 0.5 },
       { "id": "first_prestige", "strategy": "idle_checker", "min_s": 86400, "max_s": 259200 }
     ]
   }

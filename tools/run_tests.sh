@@ -51,7 +51,7 @@ run_step import --headless --path "$root" --import
 run_step validate_data --headless --path "$root" -s res://tools/validate_data.gd
 run_step tests --headless --path "$root" -s res://addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
 # Pacing targets (data/balance.json -> pacing) must hold for both player models.
-run_step balance_active --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=active --hours=1.6 --assert
+run_step balance_active --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=active --hours=3 --prestige --assert
 run_step balance_idle --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=idle_checker --hours=80 --assert
 
 if [[ $status -eq 0 ]]; then
