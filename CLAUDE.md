@@ -94,3 +94,5 @@ output. Logs go to `build/test-logs/`.
   by `tools/ci/add_alt_icons.sh`);
   (5) seasonal events: done, verified by the owner 2026-12-10. Not chosen: more languages,
   capture mode.
+- UI rebrand ("premium terminal", `PRODUCT.md`): done, verified by the owner on device
+  2026-12-10. `v0.2.0` released.

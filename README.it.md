@@ -9,8 +9,9 @@ su un server dimenticato: assorbi hardware, forzi i caveau di corporation immagi
 un portatile usa-e-getta a un'IA ribelle. Estetica terminal-noir verde fosforo, niente pubblicità,
 niente acquisti, niente rete, niente tracciamento.
 
-> **Stato:** versione 0.1.0, la prima release completa. Tutto nel gioco è inventato: nomi,
-> aziende, indirizzi ed "exploit" non sono reali.
+> **Stato:** versione 0.2.0 (Singularity, cron job offline, notifiche, icone alternative, eventi
+> stagionali e una nuova interfaccia sopra la prima release completa). Tutto nel gioco è
+> inventato: nomi, aziende, indirizzi ed "exploit" non sono reali.
 
 ## Caratteristiche
 

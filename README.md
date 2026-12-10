@@ -8,8 +8,9 @@ A hacker-themed idle/incremental game for iPhone. You are an unnamed process tha
 forgotten server: absorb hardware, crack fictional corporate vaults, and grow from a burner laptop
 into a rogue AI core. Terminal-noir, phosphor-green, no ads, no purchases, no network, no tracking.
 
-> **Status:** version 0.1.0, the first complete release. Everything in the game is fictional:
-> names, companies, addresses and "exploits" are invented.
+> **Status:** version 0.2.0 (the Singularity, offline cron jobs, notifications, alternate icons,
+> seasonal events and a new interface on top of the first complete release). Everything in the
+> game is fictional: names, companies, addresses and "exploits" are invented.
 
 ## Features
 

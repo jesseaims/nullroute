@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 - Prestige layer 2, the Singularity: after 300 Zero-Days earned since the last one, reset
   Zero-Days and the Exploit Tree for Kernel Fragments. 13 permanent Kernel modules (production,
@@ -29,11 +31,20 @@ All notable changes to this project are documented here. Format based on
   checked in CI.
 
 ### Changed
+- New interface look, "premium terminal": layered surfaces instead of identical bordered boxes,
+  one filled main action per area (quick buy, the best-value rig, a ready Overclock), a
+  status-line top bar with Credits / Zero-Days / Kernel Fragments segments, purchases echoed in
+  the log with a `$` prompt, a BEST tag on rigs, the prestige preview as a table with readable
+  numbers, MORE as a menu, Settings as name / value rows, and outlined Black Market swatches.
 - Pausing the app no longer cancels every notification before scheduling the reminders again:
   it removes only the ones that left the plan, so new requests are never lost. DIAG shows
   pending and refused notifications.
 - A Cron jobs run rebuilds the cached totals once instead of after every purchase (about 1 ms
   instead of 6 ms in a late game on a desktop CPU).
+
+### Fixed
+- Opening a tab from code (OPEN BLACK MARKET, the top bar) no longer leaves the previous tab
+  highlighted too; the same for the Rigs buy mode and the Exploits layer chips.
 
 ## [0.1.0] - 2026-12-10
 
@@ -102,5 +113,6 @@ First release: the complete first version of the game, built in phases 0-7 of th
 ### Changed
 - Phosphor theme: the dim text color is now `#5E886C` (contrast 4.66:1, WCAG AA).
 
-[Unreleased]: https://github.com/jesseaims/nullroute/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jesseaims/nullroute/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jesseaims/nullroute/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jesseaims/nullroute/releases/tag/v0.1.0
