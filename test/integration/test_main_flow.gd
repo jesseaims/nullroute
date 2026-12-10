@@ -204,3 +204,34 @@ func test_licenses_dialog_opens_from_settings_and_frees_its_text() -> void:
 	# Let the freed blocks' queue_free run before the orphan check.
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+func test_debug_season_opens_its_shop_and_grants_tokens() -> void:
+	var state: GameState = GameService.state
+	var halloween: SeasonDef = GameService.content.season("halloween")
+	while GameService.sim.season_id != "halloween":
+		GameService.debug_next_season()
+	assert_almost_eq(GameService.sim.season_mult, 1.1, 1e-9)
+	var more: Node = _main.get_node("%MoreScreen")
+	var chips: Dictionary = more.get("_chips")
+	assert_true((chips["market"] as Control).visible, "the season shows the market chip")
+	more.call("show_pane", "market")
+	var pane: Node = more.get("_panes")["market"]
+	var cards: Dictionary = pane.get("_cards")
+	assert_true(cards.has("icon_pumpkin"))
+	state.season_tokens["halloween"] = 100
+	(cards["icon_pumpkin"]["action"] as TapRow).tapped.emit()
+	assert_true(BlackMarket.owns_icon(state, GameService.content, "pumpkin"))
+	assert_eq(Seasons.tokens(state, "halloween"), 60)
+	GameService.debug_trigger_event()
+	GameService.director.tick(GameService.sim, 0.5, true)
+	assert_has(halloween.event_name_keys, str(GameService.director.active["name_key"]))
+	GameService.catch_event()
+	assert_gt(Seasons.tokens(state, "halloween"), 60)
+	var keys: Array[String] = []
+	for entry: Dictionary in GameService.console.entries():
+		keys.append(str(entry["key"]))
+	assert_has(keys, "LOG_SEASON_STARTED")
+	assert_has(keys, "LOG_SEASON_TOKENS")
+	GameService.set("_season_override", -1)
+	GameService.update_season(false)

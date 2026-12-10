@@ -51,9 +51,13 @@ func tick(sim: Simulation, dt: float, can_spawn: bool) -> String:
 	if state.events_next_in_s > 0.0:
 		return NONE
 	var kind: Dictionary = def.kinds[rng.randi_range(0, def.kinds.size() - 1)]
+	var name_key: String = str(kind.get("name_key", ""))
+	var season: SeasonDef = content.season(sim.season_id)
+	if season != null:
+		name_key = Seasons.event_name_key(season, rng)
 	active = {
 		"kind": str(kind.get("id", "")),
-		"name_key": str(kind.get("name_key", "")),
+		"name_key": name_key,
 		"remaining_s": def.lifetime_s,
 		"x": rng.randf(),
 		"y": rng.randf(),
@@ -69,7 +73,7 @@ func clear() -> void:
 
 ## Catches the active event and applies its reward. Returns a report
 ## {"reward": id, "amount": BigNum, "factor", "duration_s", "rig_id", "credits"} or {} when no
-## event is active.
+## event is active. While a season runs, the report also has "tokens" (granted on top).
 func catch_event(sim: Simulation) -> Dictionary:
 	if not has_active():
 		return {}
@@ -78,6 +82,9 @@ func catch_event(sim: Simulation) -> Dictionary:
 	state.events_caught += 1
 	state.flags[SecretBadges.FLAG_MISSED_STREAK] = 0
 	var report: Dictionary = apply_reward(sim, pick_reward())
+	var season: SeasonDef = content.season(sim.season_id)
+	if season != null:
+		report["tokens"] = Seasons.award(state, season, rng)
 	_schedule(sim)
 	return report
 

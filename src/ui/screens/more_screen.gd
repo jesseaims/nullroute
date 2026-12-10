@@ -1,7 +1,8 @@
 class_name MoreScreen
 extends VBoxContainer
 ## MORE tab (brief 8.2): Stats, Badges, Black Market, Settings and Diagnostics behind a row of
-## chips. The Black Market chip appears once Operations (and so Credits) are unlocked.
+## chips. The Black Market chip appears once Operations (and so Credits) are unlocked, or while a
+## season runs (its shop is there).
 
 signal import_requested
 signal licenses_requested
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_add_pane(PANE_DIAGNOSTICS, "UI_PANE_DIAGNOSTICS", diagnostics)
 	visibility_changed.connect(_on_visibility_changed)
 	Events.state_replaced.connect(_update_chips)
+	Events.season_changed.connect(func(_season_id: String) -> void: _update_chips())
 	_update_chips()
 	show_pane(PANE_STATS)
 
@@ -81,7 +83,10 @@ func _add_pane(pane: String, key: String, node: Control) -> void:
 
 
 func _update_chips() -> void:
-	var market: bool = Disclosure.is_unlocked(GameService.state, Disclosure.TAB_OPS)
+	var market: bool = (
+		Disclosure.is_unlocked(GameService.state, Disclosure.TAB_OPS)
+		or not GameService.sim.season_id.is_empty()
+	)
 	_chips[PANE_MARKET].visible = market
 	if not market and _current == PANE_MARKET:
 		show_pane(PANE_STATS)

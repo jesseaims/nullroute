@@ -52,6 +52,9 @@
     "min_delay_s": 60,
     "merge_window_s": 3600
   },
+  "seasons": {
+    "production_mult": 1.1
+  },
   "auto_buy": {
     "interval_s": 1,
     "max_spend_fraction": 0.25

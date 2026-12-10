@@ -35,6 +35,7 @@ const BALANCE: Dictionary = {
 		"min_cost_rate": 1,
 		"fragments_per_theme": 2,
 	},
+	"seasons": {"production_mult": 1.5},
 	"auto_buy": {"interval_s": 1, "max_spend_fraction": 0.25},
 	"notifications": {"comeback_h": 24, "min_delay_s": 60, "merge_window_s": 3600},
 	"secrets": {"ghost_streak": 10, "hoarder_run_hashes": "1e9", "minimalist_run_hashes": "1e6"},
@@ -170,6 +171,65 @@ static func market() -> Array:
 			{"icon": icon("halo", "ring"), "requires": [{"type": "prestiges", "min": 1}]}
 		),
 	]
+
+
+## Like economy_db(), plus two seasons ("spooky" Oct 30 - Nov 1, "frosty" Dec 30 - Jan 2, which
+## wraps the year) and a seasonal theme and icon for "spooky".
+static func seasonal_db() -> ContentDB:
+	var content: ContentDB = ContentDB.from_data(
+		generators(), upgrades(), BALANCE.duplicate(true), themes()
+	)
+	content.add_meta(achievements(), exploits(), events())
+	var items: Array = market()
+	(
+		items
+		. append(
+			{
+				"id": "theme_ice_spooky",
+				"kind": "theme",
+				"season": "spooky",
+				"cost_tokens": 6,
+				"theme": "ice",
+				"name_key": "MKT_THEME_ICE_SPOOKY_NAME",
+				"desc_key": "MKT_THEME_ICE_SPOOKY_DESC",
+			}
+		)
+	)
+	(
+		items
+		. append(
+			{
+				"id": "icon_spooky",
+				"kind": "icon",
+				"season": "spooky",
+				"cost_tokens": 4,
+				"icon": icon("spooky", "glyph"),
+				"name_key": "MKT_ICON_SPOOKY_NAME",
+				"desc_key": "MKT_ICON_SPOOKY_DESC",
+			}
+		)
+	)
+	content.add_economy(operations(), items, story(), seasons())
+	return content
+
+
+static func seasons() -> Array:
+	return [season("spooky", [10, 30], [11, 1]), season("frosty", [12, 30], [1, 2])]
+
+
+static func season(season_id: String, start: Array, end: Array) -> Dictionary:
+	var upper: String = season_id.to_upper()
+	return {
+		"id": season_id,
+		"name_key": "SEASON_%s_NAME" % upper,
+		"desc_key": "SEASON_%s_DESC" % upper,
+		"token_key": "SEASON_%s_TOKEN" % upper,
+		"start": start,
+		"end": end,
+		"event_name_keys": ["EVENT_%s_1" % upper, "EVENT_%s_2" % upper],
+		"tokens_min": 2,
+		"tokens_max": 3,
+	}
 
 
 ## The "icon" object of an icon item.

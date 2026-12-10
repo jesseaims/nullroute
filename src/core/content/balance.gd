@@ -34,6 +34,7 @@ const REQUIRED_NUMBERS: Array[String] = [
 	"notifications.min_delay_s",
 	"notifications.merge_window_s",
 	"auto_buy.max_spend_fraction",
+	"seasons.production_mult",
 	"secrets.ghost_streak",
 	"ui.welcome_back_min_s",
 	"features.backup_reminder_snooze_hours",

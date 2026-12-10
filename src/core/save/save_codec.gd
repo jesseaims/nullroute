@@ -212,6 +212,7 @@ static func state_to_dict(state: GameState) -> Dictionary:
 			"items": state.market_items.duplicate(),
 			"active_theme": state.active_theme,
 			"fragments": state.theme_fragments,
+			"season_tokens": state.season_tokens.duplicate(),
 		},
 		"prestige_layers": state.prestige_layers.duplicate(true),
 	}
@@ -344,6 +345,12 @@ static func _read_market(state: GameState, market: Dictionary) -> void:
 	if state.active_theme == LEGACY_DEFAULT_THEME:
 		state.active_theme = ""
 	state.theme_fragments = _int(market, "fragments")
+	var tokens: Variant = market.get("season_tokens")
+	if typeof(tokens) == TYPE_DICTIONARY:
+		for season_id: Variant in tokens as Dictionary:
+			var count: int = _int(tokens as Dictionary, season_id)
+			if count > 0 and not str(season_id).is_empty():
+				state.season_tokens[str(season_id)] = count
 
 
 static func _decoded(doc: Dictionary, migrated_from: int) -> Dictionary:

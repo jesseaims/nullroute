@@ -21,6 +21,10 @@ var desc_key: String = ""
 var cost_credits: int = 0
 ## Theme id unlocked by a theme item.
 var theme: String = ""
+## Seasonal items (Phase 8.5): the season (SeasonDef.id) whose shop sells them, "" otherwise.
+## They are bought with that season's tokens (`cost_tokens`) while it runs, never with Credits.
+var season: String = ""
+var cost_tokens: int = 0
 ## Conditions that must hold before the item can be bought.
 var requires: Array[Dictionary] = []
 ## Permanent effects of an upgrade item (kept across prestiges).

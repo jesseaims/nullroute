@@ -1,0 +1,6 @@
+[
+  {"id": "halloween", "name_key": "SEASON_HALLOWEEN_NAME", "desc_key": "SEASON_HALLOWEEN_DESC", "token_key": "SEASON_HALLOWEEN_TOKEN", "start": [10, 24], "end": [11, 2], "event_name_keys": ["EVENT_HALLOWEEN_1", "EVENT_HALLOWEEN_2", "EVENT_HALLOWEEN_3"], "tokens_min": 2, "tokens_max": 4},
+  {"id": "year_end", "name_key": "SEASON_YEAR_END_NAME", "desc_key": "SEASON_YEAR_END_DESC", "token_key": "SEASON_YEAR_END_TOKEN", "start": [12, 15], "end": [1, 6], "event_name_keys": ["EVENT_YEAR_END_1", "EVENT_YEAR_END_2", "EVENT_YEAR_END_3"], "tokens_min": 2, "tokens_max": 4},
+  {"id": "glitch_day", "name_key": "SEASON_GLITCH_DAY_NAME", "desc_key": "SEASON_GLITCH_DAY_DESC", "token_key": "SEASON_GLITCH_DAY_TOKEN", "start": [4, 1], "end": [4, 3], "event_name_keys": ["EVENT_GLITCH_DAY_1", "EVENT_GLITCH_DAY_2", "EVENT_GLITCH_DAY_3"], "tokens_min": 2, "tokens_max": 4},
+  {"id": "heatwave", "name_key": "SEASON_HEATWAVE_NAME", "desc_key": "SEASON_HEATWAVE_DESC", "token_key": "SEASON_HEATWAVE_TOKEN", "start": [7, 15], "end": [8, 15], "event_name_keys": ["EVENT_HEATWAVE_1", "EVENT_HEATWAVE_2", "EVENT_HEATWAVE_3"], "tokens_min": 2, "tokens_max": 4}
+]

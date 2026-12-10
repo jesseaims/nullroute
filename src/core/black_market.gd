@@ -5,13 +5,17 @@ extends RefCounted
 ## Themes are cosmetic and kept in GameState.themes_owned. Upgrade items are permanent and their
 ## effects are folded into the Simulation totals. Consumables apply once and only count uses.
 ## Icon items (home-screen icon variants, Phase 8.4) are owned like upgrades, with no effects.
-## Everything here survives prestige.
+## Seasonal items (Phase 8.5, themes and icons) are sold for their season's tokens, only while it
+## runs (Simulation.season_id). Everything here survives prestige.
 
 enum Status { OWNED, LOCKED, AFFORDABLE, TOO_EXPENSIVE }
 
 
-## Status of `item_id` for the shop list.
-static func status(state: GameState, content: ContentDB, item_id: String) -> Status:
+## Status of `item_id` for the shop list. `season_id` is the season running now ("" for none):
+## seasonal items of another season are LOCKED.
+static func status(
+	state: GameState, content: ContentDB, item_id: String, season_id: String = ""
+) -> Status:
 	var item: MarketItemDef = content.market_item(item_id)
 	if item == null:
 		return Status.LOCKED
@@ -19,6 +23,11 @@ static func status(state: GameState, content: ContentDB, item_id: String) -> Sta
 		return Status.OWNED
 	if not Conditions.all_met(item.requires, state):
 		return Status.LOCKED
+	if not item.season.is_empty():
+		if item.season != season_id:
+			return Status.LOCKED
+		var tokens: int = Seasons.tokens(state, item.season)
+		return Status.AFFORDABLE if tokens >= item.cost_tokens else Status.TOO_EXPENSIVE
 	return Status.AFFORDABLE if state.credits >= item.cost_credits else Status.TOO_EXPENSIVE
 
 
@@ -33,18 +42,23 @@ static func is_owned(state: GameState, item: MarketItemDef) -> bool:
 
 
 ## True when `item_id` can be bought now.
-static func can_buy(state: GameState, content: ContentDB, item_id: String) -> bool:
-	return status(state, content, item_id) == Status.AFFORDABLE
+static func can_buy(
+	state: GameState, content: ContentDB, item_id: String, season_id: String = ""
+) -> bool:
+	return status(state, content, item_id, season_id) == Status.AFFORDABLE
 
 
 ## Buys `item_id`. A consumable applies at once (Time Capsule: idle production for
 ## `grant_production_s`). Returns false (and changes nothing) when it cannot be bought.
 static func buy(sim: Simulation, item_id: String) -> bool:
 	var state: GameState = sim.state
-	if not can_buy(state, sim.content, item_id):
+	if not can_buy(state, sim.content, item_id, sim.season_id):
 		return false
 	var item: MarketItemDef = sim.content.market_item(item_id)
-	state.credits -= item.cost_credits
+	if item.season.is_empty():
+		state.credits -= item.cost_credits
+	else:
+		state.season_tokens[item.season] = Seasons.tokens(state, item.season) - item.cost_tokens
 	match item.kind:
 		MarketItemDef.KIND_THEME:
 			state.themes_owned[item.theme] = true
@@ -108,10 +122,13 @@ static func equip_theme(state: GameState, content: ContentDB, theme_id: String) 
 	return true
 
 
-## First theme item (in shop order) whose theme is not owned yet, or null.
+## First Credits theme item (in shop order) whose theme is not owned yet, or null. Loot never
+## unlocks seasonal themes.
 static func next_locked_theme(state: GameState, content: ContentDB) -> MarketItemDef:
 	for item: MarketItemDef in content.market_items:
-		if item.kind == MarketItemDef.KIND_THEME and not owns_theme(state, item.theme):
+		if item.kind != MarketItemDef.KIND_THEME or not item.season.is_empty():
+			continue
+		if not owns_theme(state, item.theme):
 			return item
 	return null
 

@@ -87,6 +87,7 @@ func metric_lines() -> PackedStringArray:
 	lines.append("screen %s  locale %s" % [DisplayServer.screen_get_size(), OS.get_locale()])
 	lines.append(Notifier.debug_line())
 	lines.append(AppIcons.debug_line())
+	lines.append(GameService.debug_season_line())
 	lines.append_array(SaveManager.debug_lines())
 	return lines
 
@@ -115,6 +116,7 @@ func _add_debug_tools() -> void:
 	add_child(UiBuild.list_button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))
 	add_child(UiBuild.list_button("UI_DEBUG_CREDITS", GameService.debug_add_credits))
 	add_child(UiBuild.list_button("UI_DEBUG_NOTIFICATION", Notifier.debug_test))
+	add_child(UiBuild.list_button("UI_DEBUG_SEASON", GameService.debug_next_season))
 
 
 ## Static memory in MB. Godot tracks it only in debug builds, so release builds show "n/a".

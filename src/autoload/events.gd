@@ -91,3 +91,7 @@ signal milestone_reached(rig_id: String, count: int)
 ## A player action could not be done (warning sound and haptic).
 @warning_ignore("unused_signal")
 signal action_failed
+
+## A season started or ended (season_id is "" when none runs).
+@warning_ignore("unused_signal")
+signal season_changed(season_id: String)

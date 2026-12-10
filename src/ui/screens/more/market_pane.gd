@@ -1,8 +1,11 @@
 class_name MarketPane
 extends VBoxContainer
-## Black Market (brief 4.10): themes with color swatches (equip, buy or try for a few seconds),
-## then permanent upgrades, consumables and home-screen icons (with a preview; chosen in
-## Settings). Prices are in Credits.
+## Black Market (brief 4.10): the running season's shop first (Phase 8.5: its theme and icon,
+## for its tokens), or a line about the next season; then themes with color swatches (equip,
+## buy or try for a few seconds), permanent upgrades, consumables and home-screen icons (with a
+## preview; chosen in Settings). Prices are in Credits. Owned seasonal themes and icons join the
+## regular lists, so they stay usable after their season. The cards are rebuilt when the season
+## or the owned seasonal items change.
 
 signal toast_requested(text: String)
 
@@ -13,34 +16,30 @@ const SWATCH_SIZE: Vector2 = Vector2(56, 56)
 const ICON_PREVIEW_SIDE: float = 144.0
 
 var _credits: Label
+var _tokens: Label
 var _cards: Dictionary[String, Dictionary] = {}
+## Season and owned seasonal items the cards were built for (see _layout_key).
+var _built_for: String = ""
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 16)
-	_credits = UiBuild.label("", ThemeBuilder.ACCENT_LABEL)
-	add_child(_credits)
-	add_child(UiBuild.label(tr("UI_MARKET_THEMES"), ThemeBuilder.HEADER_LABEL))
-	var content: ContentDB = GameService.content
-	_add_theme_card(ContentDB.DEFAULT_THEME, null)
-	for item: MarketItemDef in content.market_items:
-		if item.kind == MarketItemDef.KIND_THEME:
-			_add_theme_card(item.theme, item)
-	add_child(UiBuild.label(tr("UI_MARKET_ITEMS"), ThemeBuilder.HEADER_LABEL))
-	for item: MarketItemDef in content.market_items:
-		if item.kind != MarketItemDef.KIND_THEME and item.kind != MarketItemDef.KIND_ICON:
-			_add_item_card(item)
-	add_child(UiBuild.label(tr("UI_MARKET_ICONS"), ThemeBuilder.HEADER_LABEL))
-	for item: MarketItemDef in content.market_items:
-		if item.kind == MarketItemDef.KIND_ICON:
-			_add_item_card(item)
+	_build()
 
 
-## Redraws prices, ownership and the equipped theme.
+## Redraws prices, ownership and the equipped theme (rebuilding the cards when needed).
 func refresh() -> void:
+	if _layout_key() != _built_for:
+		_build()
 	var state: GameState = GameService.state
 	var content: ContentDB = GameService.content
+	var season: SeasonDef = content.season(GameService.sim.season_id)
 	_credits.text = tr("UI_MARKET_CREDITS").format({"credits": state.credits})
+	if season != null:
+		var values: Dictionary = {
+			"token": tr(season.token_key), "count": Seasons.tokens(state, season.id)
+		}
+		_tokens.text = tr("UI_SEASON_TOKENS").format(values)
 	var active: String = BlackMarket.active_theme(state, content)
 	for card_id: String in _cards:
 		var card: Dictionary = _cards[card_id]
@@ -49,13 +48,13 @@ func refresh() -> void:
 		var try_row: TapRow = card.get("try")
 		if item != null and item.kind != MarketItemDef.KIND_THEME:
 			action.set_text(_item_text(state, content, item))
-			if item.kind == MarketItemDef.KIND_ICON:
+			if item.kind == MarketItemDef.KIND_ICON and item.season.is_empty():
 				# Special icons stay hidden until their condition holds (first reset, ...).
 				var status: BlackMarket.Status = BlackMarket.status(state, content, item.id)
 				(card["panel"] as Control).visible = status != BlackMarket.Status.LOCKED
 			continue
-		var owned: bool = BlackMarket.owns_theme(state, card_id)
-		if card_id == active:
+		var owned: bool = BlackMarket.owns_theme(state, card["theme"])
+		if card["theme"] == active:
 			action.set_text(tr("UI_MARKET_EQUIPPED"))
 		elif owned:
 			action.set_text(tr("UI_MARKET_EQUIP"))
@@ -65,12 +64,88 @@ func refresh() -> void:
 			try_row.visible = not owned
 
 
+func _build() -> void:
+	UiBuild.clear(self)
+	_cards.clear()
+	_built_for = _layout_key()
+	var content: ContentDB = GameService.content
+	var state: GameState = GameService.state
+	var season: SeasonDef = content.season(GameService.sim.season_id)
+	if season != null:
+		_add_season(season)
+	else:
+		var next: SeasonDef = GameService.next_season()
+		if next != null:
+			var values: Dictionary = {
+				"name": tr(next.name_key), "start": UiFormat.month_day(next.start)
+			}
+			add_child(UiBuild.label(tr("UI_SEASON_NEXT").format(values), ThemeBuilder.DIM_LABEL))
+	_credits = UiBuild.label("", ThemeBuilder.ACCENT_LABEL)
+	add_child(_credits)
+	add_child(UiBuild.label(tr("UI_MARKET_THEMES"), ThemeBuilder.HEADER_LABEL))
+	_add_theme_card(ContentDB.DEFAULT_THEME, null)
+	for item: MarketItemDef in content.market_items:
+		if item.kind == MarketItemDef.KIND_THEME and _in_regular_list(state, item):
+			_add_theme_card(item.theme, item)
+	add_child(UiBuild.label(tr("UI_MARKET_ITEMS"), ThemeBuilder.HEADER_LABEL))
+	for item: MarketItemDef in content.market_items:
+		if item.kind != MarketItemDef.KIND_THEME and item.kind != MarketItemDef.KIND_ICON:
+			_add_item_card(item)
+	add_child(UiBuild.label(tr("UI_MARKET_ICONS"), ThemeBuilder.HEADER_LABEL))
+	for item: MarketItemDef in content.market_items:
+		if item.kind == MarketItemDef.KIND_ICON and _in_regular_list(state, item):
+			_add_item_card(item)
+
+
+## The season's header, description, tokens and shop.
+func _add_season(season: SeasonDef) -> void:
+	add_child(
+		UiBuild.label(
+			tr("UI_MARKET_SEASON").format({"name": tr(season.name_key)}), ThemeBuilder.HEADER_LABEL
+		)
+	)
+	add_child(UiBuild.label(tr(season.desc_key)))
+	var values: Dictionary = {
+		"end": UiFormat.month_day(season.end),
+		"bonus": roundi((GameService.sim.season_mult - 1.0) * 100.0),
+		"token": tr(season.token_key),
+	}
+	add_child(UiBuild.label(tr("UI_SEASON_DATES").format(values), ThemeBuilder.DIM_LABEL))
+	_tokens = UiBuild.label("", ThemeBuilder.ACCENT_LABEL)
+	add_child(_tokens)
+	for item: MarketItemDef in Seasons.shop(GameService.content, season.id):
+		if item.kind == MarketItemDef.KIND_THEME:
+			_add_theme_card(item.theme, item)
+		else:
+			_add_item_card(item)
+
+
+## Regular items, plus seasonal ones already owned (listed after their season too).
+func _in_regular_list(state: GameState, item: MarketItemDef) -> bool:
+	if item.season.is_empty():
+		return true
+	return item.season != GameService.sim.season_id and BlackMarket.is_owned(state, item)
+
+
+## Changes when the cards must be rebuilt: the season, or which seasonal items are owned.
+func _layout_key() -> String:
+	var parts: PackedStringArray = [GameService.sim.season_id]
+	for item: MarketItemDef in GameService.content.market_items:
+		if not item.season.is_empty() and BlackMarket.is_owned(GameService.state, item):
+			parts.append(item.id)
+	return ",".join(parts)
+
+
 func _item_text(state: GameState, content: ContentDB, item: MarketItemDef) -> String:
-	match BlackMarket.status(state, content, item.id):
+	match BlackMarket.status(state, content, item.id, GameService.sim.season_id):
 		BlackMarket.Status.OWNED:
 			return tr("UI_UPGRADE_OWNED")
 		BlackMarket.Status.LOCKED:
 			return tr("UI_UPGRADE_LOCKED")
+	if not item.season.is_empty():
+		var season: SeasonDef = content.season(item.season)
+		var values: Dictionary = {"cost": item.cost_tokens, "token": tr(season.token_key)}
+		return tr("UI_SEASON_BUY").format(values)
 	return tr("UI_MARKET_BUY").format({"credits": item.cost_credits})
 
 
@@ -94,7 +169,7 @@ func _add_theme_card(theme_id: String, item: MarketItemDef) -> void:
 		swatches.add_child(swatch)
 	rows.add_child(swatches)
 	var action: TapRow = UiBuild.list_button("", _on_theme_action.bind(theme_id, item))
-	var card: Dictionary = {"item": item, "action": action}
+	var card: Dictionary = {"item": item, "action": action, "theme": theme_id}
 	if item != null:
 		var try_row: TapRow = UiBuild.list_button(tr("UI_MARKET_TRY"), _on_try.bind(theme_id))
 		rows.add_child(UiBuild.row([action, try_row] as Array[Control]))

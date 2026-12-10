@@ -90,4 +90,4 @@ func test_every_icon_item_has_its_generated_icon() -> void:
 			icons += 1
 			var path: String = IconGenerator.alt_icon_path(item.icon)
 			assert_true(ResourceLoader.exists(path), "%s: run tools/gen_icons.gd" % path)
-	assert_eq(icons, 6)
+	assert_eq(icons, 10)

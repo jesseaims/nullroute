@@ -3,6 +3,22 @@ extends RefCounted
 ## Presentation helpers: numbers and durations in the current language, translated console lines
 ## and upgrade texts. No game math here: values come from the core.
 
+## Short month names, January first (literal keys, so tools/validate_data.gd sees them).
+const MONTH_KEYS: Array[String] = [
+	"MONTH_SHORT_1",
+	"MONTH_SHORT_2",
+	"MONTH_SHORT_3",
+	"MONTH_SHORT_4",
+	"MONTH_SHORT_5",
+	"MONTH_SHORT_6",
+	"MONTH_SHORT_7",
+	"MONTH_SHORT_8",
+	"MONTH_SHORT_9",
+	"MONTH_SHORT_10",
+	"MONTH_SHORT_11",
+	"MONTH_SHORT_12",
+]
+
 ## Number notation chosen in Settings (main.gd keeps it in sync).
 static var mode: NumberFormat.Mode = NumberFormat.Mode.SHORT
 
@@ -28,6 +44,12 @@ static func duration(seconds: float) -> String:
 
 
 ## Translates `key` outside a Node.
+## A calendar day as "Jan 6" / "6 gen" ([month, day] as in SeasonDef).
+static func month_day(date: Vector2i) -> String:
+	var month: String = tr_text(MONTH_KEYS[clampi(date.x, 1, 12) - 1])
+	return tr_text("UI_DATE_MONTH_DAY").format({"month": month, "day": date.y})
+
+
 static func tr_text(key: String) -> String:
 	return String(TranslationServer.translate(key))
 

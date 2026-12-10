@@ -46,6 +46,8 @@ var themes_owned: Dictionary[String, bool] = {}
 var active_theme: String = ""
 ## Loot fragments towards the next locked theme.
 var theme_fragments: int = 0
+## Seasonal tokens by season id (Phase 8.5); kept across prestiges and seasons.
+var season_tokens: Dictionary[String, int] = {}
 
 # Stats.
 var lifetime_hashes: BigNum = BigNum.zero()

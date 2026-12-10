@@ -73,5 +73,65 @@
       "danger": "#A3001B",
       "info": "#00507A"
     }
+  },
+  {
+    "id": "pumpkin",
+    "name_key": "THEME_PUMPKIN_NAME",
+    "colors": {
+      "background": "#0B0603",
+      "panel": "#170D05",
+      "border": "#3D220C",
+      "text": "#FFDDBB",
+      "dim": "#B08A68",
+      "accent": "#FF8A1F",
+      "warning": "#FFC93C",
+      "danger": "#FF5470",
+      "info": "#C29BFF"
+    }
+  },
+  {
+    "id": "frostbyte",
+    "name_key": "THEME_FROSTBYTE_NAME",
+    "colors": {
+      "background": "#040A10",
+      "panel": "#0A1620",
+      "border": "#1E3A50",
+      "text": "#E6F4FF",
+      "dim": "#8CA9BF",
+      "accent": "#A6ECFF",
+      "warning": "#FFD166",
+      "danger": "#FF6B85",
+      "info": "#C9BBFF"
+    }
+  },
+  {
+    "id": "corrupted",
+    "name_key": "THEME_CORRUPTED_NAME",
+    "colors": {
+      "background": "#08080A",
+      "panel": "#121216",
+      "border": "#30303C",
+      "text": "#ECECF4",
+      "dim": "#9696A8",
+      "accent": "#00F5C4",
+      "warning": "#FFE94D",
+      "danger": "#FF4778",
+      "info": "#FF85F3"
+    }
+  },
+  {
+    "id": "overheat",
+    "name_key": "THEME_OVERHEAT_NAME",
+    "colors": {
+      "background": "#100605",
+      "panel": "#1D0B09",
+      "border": "#4A1D12",
+      "text": "#FFE4D9",
+      "dim": "#BC8E7E",
+      "accent": "#FF6A3D",
+      "warning": "#FFB619",
+      "danger": "#FF4D6A",
+      "info": "#FFD685"
+    }
   }
 ]

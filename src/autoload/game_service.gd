@@ -35,6 +35,8 @@ var _prestige_ready_logged: bool = false
 var _loot_rng := RandomNumberGenerator.new()
 ## Reasons that currently block intrusion events (modals, boot sequence...).
 var _event_blockers: Dictionary[String, bool] = {}
+## Debug builds: -1 follows the date; 0..n-1 forces content.seasons[i]; n forces no season.
+var _season_override: int = -1
 
 
 func _ready() -> void:
@@ -104,6 +106,7 @@ func set_event_blocker(reason: String, blocked: bool) -> void:
 
 ## Emits unlocks and reveals that happened since the last check.
 func check_discoveries() -> void:
+	update_season(true)
 	# Badges and prestige readiness first: they unlock the MORE and EXPLOITS tabs.
 	for badge: AchievementDef in Achievements.check(sim):
 		log_line("LOG_BADGE_UNLOCKED", {"name_badge": badge.id}, ConsoleLog.KIND_SUCCESS)
@@ -135,6 +138,44 @@ func check_discoveries() -> void:
 		log_line("LOG_RIG_REVEALED", {"rig_key": gen.name_key})
 		Events.rig_revealed.emit(gen.id)
 	_revealed_count = revealed
+
+
+## The season running now (local date, or the debug override), or null.
+func current_season() -> SeasonDef:
+	if _season_override >= 0:
+		return (
+			content.seasons[_season_override] if _season_override < content.seasons.size() else null
+		)
+	var today: Dictionary = Time.get_date_dict_from_system()
+	return Seasons.active(content, int(today["month"]), int(today["day"]))
+
+
+## The next season to start after today's local date, or null.
+func next_season() -> SeasonDef:
+	var today: Dictionary = Time.get_date_dict_from_system()
+	return Seasons.next(content, int(today["month"]), int(today["day"]))
+
+
+## Applies the current season to the simulation; on a change, logs it when `announce` is true
+## and emits Events.season_changed.
+func update_season(announce: bool) -> void:
+	var season: SeasonDef = current_season()
+	var season_id: String = season.id if season != null else ""
+	if season_id == sim.season_id:
+		return
+	var previous: SeasonDef = content.season(sim.season_id)
+	sim.set_season(season_id, Seasons.production_mult(content, season))
+	if announce:
+		if previous != null:
+			log_line("LOG_SEASON_ENDED", {"name_key": previous.name_key})
+		if season != null:
+			var values: Dictionary = {
+				"name_key": season.name_key,
+				"bonus": roundi((sim.season_mult - 1.0) * 100.0),
+				"token_key": season.token_key,
+			}
+			log_line("LOG_SEASON_STARTED", values, ConsoleLog.KIND_SUCCESS)
+	Events.season_changed.emit(season_id)
 
 
 ## Adds a console line (`args` follow the UI formatting rules in UiFormat.console_line).
@@ -170,6 +211,7 @@ func replace_state(new_state: GameState) -> void:
 	_prestige_ready_logged = state.flags.has(Prestige.FLAG_READY_AT)
 	record_open()
 	Disclosure.update(state, content.balance)
+	update_season(true)
 	Events.state_replaced.emit()
 
 
@@ -205,6 +247,10 @@ func catch_event() -> Dictionary:
 			log_line("LOG_EVENT_FREE_RIG", {"rig_key": gen.name_key}, ConsoleLog.KIND_SUCCESS)
 		EventsDef.REWARD_DATA_CACHE:
 			log_line("LOG_EVENT_CREDITS", {"credits": report["credits"]}, ConsoleLog.KIND_SUCCESS)
+	if report.has("tokens"):
+		var season: SeasonDef = content.season(sim.season_id)
+		var values: Dictionary = {"count": report["tokens"], "token_key": season.token_key}
+		log_line("LOG_SEASON_TOKENS", values, ConsoleLog.KIND_SUCCESS)
 	Events.intrusion_caught.emit(report)
 	return report
 
@@ -358,6 +404,22 @@ func debug_trigger_event() -> void:
 ## Debug builds only: adds DEBUG_CREDITS Credits (Black Market testing).
 func debug_add_credits() -> void:
 	state.credits += DEBUG_CREDITS
+
+
+## Debug builds only: forces the next season in data order, then none, then back to the date.
+func debug_next_season() -> void:
+	_season_override += 1
+	if _season_override > content.seasons.size():
+		_season_override = -1
+	update_season(true)
+
+
+## Debug builds only: one line for Diagnostics.
+func debug_season_line() -> String:
+	var season: SeasonDef = content.season(sim.season_id)
+	var shown: String = season.id if season != null else "none"
+	var source: String = "date" if _season_override < 0 else "debug override"
+	return "season: %s (%s)" % [shown, source]
 
 
 ## Debug builds only: unlocks every tab.

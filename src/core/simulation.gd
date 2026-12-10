@@ -7,7 +7,7 @@ extends RefCounted
 ##   base_rate      = sum(prod_g)
 ##   additive_pool  = 1 + global_add (badges, exploits) + unspent_zero_days * zd_unit_bonus
 ##   multiplicative = global_mult * (1 + unspent_kernel_fragments * kf_unit_bonus)
-##                    * product(production buffs)
+##                    * season_mult * product(production buffs)
 ##   rate           = base_rate * additive_pool * multiplicative
 ##   tap            = ((base_value + tap_add) * tap_mult + tap_rate_fraction * base_rate)
 ##                    * product(tap buffs)
@@ -21,6 +21,9 @@ var content: ContentDB
 var state: GameState
 ## Named predicates for "custom" conditions (secret badges).
 var custom_conditions: Dictionary[String, Callable] = {}
+## Season running now ("" for none) and its production multiplier; see set_season().
+var season_id: String = ""
+var season_mult: float = 1.0
 
 var _dirty: bool = true
 var _totals: EffectTotals = EffectTotals.new()
@@ -300,6 +303,15 @@ func activate_overclock() -> bool:
 	return true
 
 
+## Sets the season running now (from the injected local date) and its production multiplier.
+func set_season(new_season_id: String, mult: float) -> void:
+	if new_season_id == season_id and is_equal_approx(mult, season_mult):
+		return
+	season_id = new_season_id
+	season_mult = mult
+	_dirty = true
+
+
 ## Adds a temporary buff (frenzies, overclock) and refreshes rates.
 func add_buff(buff: Buff) -> void:
 	state.buffs.append(buff)
@@ -353,7 +365,7 @@ func _compute_rate_with_buffs(with_totals: EffectTotals, base: BigNum, buffs: fl
 	var kf_bonus: float = (
 		state.kernel_fragments * content.balance.get_float("production.kf_unit_bonus")
 	)
-	var mult: float = with_totals.global_mult * (1.0 + kf_bonus) * buffs
+	var mult: float = with_totals.global_mult * (1.0 + kf_bonus) * season_mult * buffs
 	return base.mul_float(pool * mult)
 
 

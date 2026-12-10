@@ -14,6 +14,11 @@ const EVENTS_FILE: String = "events.json"
 const OPERATIONS_FILE: String = "operations.json"
 const MARKET_FILE: String = "black_market.json"
 const STORY_FILE: String = "story.json"
+const SEASONS_FILE: String = "seasons.json"
+## Market item fields only seasonal items have.
+const SEASON_ITEM_KINDS: Array[String] = ["theme", "icon"]
+## Days per month for date validation (February allows the 29th).
+const DAYS_IN_MONTH: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 ## Icon ids: lowercase letters, digits and underscores, starting with a letter.
 const ICON_ID_REGEX: String = "^[a-z][a-z0-9_]*$"
 ## Every Operation target has this many duration tiers (5 min, 30 min, 2 h, 8 h).
@@ -42,6 +47,7 @@ var events: EventsDef = EventsDef.new()
 var operations: Array[OperationDef] = []
 var market_items: Array[MarketItemDef] = []
 var story: Array[StoryBeatDef] = []
+var seasons: Array[SeasonDef] = []
 ## One message per problem found while parsing or validating. Empty means valid.
 var errors: PackedStringArray = []
 
@@ -51,6 +57,7 @@ var _achievement_index: Dictionary[String, AchievementDef] = {}
 var _exploit_index: Dictionary[String, ExploitDef] = {}
 var _operation_index: Dictionary[String, OperationDef] = {}
 var _market_index: Dictionary[String, MarketItemDef] = {}
+var _season_index: Dictionary[String, SeasonDef] = {}
 
 
 ## Loads and validates the JSON files in `dir_path`.
@@ -69,7 +76,8 @@ static func load_from_dir(dir_path: String) -> ContentDB:
 	db.add_economy(
 		_read_json(dir_path.path_join(OPERATIONS_FILE), read_errors),
 		_read_json(dir_path.path_join(MARKET_FILE), read_errors),
-		_read_json(dir_path.path_join(STORY_FILE), read_errors)
+		_read_json(dir_path.path_join(STORY_FILE), read_errors),
+		_read_json(dir_path.path_join(SEASONS_FILE), read_errors)
 	)
 	read_errors.append_array(db.errors)
 	db.errors = read_errors
@@ -100,8 +108,12 @@ func add_meta(achievements_raw: Variant, exploits_raw: Variant, events_raw: Vari
 
 ## Parses and validates Operations, the Black Market and story beats (Phase 5). Called by
 ## `load_from_dir`; tests call it after `from_data` (with themes) when they need these systems.
-func add_economy(operations_raw: Variant, market_raw: Variant, story_raw: Variant) -> void:
+func add_economy(
+	operations_raw: Variant, market_raw: Variant, story_raw: Variant, seasons_raw: Variant = []
+) -> void:
 	_parse_operations(operations_raw)
+	# Seasons first: seasonal market items name them.
+	_parse_seasons(seasons_raw)
 	_parse_market(market_raw)
 	_parse_story(story_raw)
 
@@ -155,6 +167,11 @@ func market_item(item_id: String) -> MarketItemDef:
 	return _market_index.get(item_id)
 
 
+## Season by id, or null.
+func season(season_id: String) -> SeasonDef:
+	return _season_index.get(season_id)
+
+
 ## Every translation key referenced by content.
 func string_keys() -> PackedStringArray:
 	var keys: PackedStringArray = []
@@ -182,7 +199,71 @@ func string_keys() -> PackedStringArray:
 		keys.append(item.desc_key)
 	for beat: StoryBeatDef in story:
 		keys.append(beat.key)
+	for entry: SeasonDef in seasons:
+		keys.append_array([entry.name_key, entry.desc_key, entry.token_key])
+		keys.append_array(entry.event_name_keys)
 	return keys
+
+
+func _parse_seasons(raw: Variant) -> void:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("seasons.json: must be an array")
+		return
+	var list: Array = raw
+	for i: int in list.size():
+		var where: String = "seasons.json[%d]" % i
+		if typeof(list[i]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		var dict: Dictionary = list[i]
+		var entry := SeasonDef.new()
+		entry.id = _req_string(dict, "id", where)
+		where = "%s ('%s')" % [where, entry.id]
+		if _season_index.has(entry.id):
+			errors.append("%s: duplicate id" % where)
+			continue
+		entry.name_key = _req_string(dict, "name_key", where)
+		entry.desc_key = _req_string(dict, "desc_key", where)
+		entry.token_key = _req_string(dict, "token_key", where)
+		entry.start = _req_month_day(dict, "start", where)
+		entry.end = _req_month_day(dict, "end", where)
+		var names: Variant = dict.get("event_name_keys", [])
+		if typeof(names) == TYPE_ARRAY:
+			for key: Variant in names as Array:
+				if typeof(key) == TYPE_STRING and not str(key).is_empty():
+					entry.event_name_keys.append(str(key))
+		if entry.event_name_keys.is_empty():
+			errors.append("%s: 'event_name_keys' must list at least one key" % where)
+		entry.tokens_min = int(_req_number(dict, "tokens_min", where))
+		entry.tokens_max = int(_req_number(dict, "tokens_max", where))
+		if entry.tokens_min < 1 or entry.tokens_max < entry.tokens_min:
+			errors.append("%s: need 1 <= tokens_min <= tokens_max" % where)
+		for other: SeasonDef in seasons:
+			if _seasons_overlap(entry, other):
+				errors.append("%s: overlaps season '%s'" % [where, other.id])
+		seasons.append(entry)
+		_season_index[entry.id] = entry
+
+
+## [month, day] -> Vector2i, with the month and day checked.
+func _req_month_day(dict: Dictionary, key: String, where: String) -> Vector2i:
+	var value: Variant = dict.get(key)
+	if typeof(value) == TYPE_ARRAY and (value as Array).size() == 2:
+		var month: int = int((value as Array)[0])
+		var day: int = int((value as Array)[1])
+		if month >= 1 and month <= 12 and day >= 1 and day <= DAYS_IN_MONTH[month - 1]:
+			return Vector2i(month, day)
+	errors.append("%s: '%s' must be [month, day]" % [where, key])
+	return Vector2i.ONE
+
+
+## True when two seasons share at least one day (checked day by day over a leap year).
+static func _seasons_overlap(a: SeasonDef, b: SeasonDef) -> bool:
+	for month: int in range(1, 13):
+		for day: int in range(1, DAYS_IN_MONTH[month - 1] + 1):
+			if a.contains(month, day) and b.contains(month, day):
+				return true
+	return false
 
 
 func _parse_operations(raw: Variant) -> void:
@@ -260,9 +341,19 @@ func _parse_market_item(dict: Dictionary, where: String) -> MarketItemDef:
 		errors.append("%s: unknown kind '%s'" % [where, item.kind])
 	item.name_key = _req_string(dict, "name_key", where)
 	item.desc_key = _req_string(dict, "desc_key", where)
-	item.cost_credits = int(_req_number(dict, "cost_credits", where))
-	if item.cost_credits < 1:
-		errors.append("%s: 'cost_credits' must be >= 1" % where)
+	item.season = str(dict.get("season", ""))
+	if item.season.is_empty():
+		item.cost_credits = int(_req_number(dict, "cost_credits", where))
+		if item.cost_credits < 1:
+			errors.append("%s: 'cost_credits' must be >= 1" % where)
+	else:
+		if not _season_index.has(item.season):
+			errors.append("%s: unknown season '%s'" % [where, item.season])
+		if not item.kind in SEASON_ITEM_KINDS:
+			errors.append("%s: a seasonal item must be one of %s" % [where, SEASON_ITEM_KINDS])
+		item.cost_tokens = int(_req_number(dict, "cost_tokens", where))
+		if item.cost_tokens < 1:
+			errors.append("%s: 'cost_tokens' must be >= 1" % where)
 	item.requires = _req_object_list(dict, "requires", where, false)
 	item.effects = _req_object_list(dict, "effects", where, false)
 	match item.kind:
