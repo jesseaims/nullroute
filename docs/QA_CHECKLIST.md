@@ -114,7 +114,9 @@ the 1 h time warp also moves running operations forward.
       left.
 - [ ] MORE → MARKET: Credits shown; TRY shows a theme for a few seconds and goes back; BUY spends
       Credits and switches to the theme; USE switches between owned themes; the theme survives a
-      relaunch. Check that each theme (Paper especially) is readable everywhere.
+      relaunch, even right after the purchase and with the app killed from the app switcher.
+      TRY is only a preview (a toast says so): leaving the app ends it. Check that each theme
+      (Paper especially) is readable everywhere.
 - [ ] Spare Botnet adds a slot; Rented Botnet is locked until Spare Botnet is owned; Time Capsule
       adds about 1 h of production (console line).
 - [ ] Wipe & Reinstall with a running operation: the preview warns that it will be cancelled;

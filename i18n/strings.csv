@@ -516,6 +516,7 @@ UI_TOP_CURRENCIES,"{credits} CR · {zero_days} ZD","{credits} CR · {zero_days} 
 UI_PRESTIGE_OPS_LOST,"{count} running operations will be cancelled (finished ones are kept).","{count} operazioni in corso verranno annullate (quelle finite restano)."
 TOAST_OP_FINISHED,"Operation complete: {target}","Operazione completata: {target}"
 TOAST_THEME_UNLOCKED,"Theme unlocked: {theme}","Tema sbloccato: {theme}"
+TOAST_THEME_PREVIEW,"Preview for {seconds} s · buy the theme to keep it","Anteprima per {seconds} s · compra il tema per tenerlo"
 UI_DEBUG_CREDITS,"DEBUG: +500 credits","DEBUG: +500 crediti"
 UI_OPS_MARKET_HINT,"Spend Credits in the Black Market: themes, extra slots, overclock coolant, Time Capsules.","Spendi i Crediti nel Black Market: temi, slot extra, refrigerante per l'overclock, capsule temporali."
 UI_OPS_GO_MARKET,"OPEN BLACK MARKET","APRI IL BLACK MARKET"

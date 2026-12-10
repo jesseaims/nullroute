@@ -135,6 +135,13 @@ func test_market_buys_and_equips_a_theme() -> void:
 	var paper: Dictionary = GameService.content.themes["paper"]["colors"]
 	assert_eq(ThemeBuilder.current_colors["background"], paper["background"], "try previews")
 	assert_false(BlackMarket.owns_theme(state, "paper"))
+	_main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var phosphor: Dictionary = GameService.content.themes["phosphor"]["colors"]
+	assert_eq(
+		ThemeBuilder.current_colors["background"],
+		phosphor["background"],
+		"leaving the app ends the preview"
+	)
 
 
 func test_batch_mode_exploit_sets_max_buy_mode() -> void:

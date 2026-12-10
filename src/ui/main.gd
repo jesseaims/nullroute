@@ -101,12 +101,22 @@ func _apply_settings() -> void:
 	OS.low_processor_usage_mode = settings.battery_saver
 
 
+func _notification(what: int) -> void:
+	# The preview timer only runs while frames are drawn: end it when the app is left, so a
+	# tried theme never looks equipped when the player comes back.
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if not _preview_theme.is_empty():
+				_end_theme_preview()
+
+
 func _start_theme_preview(theme_id: String) -> void:
 	if not GameService.content.themes.has(theme_id):
 		return
 	_preview_theme = theme_id
 	_preview_s = THEME_PREVIEW_S
 	Events.settings_changed.emit()
+	_toast(tr("TOAST_THEME_PREVIEW").format({"seconds": roundi(THEME_PREVIEW_S)}))
 
 
 ## Shows MORE → MARKET (only once the Black Market is unlocked, together with OPS).

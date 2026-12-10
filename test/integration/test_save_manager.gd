@@ -204,6 +204,15 @@ func test_upgrade_purchase_triggers_a_save() -> void:
 	assert_signal_emitted_with_parameters(Events, "save_written", ["purchase"])
 
 
+func test_market_purchase_and_theme_change_trigger_a_save() -> void:
+	SaveManager.load_game()
+	watch_signals(Events)
+	Events.market_item_bought.emit("any_item")
+	assert_signal_emitted_with_parameters(Events, "save_written", ["market"])
+	Events.theme_changed.emit()
+	assert_signal_emitted_with_parameters(Events, "save_written", ["theme"])
+
+
 func test_wall_clock_gap_applies_offline_once() -> void:
 	var state := GameState.new()
 	state.generators["burner_laptop"] = 10
