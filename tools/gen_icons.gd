@@ -109,6 +109,8 @@ func _init() -> void:
 	if not write_alt_icons():
 		quit(1)
 		return
+	# CI checks for this line: Godot exits with 0 even when this script fails to parse.
+	print("gen_icons: done")
 	quit(0)
 
 

@@ -15,12 +15,14 @@ Artifacts of a public repository can be downloaded by any signed-in GitHub user.
 1. Installs the Godot version pinned in `.godot-version` and its iOS export template, verifying
    both against the release's `SHA512-SUMS.txt` (`tools/ci/install_godot.sh`).
 2. Writes the short git SHA into `project.godot` (`nullroute/build/commit`), shown in the app.
-3. Generates the app icon (`tools/gen_icons.gd`): the procedural original (a local, git-ignored
-   `assets/icons/source/icon_source.(png|jpg)` is used instead if present; never commit one). The exporter derives every iOS icon size from
-   the 1024x1024 project icon.
-4. Builds the `NullrouteNative` extension for local notifications and alternate icons
+3. Builds the `NullrouteNative` extension for local notifications and alternate icons
    (`tools/ci/build_native.sh`, see `docs/ARCHITECTURE.md`): an arm64 iOS library the exporter
-   embeds as a framework.
+   embeds as a framework. Then imports the project.
+4. Generates the icons (`tools/gen_icons.gd`, after the import because it uses the game's
+   classes; the step fails unless the script reports "done") and imports them: the procedural
+   app icon (a local, git-ignored `assets/icons/source/icon_source.(png|jpg)` is used instead if
+   present; never commit one), from which the exporter derives every iOS icon size, and the
+   alternate icons.
 5. Exports the Xcode project only (`application/export_project_only=true`). The exporter refuses
    an empty Team ID, so the preset uses the placeholder `ABCDE12345`; the signing tool re-signs.
 6. Adds the alternate home-screen icons to the exported asset catalog

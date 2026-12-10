@@ -66,16 +66,24 @@ jobs:
           echo "kind=${kind}" >> "$GITHUB_OUTPUT"
           echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
-      - name: Generate icons
-        run: '"$GODOT" --headless --path . -s res://tools/gen_icons.gd'
-
       # Local notifications and alternate icons: the NullrouteNative GDExtension (native/),
-      # registered before the import (see the script for why).
+      # registered before the first import (see the script for why).
       - name: Build native extension
         run: tools/ci/build_native.sh
 
       - name: Import project
         run: '"$GODOT" --headless --path . --import'
+
+      # After the import: gen_icons.gd uses the game's classes (ContentDB), which a headless
+      # script only resolves once the import has built the class cache. Godot exits with 0 even
+      # when a script fails to parse, so the step requires the script's last line. The second
+      # import picks up the regenerated icons.
+      - name: Generate icons
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . -s res://tools/gen_icons.gd 2>&1 | tee build/gen_icons.log
+          grep -qx "gen_icons: done" build/gen_icons.log
+          "$GODOT" --headless --path . --import
 
       # A debug export links Godot's debug library, so OS.is_debug_build() is true in the app.
       - name: Export Xcode project (${{ steps.info.outputs.kind }})
