@@ -252,8 +252,9 @@ buttons if needed.
 - [ ] Tap the bought icon: iOS shows its "You have changed the icon" alert, the home screen shows
       the new icon, and Settings marks it "(in use)". DIAG shows its id and "refused 0".
 - [ ] Back to the default icon: the original icon returns.
-- [ ] Paper with the home screen in Dark mode (long press > Edit > Customize > Dark): it stays
-      light, as in Light mode. In Tinted mode: the glyph in the chosen tint.
+- [x] Paper with the home screen in Dark mode (long press > Edit > Customize > Dark): it stays
+      light, as in Light mode. (2026-12-10)
+- [ ] In Tinted mode: the glyph in the chosen tint.
 - [ ] After DIAG > DEBUG prestige (and Singularity), Zero-Day (and Singularity) appear in the
       Market; buy and use them.
 - [ ] Kill and relaunch the app: the chosen icon stays, Settings still marks it.
