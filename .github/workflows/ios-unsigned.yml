@@ -69,6 +69,11 @@ jobs:
       - name: Generate icons
         run: '"$GODOT" --headless --path . -s res://tools/gen_icons.gd'
 
+      # Local notifications: the NullrouteNative GDExtension (native/), registered before the
+      # import (see the script for why).
+      - name: Build native extension
+        run: tools/ci/build_native.sh
+
       - name: Import project
         run: '"$GODOT" --headless --path . --import'
 

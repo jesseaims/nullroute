@@ -47,6 +47,11 @@
     "min_cost_rate": 1,
     "fragments_per_theme": 5
   },
+  "notifications": {
+    "comeback_h": 24,
+    "min_delay_s": 60,
+    "merge_window_s": 3600
+  },
   "auto_buy": {
     "interval_s": 1,
     "max_spend_fraction": 0.25

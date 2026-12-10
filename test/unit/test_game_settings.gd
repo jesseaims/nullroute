@@ -9,6 +9,7 @@ func test_round_trip() -> void:
 	settings.reduce_motion = true
 	settings.master_volume = 0.3
 	settings.effects["rain"] = false
+	settings.notifications = true
 	var back: GameSettings = GameSettings.from_dict(
 		JSON.parse_string(JSON.stringify(settings.to_dict()))
 	)
@@ -105,3 +106,9 @@ func test_low_processor_mode_when_nothing_animates() -> void:
 	settings.effects["rain"] = true
 	settings.reduce_motion = true
 	assert_true(settings.low_processor_mode(), "Reduce Motion stops the rain")
+
+
+func test_notifications_are_off_by_default() -> void:
+	assert_false(GameSettings.new().notifications)
+	assert_false(GameSettings.from_dict({"notifications": "yes"}).notifications)
+	assert_true(GameSettings.from_dict({"notifications": true}).notifications)

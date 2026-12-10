@@ -9,6 +9,10 @@ export_credentials.cfg
 *.ipa
 *.xcarchive/
 
+# Native extension: built and registered by tools/ci/build_native.sh (CI only)
+/native/bin/
+/native/*.gdextension
+
 # Test framework (downloaded by tools/install_gut.*, pinned by checksum)
 /addons/gut/
 

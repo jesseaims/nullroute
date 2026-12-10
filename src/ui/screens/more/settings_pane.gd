@@ -1,8 +1,8 @@
 class_name SettingsPane
 extends VBoxContainer
 ## Settings (brief 8.3): language, numbers, text size, accessibility, battery saver, audio
-## volumes, haptics, CRT intensity and effect toggles, save export/import/reset, version,
-## credits and the repository link.
+## volumes, haptics, CRT intensity and effect toggles, notifications (iOS), save
+## export/import/reset, version, credits and the repository link.
 
 signal import_requested
 signal licenses_requested
@@ -26,6 +26,7 @@ func _ready() -> void:
 	_rows.add_theme_constant_override("separation", 16)
 	add_child(_rows)
 	Events.settings_changed.connect(refresh, CONNECT_DEFERRED)
+	Notifier.permission_changed.connect(refresh, CONNECT_DEFERRED)
 
 
 ## Rebuilds every row from the current settings.
@@ -51,6 +52,8 @@ func refresh() -> void:
 	for effect: String in GameSettings.EFFECTS:
 		_effect_toggle(effect)
 	_rows.add_child(UiBuild.label(tr("UI_FX_NOTE"), ThemeBuilder.DIM_LABEL))
+	if Notifier.available():
+		_notifications(settings.notifications)
 	_header("UI_SETTINGS_SAVE")
 	_rows.add_child(UiBuild.list_button(tr("UI_EXPORT"), _on_export))
 	_rows.add_child(UiBuild.list_button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
@@ -116,6 +119,19 @@ func _effect_toggle(effect: String) -> void:
 		copy.effects[effect] = not on
 		GameService.apply_settings(copy)
 	_rows.add_child(UiBuild.list_button(text, on_press))
+
+
+func _notifications(on: bool) -> void:
+	_header("UI_SETTINGS_NOTIFICATIONS")
+	var text: String = tr("UI_SET_NOTIFICATIONS").format({"value": _on_off(on)})
+	var on_press: Callable = func() -> void:
+		if not on:
+			Notifier.request_permission()
+		_change("notifications", not on)
+	_rows.add_child(UiBuild.list_button(text, on_press))
+	_rows.add_child(UiBuild.label(tr("UI_NOTIF_HINT"), ThemeBuilder.DIM_LABEL))
+	if on and Notifier.permission() == Notifier.PERMISSION_DENIED:
+		_rows.add_child(UiBuild.label(tr("UI_NOTIF_DENIED"), ThemeBuilder.WARNING_LABEL))
 
 
 func _change(property: String, value: Variant) -> void:

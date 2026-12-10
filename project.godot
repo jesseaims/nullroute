@@ -29,6 +29,7 @@ GameService="*res://src/autoload/game_service.gd"
 SaveManager="*res://src/autoload/save_manager.gd"
 Audio="*res://src/autoload/audio.gd"
 Haptics="*res://src/autoload/haptics.gd"
+Notifier="*res://src/autoload/notifier.gd"
 
 [debug]
 

@@ -19,7 +19,7 @@ static func compute(
 ) -> Dictionary:
 	var max_elapsed: float = balance.get_float("offline.max_elapsed_days") * 86400.0
 	var elapsed: float = clampf(elapsed_raw_s, 0.0, max_elapsed)
-	var cap_hours: float = balance.get_float("offline.cap_hours") + totals.offline_cap_hours
+	var cap_hours: float = cap_s(balance, totals) / 3600.0
 	var efficiency: float = clampf(
 		balance.get_float("offline.efficiency") + totals.offline_efficiency, 0.0, 1.0
 	)
@@ -56,6 +56,11 @@ static func apply(sim: Simulation, elapsed_raw_s: float) -> Dictionary:
 	var state: GameState = sim.state
 	state.offline_hours_max = maxf(state.offline_hours_max, float(report["elapsed_s"]) / 3600.0)
 	return report
+
+
+## Seconds of absence that still earn: the base cap plus offline_cap_hours effects.
+static func cap_s(balance: Balance, totals: EffectTotals) -> float:
+	return (balance.get_float("offline.cap_hours") + totals.offline_cap_hours) * 3600.0
 
 
 ## Step length used for `effective_s` of offline time with Cron jobs.

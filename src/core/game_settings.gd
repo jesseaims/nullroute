@@ -26,6 +26,8 @@ var sfx_volume: float = 1.0
 var music_volume: float = 0.6
 var muted: bool = false
 var haptics: String = "normal"
+## Local notifications while the app is closed (iOS only; off until the player turns them on).
+var notifications: bool = false
 var crt_intensity: float = 0.5
 var effects: Dictionary[String, bool] = {
 	"scanlines": true,
@@ -51,6 +53,7 @@ func to_dict() -> Dictionary:
 		"music_volume": music_volume,
 		"muted": muted,
 		"haptics": haptics,
+		"notifications": notifications,
 		"crt_intensity": crt_intensity,
 		"effects": effects.duplicate(),
 	}
@@ -70,6 +73,7 @@ static func from_dict(data: Variant) -> GameSettings:
 	settings.high_contrast = _flag(dict, "high_contrast", settings.high_contrast)
 	settings.battery_saver = _flag(dict, "battery_saver", settings.battery_saver)
 	settings.muted = _flag(dict, "muted", settings.muted)
+	settings.notifications = _flag(dict, "notifications", settings.notifications)
 	settings.master_volume = _unit(dict, "master_volume", settings.master_volume)
 	settings.sfx_volume = _unit(dict, "sfx_volume", settings.sfx_volume)
 	settings.music_volume = _unit(dict, "music_volume", settings.music_volume)

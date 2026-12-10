@@ -1,0 +1,31 @@
+// Platform backend of the NullrouteNative extension. One implementation per platform:
+// backend_ios.m (UserNotifications) and backend_stub.c (desktop builds, records calls only).
+#ifndef NULLROUTE_BACKEND_H
+#define NULLROUTE_BACKEND_H
+
+#include <stdint.h>
+
+// Values of nr_backend_kind().
+#define NR_BACKEND_STUB 0
+#define NR_BACKEND_IOS 1
+
+// Values of nr_notification_permission().
+#define NR_PERMISSION_UNKNOWN 0
+#define NR_PERMISSION_GRANTED 1
+#define NR_PERMISSION_DENIED 2
+
+void nr_backend_init(void);
+int64_t nr_backend_kind(void);
+
+// Asks the system for permission to show notifications (asynchronous; poll the status).
+void nr_request_notification_permission(void);
+// Last known permission status (NR_PERMISSION_*). Refreshed asynchronously.
+int64_t nr_notification_permission(void);
+// Schedules one local notification `delay_s` seconds from now. Replaces one with the same id.
+void nr_schedule_notification(const char *id, const char *title, const char *body, double delay_s);
+// Removes every pending and delivered notification of the app.
+void nr_cancel_notifications(void);
+// Notifications scheduled since the last cancel (as far as this process knows).
+int64_t nr_scheduled_count(void);
+
+#endif

@@ -36,6 +36,7 @@ const BALANCE: Dictionary = {
 		"fragments_per_theme": 2,
 	},
 	"auto_buy": {"interval_s": 1, "max_spend_fraction": 0.25},
+	"notifications": {"comeback_h": 24, "min_delay_s": 60, "merge_window_s": 3600},
 	"secrets": {"ghost_streak": 10, "hoarder_run_hashes": "1e9", "minimalist_run_hashes": "1e6"},
 	"simulation": {"step_s": 0.1, "max_catch_up_s": 1.0},
 	"save": {"autosave_interval_s": 10},
