@@ -85,5 +85,5 @@ output. Logs go to `build/test-logs/`.
 - Phase 6 (polish: sound, music, haptics, CRT and other effects, launch screen, performance):
   done, verified by the owner on device 2026-12-10.
 - Phase 7 (release hardening: final balance pass, licenses screen, docs, release workflow):
-  implemented; waiting for the owner's release-candidate checks (`docs/QA_CHECKLIST.md`), then
-  the `v0.1.0` tag.
+  done, verified by the owner 2026-12-10; `v0.1.0` released (tag on `999ef88b`).
+- Phase 8 (stretch backlog): not started; ask the owner before starting anything from it.
