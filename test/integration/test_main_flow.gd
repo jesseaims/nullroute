@@ -169,3 +169,17 @@ func _collect_blocking(node: Node, found: PackedStringArray) -> void:
 		found.append("%s (%s)" % [control.name, control.get_class()])
 	for child: Node in node.get_children():
 		_collect_blocking(child, found)
+
+
+func test_licenses_dialog_opens_from_settings_and_frees_its_text() -> void:
+	var more: Node = _main.get_node("%MoreScreen")
+	more.emit_signal("licenses_requested")
+	var dialog: LicensesDialog = _main.get("_licenses")
+	assert_true(dialog.visible)
+	assert_gt(dialog.block_count(), 20, "game, engine, components and license texts")
+	dialog.close()
+	assert_false(dialog.visible)
+	assert_eq(dialog.block_count(), 0)
+	# Let the freed blocks' queue_free run before the orphan check.
+	await get_tree().process_frame
+	await get_tree().process_frame

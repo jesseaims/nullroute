@@ -5,6 +5,7 @@ extends VBoxContainer
 ## credits and the repository link.
 
 signal import_requested
+signal licenses_requested
 signal toast_requested(text: String)
 
 const REPO_URL: String = "https://github.com/jesseaims/nullroute"
@@ -64,6 +65,9 @@ func refresh() -> void:
 	var about: Dictionary = {"version": version, "build": commit}
 	_rows.add_child(UiBuild.label(tr("UI_ABOUT_VERSION").format(about)))
 	_rows.add_child(UiBuild.label(tr("UI_CREDITS_TEXT"), ThemeBuilder.DIM_LABEL))
+	_rows.add_child(
+		UiBuild.list_button(tr("UI_LICENSES"), func() -> void: licenses_requested.emit())
+	)
 	_rows.add_child(
 		UiBuild.list_button(tr("UI_OPEN_REPO"), func() -> void: OS.shell_open(REPO_URL))
 	)

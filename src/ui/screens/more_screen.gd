@@ -4,6 +4,7 @@ extends VBoxContainer
 ## chips. The Black Market chip appears once Operations (and so Credits) are unlocked.
 
 signal import_requested
+signal licenses_requested
 signal toast_requested(text: String)
 
 const REFRESH_INTERVAL_S: float = 0.5
@@ -26,6 +27,7 @@ var _group: ButtonGroup = ButtonGroup.new()
 func _ready() -> void:
 	var settings := SettingsPane.new()
 	settings.import_requested.connect(func() -> void: import_requested.emit())
+	settings.licenses_requested.connect(func() -> void: licenses_requested.emit())
 	settings.toast_requested.connect(func(text: String) -> void: toast_requested.emit(text))
 	var diagnostics := DiagnosticsPane.new()
 	diagnostics.toast_requested.connect(func(text: String) -> void: toast_requested.emit(text))

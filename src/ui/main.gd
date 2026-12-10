@@ -14,6 +14,7 @@ var _screens: Dictionary[String, Control] = {}
 var _welcome_back: WelcomeBack
 var _load_failed: LoadFailedDialog
 var _import: ImportDialog
+var _licenses: LicensesDialog
 var _wipe: WipeSequence
 var _fx: FxDirector
 
@@ -55,6 +56,7 @@ func _ready() -> void:
 	Events.prestiged.connect(_on_prestiged)
 	_event_overlay.caught.connect(_on_event_caught)
 	_more.import_requested.connect(_import.start)
+	_more.licenses_requested.connect(_licenses.open)
 	_more.toast_requested.connect(_toast)
 	_backup_banner.toast_requested.connect(_toast)
 	_load_failed.import_requested.connect(_import.start)
@@ -146,7 +148,9 @@ func _add_dialogs() -> void:
 	_welcome_back = WelcomeBack.new()
 	_load_failed = LoadFailedDialog.new()
 	_import = ImportDialog.new()
-	for dialog: Control in [_welcome_back, _load_failed, _import] as Array[Control]:
+	_licenses = LicensesDialog.new()
+	var dialogs: Array[Control] = [_welcome_back, _load_failed, _import, _licenses]
+	for dialog: Control in dialogs:
 		add_child(dialog)
 		move_child(dialog, _toast_layer.get_index())
 
