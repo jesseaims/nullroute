@@ -1,6 +1,7 @@
 extends GutTest
 ## Without the native extension (desktop, CI) the Notifier is a silent no-op. With a fake iOS
-## backend, pausing the app must not lose the DIAG test notification.
+## backend, a pause must never remove an id it schedules (the system may run the two calls
+## in either order) and must leave the DIAG test notification alone.
 
 var _saved: GameSettings
 ## [method, args] of every call the Notifier made to the fake backend.
@@ -37,33 +38,57 @@ func test_scheduling_is_a_no_op() -> void:
 	assert_eq(Notifier.last_scheduled, 0)
 
 
-func test_pause_keeps_the_debug_test_notification() -> void:
+func test_pause_leaves_the_debug_test_notification_alone() -> void:
+	_use_fake(true)
+	Notifier.debug_test()
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(_count(&"cancel_notifications"), 0, "a pause never cancels everything")
+	assert_false(_cancelled_one(Notifier.DEBUG_TEST_ID))
+	var tests: Array[Array] = _calls.filter(_is_debug_test_schedule)
+	assert_eq(tests.size(), 1)
+
+
+func test_pause_never_removes_an_id_it_schedules() -> void:
+	_use_fake(true)
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_gt(Notifier.last_scheduled, 0, "a fresh game plans at least the comeback reminder")
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	for id: String in _scheduled_ids():
+		assert_false(_cancelled_one(id), "%s is replaced, not removed" % id)
+
+
+func test_pause_with_the_setting_off_removes_the_old_reminders() -> void:
+	_use_fake(true)
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var ids: PackedStringArray = _scheduled_ids()
+	GameService.settings.notifications = false
+	_calls.clear()
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(Notifier.last_scheduled, 0)
+	assert_eq(_scheduled_ids().size(), 0)
+	for id: String in ids:
+		assert_true(_cancelled_one(id), "%s is removed" % id)
+
+
+func test_resume_cancels_everything() -> void:
+	_use_fake(true)
+	Notifier.debug_test()
+	Notifier.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_eq(_count(&"cancel_notifications"), 1)
+
+
+func test_debug_line_reports_pending_and_refused() -> void:
+	_use_fake(false)
+	assert_string_contains(Notifier.debug_line(), "pending 0  refused 0")
+
+
+func _use_fake(notifications: bool) -> void:
 	var settings := GameSettings.new()
-	settings.notifications = false
+	settings.notifications = notifications
 	GameService.settings = settings
 	Notifier.use_backend_for_tests(_fake_ios)
 	assert_true(Notifier.available())
-	Notifier.debug_test()
-	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	var last_cancel: int = _last_index_of(&"cancel_notifications")
-	assert_gt(last_cancel, -1, "pausing cancels the old reminders")
-	var after: Array[Array] = _calls.slice(last_cancel + 1)
-	var tests: Array[Array] = after.filter(_is_debug_test_schedule)
-	assert_eq(tests.size(), 1, "the debug test is scheduled again after the cancel")
-	if tests.size() == 1:
-		var delay_s: float = float((tests[0][1] as Array)[3])
-		assert_gt(delay_s, 0.0)
-		assert_true(delay_s <= Notifier.DEBUG_TEST_DELAY_S)
-
-
-func test_reminders_after_pause_without_a_debug_test() -> void:
-	var settings := GameSettings.new()
-	settings.notifications = false
-	GameService.settings = settings
-	Notifier.use_backend_for_tests(_fake_ios)
-	Notifier.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	assert_eq(_calls.filter(_is_debug_test_schedule).size(), 0)
-	assert_eq(Notifier.last_scheduled, 0)
+	_calls.clear()
 
 
 func _fake_ios(method: StringName, args: Array) -> Variant:
@@ -73,14 +98,29 @@ func _fake_ios(method: StringName, args: Array) -> Variant:
 			return Notifier.BACKEND_IOS
 		&"notification_permission":
 			return Notifier.PERMISSION_GRANTED
+		&"pending_count", &"failed_count":
+			return 0
 	return null
 
 
-func _last_index_of(method: StringName) -> int:
-	for i: int in range(_calls.size() - 1, -1, -1):
-		if _calls[i][0] == method:
-			return i
-	return -1
+func _count(method: StringName) -> int:
+	return _calls.filter(func(call: Array) -> bool: return call[0] == method).size()
+
+
+func _cancelled_one(id: String) -> bool:
+	for call: Array in _calls:
+		if call[0] == &"cancel_notification" and str((call[1] as Array)[0]) == id:
+			return true
+	return false
+
+
+func _scheduled_ids() -> PackedStringArray:
+	var ids: PackedStringArray = PackedStringArray()
+	for call: Array in _calls:
+		var id: String = str((call[1] as Array)[0]) if call[0] == &"schedule_notification" else ""
+		if not id.is_empty() and id != Notifier.DEBUG_TEST_ID and not ids.has(id):
+			ids.append(id)
+	return ids
 
 
 func _is_debug_test_schedule(call: Array) -> bool:

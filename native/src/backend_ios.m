@@ -1,6 +1,9 @@
 // iOS backend: local notifications through UserNotifications. Local notifications need no
 // entitlement, so they work with a free Apple ID; the system asks the player once.
+// Every UNUserNotificationCenter call is asynchronous and their order is not guaranteed, so
+// callers never remove and add the same id in one go (see src/autoload/notifier.gd).
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
 #include <stdatomic.h>
 
@@ -8,6 +11,8 @@
 
 static _Atomic int64_t permission = NR_PERMISSION_UNKNOWN;
 static _Atomic int64_t scheduled = 0;
+static _Atomic int64_t pending = -1;
+static _Atomic int64_t failed = 0;
 
 static void refresh_permission(void) {
 	UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
@@ -64,8 +69,28 @@ void nr_schedule_notification(const char *id, const char *title, const char *bod
 			[UNNotificationRequest requestWithIdentifier:[NSString stringWithUTF8String:id]
 												 content:content
 												 trigger:trigger];
-	[[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:request
-														   withCompletionHandler:nil];
+	// Called while the app enters the background: keep it running until the system has the
+	// request, instead of risking a suspension before the request leaves the process.
+	UIApplication *app = [UIApplication sharedApplication];
+	__block UIBackgroundTaskIdentifier task = UIBackgroundTaskInvalid;
+	task = [app beginBackgroundTaskWithExpirationHandler:^{
+		[app endBackgroundTask:task];
+		task = UIBackgroundTaskInvalid;
+	}];
+	[[UNUserNotificationCenter currentNotificationCenter]
+			addNotificationRequest:request
+			 withCompletionHandler:^(NSError *error) {
+				 if (error != nil) {
+					 failed++;
+					 NSLog(@"NullrouteNative: notification refused: %@", error);
+				 }
+				 dispatch_async(dispatch_get_main_queue(), ^{
+					 if (task != UIBackgroundTaskInvalid) {
+						 [app endBackgroundTask:task];
+						 task = UIBackgroundTaskInvalid;
+					 }
+				 });
+			 }];
 	scheduled++;
 }
 
@@ -76,6 +101,25 @@ void nr_cancel_notifications(void) {
 	scheduled = 0;
 }
 
+void nr_cancel_notification(const char *id) {
+	UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
+	NSArray<NSString *> *ids = @[ [NSString stringWithUTF8String:id] ];
+	[center removePendingNotificationRequestsWithIdentifiers:ids];
+	[center removeDeliveredNotificationsWithIdentifiers:ids];
+}
+
 int64_t nr_scheduled_count(void) {
 	return scheduled;
+}
+
+int64_t nr_pending_count(void) {
+	[[UNUserNotificationCenter currentNotificationCenter]
+			getPendingNotificationRequestsWithCompletionHandler:^(NSArray<UNNotificationRequest *> *requests) {
+				pending = (int64_t)requests.count;
+			}];
+	return pending;
+}
+
+int64_t nr_failed_count(void) {
+	return failed;
 }

@@ -42,7 +42,7 @@ common=(-std=c11 -O2 -Wall -Wextra -Werror -Wno-cast-function-type-mismatch
 
 xcrun --sdk iphoneos clang "${common[@]}" -fobjc-arc \
 	-arch arm64 -miphoneos-version-min="$min_ios" -dynamiclib \
-	-framework Foundation -framework UserNotifications \
+	-framework Foundation -framework UIKit -framework UserNotifications \
 	-o "${out}/NullrouteNative.dylib" \
 	"${src}/nullroute_native.c" "${src}/backend_ios.m"
 

@@ -34,6 +34,18 @@ void nr_cancel_notifications(void) {
 	scheduled = 0;
 }
 
+void nr_cancel_notification(const char *id) {
+	(void)id;
+}
+
 int64_t nr_scheduled_count(void) {
 	return scheduled;
+}
+
+int64_t nr_pending_count(void) {
+	return scheduled;
+}
+
+int64_t nr_failed_count(void) {
+	return 0;
 }

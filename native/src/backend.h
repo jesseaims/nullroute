@@ -25,7 +25,13 @@ int64_t nr_notification_permission(void);
 void nr_schedule_notification(const char *id, const char *title, const char *body, double delay_s);
 // Removes every pending and delivered notification of the app.
 void nr_cancel_notifications(void);
+// Removes the pending and delivered notification with this id, if any.
+void nr_cancel_notification(const char *id);
 // Notifications scheduled since the last cancel (as far as this process knows).
 int64_t nr_scheduled_count(void);
+// Pending requests as last reported by the system (refreshed asynchronously; -1 until known).
+int64_t nr_pending_count(void);
+// Schedule requests the system refused since launch.
+int64_t nr_failed_count(void);
 
 #endif

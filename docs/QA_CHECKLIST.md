@@ -227,6 +227,9 @@ did not load (report it).
       once. Allow it.
 - [ ] DIAG > "DEBUG: test notification in 10 s", then go to the home screen: the test
       notification arrives with sound.
+- [ ] If it does not arrive: tap the test again, leave DIAG and reopen it within 10 s. The
+      "notifications:" line should read "pending 1" (or more) and "refused 0"; report the line
+      (COPY) either way.
 - [ ] With rigs producing and an operation running, go to the home screen: when the operation
       ends, "Operation complete" arrives. (The offline-buffer one arrives after the offline cap,
       4 h or more; the comeback one after 24 h.)

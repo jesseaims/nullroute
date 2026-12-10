@@ -91,9 +91,24 @@ static int64_t m_cancel(const Args *args) {
 	return 0;
 }
 
+static int64_t m_cancel_one(const Args *args) {
+	nr_cancel_notification(args->strings[0]);
+	return 0;
+}
+
 static int64_t m_scheduled_count(const Args *args) {
 	(void)args;
 	return nr_scheduled_count();
+}
+
+static int64_t m_pending_count(const Args *args) {
+	(void)args;
+	return nr_pending_count();
+}
+
+static int64_t m_failed_count(const Args *args) {
+	(void)args;
+	return nr_failed_count();
 }
 
 #define T_STRING GDEXTENSION_VARIANT_TYPE_STRING
@@ -112,7 +127,17 @@ static MethodDef methods[] = {
 			.fn = m_schedule,
 	},
 	{ .name = "cancel_notifications", .ret = RETURN_NONE, .fn = m_cancel },
+	{
+			.name = "cancel_notification",
+			.argc = 1,
+			.arg_types = { T_STRING },
+			.arg_names = { "id" },
+			.ret = RETURN_NONE,
+			.fn = m_cancel_one,
+	},
 	{ .name = "scheduled_count", .ret = RETURN_INT, .fn = m_scheduled_count },
+	{ .name = "pending_count", .ret = RETURN_INT, .fn = m_pending_count },
+	{ .name = "failed_count", .ret = RETURN_INT, .fn = m_failed_count },
 };
 #define METHOD_COUNT (sizeof(methods) / sizeof(methods[0]))
 
