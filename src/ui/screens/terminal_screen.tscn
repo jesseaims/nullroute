@@ -14,6 +14,7 @@ script = ExtResource("1_term")
 [node name="ConsolePanel" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
+theme_type_variation = &"SunkenPanel"
 
 [node name="Console" type="RichTextLabel" parent="ConsolePanel"]
 unique_name_in_owner = true
@@ -25,14 +26,14 @@ selection_enabled = false
 [node name="NextGoalLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"DimLabel"
-horizontal_alignment = 1
+theme_type_variation = &"CaptionLabel"
 autowrap_mode = 3
 
 [node name="QuickBuyButton" type="Button" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text_overrun_behavior = 3
 
 [node name="OverclockRow" type="HBoxContainer" parent="."]
@@ -53,7 +54,7 @@ show_percentage = false
 [node name="OverclockStatus" type="Label" parent="OverclockRow/OverclockInfo"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"DimLabel"
+theme_type_variation = &"CaptionLabel"
 
 [node name="OverclockButton" type="Button" parent="OverclockRow"]
 unique_name_in_owner = true

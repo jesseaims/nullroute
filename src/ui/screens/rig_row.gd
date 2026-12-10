@@ -13,6 +13,7 @@ var _gen: GeneratorDef
 @onready var _milestone_bar: ProgressBar = %MilestoneBar
 @onready var _milestone_label: Label = %MilestoneLabel
 @onready var _buy_button: Button = %BuyButton
+@onready var _best_tag: Label = %BestTag
 
 
 func _ready() -> void:
@@ -51,17 +52,21 @@ func refresh(sim: Simulation, mode: int, best_id: String) -> void:
 	var milestone: String = tr("UI_RIG_MILESTONE_DONE")
 	if next > 0:
 		milestone = tr("UI_RIG_MILESTONE").format({"count": next})
-	if best:
-		milestone = "%s · %s" % [tr("UI_BEST_PAYBACK"), milestone]
+	_best_tag.visible = best
 	_set_label(_milestone_label, milestone)
 	var quantity: int = sim.quantity_for_mode(_gen.id, mode)
 	var cost: BigNum = sim.generator_cost(_gen.id, quantity)
 	_set_button(tr("UI_BUY_QTY").format({"qty": quantity}) + "\n" + UiFormat.big(cost))
 	_buy_button.disabled = sim.state.hashes.lt(cost)
+	# The best-value rig gets the one filled buy button; the others stay tinted.
+	_buy_button.theme_type_variation = (
+		ThemeBuilder.PRIMARY_BUTTON if best and not _buy_button.disabled else ""
+	)
 
 
 func _show_locked() -> void:
 	theme_type_variation = &""
+	_best_tag.visible = false
 	_set_label(_glyph_label, Glyphs.UNKNOWN)
 	_set_label(_name_label, tr("UI_RIG_LOCKED"))
 	_set_label(_info_label, "")

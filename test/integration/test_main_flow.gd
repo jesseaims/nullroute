@@ -213,8 +213,8 @@ func test_debug_season_opens_its_shop_and_grants_tokens() -> void:
 		GameService.debug_next_season()
 	assert_almost_eq(GameService.sim.season_mult, 1.1, 1e-9)
 	var more: Node = _main.get_node("%MoreScreen")
-	var chips: Dictionary = more.get("_chips")
-	assert_true((chips["market"] as Control).visible, "the season shows the market chip")
+	var entries: Dictionary = more.get("_entries")
+	assert_true((entries["market"] as Control).visible, "the season shows the market entry")
 	more.call("show_pane", "market")
 	var pane: Node = more.get("_panes")["market"]
 	var cards: Dictionary = pane.get("_cards")

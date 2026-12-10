@@ -73,6 +73,8 @@ func _set_button(text: String, disabled: bool) -> void:
 	if _buy_button.text != text:
 		_buy_button.text = text
 	_buy_button.disabled = disabled
+	# Affordable upgrades get the filled button: there is no single best pick in this list.
+	_buy_button.theme_type_variation = "" if disabled else ThemeBuilder.PRIMARY_BUTTON
 
 
 static func _set_label(label: Label, text: String) -> void:

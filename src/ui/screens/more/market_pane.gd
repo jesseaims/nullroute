@@ -12,6 +12,9 @@ signal toast_requested(text: String)
 ## Colors shown as swatches on each theme card.
 const SWATCHES: Array[String] = ["background", "panel", "text", "accent", "warning"]
 const SWATCH_SIZE: Vector2 = Vector2(56, 56)
+## Outline and corner of the swatches, so dark ones stay visible on a dark card.
+const SWATCH_BORDER: int = 3
+const SWATCH_RADIUS: int = 14
 ## Side of the icon previews on icon item cards.
 const ICON_PREVIEW_SIDE: float = 144.0
 
@@ -48,6 +51,7 @@ func refresh() -> void:
 		var try_row: TapRow = card.get("try")
 		if item != null and item.kind != MarketItemDef.KIND_THEME:
 			action.set_text(_item_text(state, content, item))
+			action.set_style(_buy_style(state, content, item))
 			if item.kind == MarketItemDef.KIND_ICON and item.season.is_empty():
 				# Special icons stay hidden until their condition holds (first reset, ...).
 				var status: BlackMarket.Status = BlackMarket.status(state, content, item.id)
@@ -56,10 +60,13 @@ func refresh() -> void:
 		var owned: bool = BlackMarket.owns_theme(state, card["theme"])
 		if card["theme"] == active:
 			action.set_text(tr("UI_MARKET_EQUIPPED"))
+			action.set_style(TapRow.Style.SELECTED)
 		elif owned:
 			action.set_text(tr("UI_MARKET_EQUIP"))
+			action.set_style(TapRow.Style.TINT)
 		else:
 			action.set_text(_item_text(state, content, item))
+			action.set_style(_buy_style(state, content, item))
 		if try_row != null:
 			try_row.visible = not owned
 
@@ -80,7 +87,7 @@ func _build() -> void:
 				"name": tr(next.name_key), "start": UiFormat.month_day(next.start)
 			}
 			add_child(UiBuild.label(tr("UI_SEASON_NEXT").format(values), ThemeBuilder.DIM_LABEL))
-	_credits = UiBuild.label("", ThemeBuilder.ACCENT_LABEL)
+	_credits = UiBuild.label("", ThemeBuilder.WARNING_LABEL)
 	add_child(_credits)
 	add_child(UiBuild.label(tr("UI_MARKET_THEMES"), ThemeBuilder.HEADER_LABEL))
 	_add_theme_card(ContentDB.DEFAULT_THEME, null)
@@ -136,6 +143,15 @@ func _layout_key() -> String:
 	return ",".join(parts)
 
 
+## Tinted when the item can be bought now (a list of offers has no single main action), dimmed
+## when owned, locked or too expensive.
+func _buy_style(state: GameState, content: ContentDB, item: MarketItemDef) -> TapRow.Style:
+	var status: BlackMarket.Status = BlackMarket.status(
+		state, content, item.id, GameService.sim.season_id
+	)
+	return TapRow.Style.TINT if status == BlackMarket.Status.AFFORDABLE else TapRow.Style.OFF
+
+
 func _item_text(state: GameState, content: ContentDB, item: MarketItemDef) -> String:
 	match BlackMarket.status(state, content, item.id, GameService.sim.season_id):
 		BlackMarket.Status.OWNED:
@@ -153,17 +169,24 @@ func _add_theme_card(theme_id: String, item: MarketItemDef) -> void:
 	var content: ContentDB = GameService.content
 	var rows: VBoxContainer = _card_rows()
 	rows.add_child(
-		UiBuild.label(tr(str(content.themes[theme_id]["name_key"])), ThemeBuilder.ACCENT_LABEL)
+		UiBuild.label(tr(str(content.themes[theme_id]["name_key"])), ThemeBuilder.STRONG_LABEL)
 	)
 	if item != null:
 		rows.add_child(UiBuild.label(tr(item.desc_key), ThemeBuilder.DIM_LABEL))
 	var swatches := HBoxContainer.new()
 	swatches.mouse_filter = Control.MOUSE_FILTER_PASS
-	swatches.add_theme_constant_override("separation", 8)
+	swatches.add_theme_constant_override("separation", 12)
 	var colors: Dictionary = content.themes[theme_id]["colors"]
+	var outline: Color = ThemeBuilder.current_colors.get("border", Color.GRAY)
 	for key: String in SWATCHES:
-		var swatch := ColorRect.new()
-		swatch.color = colors[key]
+		var box := StyleBoxFlat.new()
+		box.bg_color = colors[key]
+		box.border_color = outline
+		box.set_border_width_all(SWATCH_BORDER)
+		box.set_corner_radius_all(SWATCH_RADIUS)
+		box.anti_aliasing = true
+		var swatch := Panel.new()
+		swatch.add_theme_stylebox_override("panel", box)
 		swatch.custom_minimum_size = SWATCH_SIZE
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		swatches.add_child(swatch)
@@ -172,6 +195,7 @@ func _add_theme_card(theme_id: String, item: MarketItemDef) -> void:
 	var card: Dictionary = {"item": item, "action": action, "theme": theme_id}
 	if item != null:
 		var try_row: TapRow = UiBuild.list_button(tr("UI_MARKET_TRY"), _on_try.bind(theme_id))
+		try_row.set_style(TapRow.Style.GHOST)
 		rows.add_child(UiBuild.row([action, try_row] as Array[Control]))
 		card["try"] = try_row
 	else:
@@ -181,7 +205,7 @@ func _add_theme_card(theme_id: String, item: MarketItemDef) -> void:
 
 func _add_item_card(item: MarketItemDef) -> void:
 	var rows: VBoxContainer = _card_rows()
-	rows.add_child(UiBuild.label(tr(item.name_key), ThemeBuilder.ACCENT_LABEL))
+	rows.add_child(UiBuild.label(tr(item.name_key), ThemeBuilder.STRONG_LABEL))
 	rows.add_child(UiBuild.label(tr(item.desc_key), ThemeBuilder.DIM_LABEL))
 	if item.kind == MarketItemDef.KIND_ICON:
 		var preview: TextureRect = UiBuild.app_icon_preview(item.icon, ICON_PREVIEW_SIDE)

@@ -18,6 +18,10 @@ const PULSE_DEPTH: float = 0.35
 const TYPE_CHARS_PER_S: float = 60.0
 ## Floating "+N" labels per second at most (the pool would recycle faster ones early).
 const FLOATERS_PER_S: float = 12.0
+## Console lines drawn with a "$ " prompt, as commands the player ran.
+const COMMAND_KEYS: PackedStringArray = [
+	"LOG_BOUGHT_RIG", "LOG_BOUGHT_UPGRADE", "LOG_BOUGHT_EXPLOIT", "LOG_MARKET_BOUGHT"
+]
 
 var _holding: bool = false
 var _held_s: float = 0.0
@@ -111,6 +115,8 @@ func _refresh_overclock() -> void:
 	_overclock_bar.value = state.overclock_meter
 	var ready: bool = Overclock.can_activate(state, balance)
 	_overclock_button.disabled = not ready
+	# The overclock becomes the one filled action on the screen only while it can fire.
+	_overclock_button.theme_type_variation = ThemeBuilder.PRIMARY_BUTTON if ready else ""
 	var status: String = tr("UI_OVERCLOCK_CHARGE")
 	if Overclock.is_active(state):
 		var left: float = state.buff_remaining(Overclock.BUFF_ID)
@@ -148,14 +154,27 @@ func redraw_console(type_last: bool = false) -> void:
 	for entry: Dictionary in GameService.console.entries():
 		var kind: String = str(entry["kind"])
 		var color: Color = ThemeBuilder.color_for_kind(ThemeBuilder.current_colors, kind)
-		var plain: String = "> " + UiFormat.console_line(entry)
-		last_length = plain.length()
-		lines.append("[color=#%s]%s[/color]" % [color.to_html(false), plain.replace("[", "[lb]")])
+		var body: String = UiFormat.console_line(entry)
+		# Purchases read as commands that ran: "$ acquired 10x Rack Server".
+		var prompt: String = "$ " if str(entry["key"]) in COMMAND_KEYS else "> "
+		last_length = prompt.length() + body.length()
+		lines.append(
+			(
+				"[color=#%s]%s[/color][color=#%s]%s[/color]"
+				% [_prompt_color(prompt), prompt, color.to_html(false), body.replace("[", "[lb]")]
+			)
+		)
 	_console.text = "\n".join(lines)
 	_typed = -1.0
 	if type_last and is_visible_in_tree() and not GameService.settings.reduce_motion:
 		_typed = float(maxi(_console.get_total_character_count() - last_length, 0))
 	_console.visible_characters = int(_typed)
+
+
+func _prompt_color(prompt: String) -> String:
+	var colors: Dictionary = ThemeBuilder.current_colors
+	var key: String = "accent" if prompt == "$ " else "dim"
+	return (colors.get(key, Color.WHITE) as Color).to_html(false)
 
 
 func _type_out(delta: float) -> void:

@@ -170,6 +170,9 @@ func _show_tab(tab: String) -> void:
 
 func _on_tab_selected(tab: String) -> void:
 	if tab == _current_tab:
+		# Tapping MORE again goes back to its menu (as a tab bar pops to the root on iOS).
+		if tab == Disclosure.TAB_MORE:
+			_more.show_menu()
 		return
 	Audio.play_ui()
 	_show_tab(tab)

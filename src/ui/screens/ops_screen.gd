@@ -95,6 +95,7 @@ func _rebuild() -> void:
 		_slot_views.append(_add_slot_card(i))
 	for i: int in Operations.slot_count(sim) - sim.state.operations.size():
 		var empty: PanelContainer = _card()
+		empty.theme_type_variation = ThemeBuilder.SUNKEN_PANEL
 		empty.add_child(UiBuild.label(tr("UI_OPS_EMPTY_SLOT"), ThemeBuilder.DIM_LABEL, true))
 		_slots_box.add_child(empty)
 	UiBuild.clear(_targets_box)
@@ -115,14 +116,15 @@ func _add_slot_card(index: int) -> Dictionary:
 	rows.mouse_filter = Control.MOUSE_FILTER_PASS
 	rows.add_theme_constant_override("separation", 10)
 	panel.add_child(rows)
-	var name: Label = UiBuild.label("", ThemeBuilder.ACCENT_LABEL)
-	var info: Label = UiBuild.label("", ThemeBuilder.DIM_LABEL)
+	var name: Label = UiBuild.label("", ThemeBuilder.STRONG_LABEL)
+	var info: Label = UiBuild.label("", ThemeBuilder.CAPTION_LABEL)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.max_value = 1.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var time: Label = UiBuild.label("", "", true)
+	var time: Label = UiBuild.label("", ThemeBuilder.DIM_LABEL)
 	var collect: TapRow = UiBuild.list_button("", _on_collect.bind(index))
+	collect.set_style(TapRow.Style.PRIMARY)
 	for child: Control in [name, info, bar, time, collect] as Array[Control]:
 		rows.add_child(child)
 	_slots_box.add_child(panel)
@@ -163,10 +165,12 @@ func _update_picker() -> void:
 		var target: OperationDef = content.operation(target_id)
 		var mark: String = SELECTED_MARK if target_id == _target_id else ""
 		_target_rows[target_id].set_text(mark + tr(target.name_key))
+		_target_rows[target_id].set_style(_pick_style(target_id == _target_id))
 	for tier: int in _tier_rows.size():
 		var seconds: int = Operations.duration_s(content, _target_id, tier)
 		var mark: String = SELECTED_MARK if tier == _tier else ""
 		_tier_rows[tier].set_text(mark + UiFormat.duration(seconds))
+		_tier_rows[tier].set_style(_pick_style(tier == _tier))
 	var chosen: OperationDef = content.operation(_target_id)
 	_target_desc.text = tr(chosen.desc_key) if chosen != null else ""
 	_details.visible = chosen != null
@@ -184,7 +188,9 @@ func _update_picker() -> void:
 			)
 		)
 	_start_row.visible = chosen != null
-	_start_row.set_text(_start_text(Operations.start_error(sim, _target_id, _tier)))
+	var error: int = Operations.start_error(sim, _target_id, _tier)
+	_start_row.set_text(_start_text(error))
+	_start_row.set_style(TapRow.Style.PRIMARY if error == Operations.OK else TapRow.Style.OFF)
 	_update_footer()
 
 
@@ -212,6 +218,10 @@ func _update_footer() -> void:
 			}
 		)
 	)
+
+
+static func _pick_style(selected: bool) -> TapRow.Style:
+	return TapRow.Style.SELECTED if selected else TapRow.Style.TINT
 
 
 func _start_text(error: int) -> String:

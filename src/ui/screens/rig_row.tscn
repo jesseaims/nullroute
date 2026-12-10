@@ -23,11 +23,25 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="NameLabel" type="Label" parent="Columns/Info"]
+[node name="NameRow" type="HBoxContainer" parent="Columns/Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="NameLabel" type="Label" parent="Columns/Info/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeaderLabel"
+size_flags_horizontal = 3
+theme_type_variation = &"StrongLabel"
 text_overrun_behavior = 3
+
+[node name="BestTag" type="Label" parent="Columns/Info/NameRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TagLabel"
+text = "UI_BEST_PAYBACK"
 
 [node name="InfoLabel" type="Label" parent="Columns/Info"]
 unique_name_in_owner = true
@@ -44,7 +58,7 @@ show_percentage = false
 [node name="MilestoneLabel" type="Label" parent="Columns/Info"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"DimLabel"
+theme_type_variation = &"CaptionLabel"
 text_overrun_behavior = 3
 
 [node name="BuyButton" type="Button" parent="Columns"]

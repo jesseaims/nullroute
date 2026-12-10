@@ -60,6 +60,7 @@ func refresh() -> void:
 		_app_icons()
 	_header("UI_SETTINGS_SAVE")
 	_rows.add_child(UiBuild.list_button(tr("UI_EXPORT"), _on_export))
+	(_rows.get_child(_rows.get_child_count() - 1) as TapRow).set_style(TapRow.Style.PRIMARY)
 	_rows.add_child(UiBuild.list_button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
 	_rows.add_child(UiBuild.list_button(tr("UI_RESET"), _on_reset, true))
 	_reset_hold = UiBuild.hold_button(tr("UI_RESET_HOLD"), _on_reset_confirmed)
@@ -72,26 +73,34 @@ func refresh() -> void:
 	var about: Dictionary = {"version": version, "build": commit}
 	_rows.add_child(UiBuild.label(tr("UI_ABOUT_VERSION").format(about)))
 	_rows.add_child(UiBuild.label(tr("UI_CREDITS_TEXT"), ThemeBuilder.DIM_LABEL))
-	_rows.add_child(
-		UiBuild.list_button(tr("UI_LICENSES"), func() -> void: licenses_requested.emit())
-	)
-	_rows.add_child(
-		UiBuild.list_button(tr("UI_OPEN_REPO"), func() -> void: OS.shell_open(REPO_URL))
-	)
+	for link: Array in [
+		["UI_LICENSES", func() -> void: licenses_requested.emit()],
+		["UI_OPEN_REPO", func() -> void: OS.shell_open(REPO_URL)],
+	]:
+		var row: TapRow = UiBuild.list_button(tr(str(link[0])), link[1] as Callable)
+		row.set_style(TapRow.Style.GHOST)
+		_rows.add_child(row)
 
 
 func _header(key: String) -> void:
 	_rows.add_child(UiBuild.label(tr(key), ThemeBuilder.HEADER_LABEL))
 
 
-func _choice(key: String, value: String, on_press: Callable) -> void:
-	var text: String = tr(key).format({"value": value})
-	_rows.add_child(UiBuild.list_button(text, on_press))
+## A "Name          value" row; tapping it cycles the value. `lit` shows the value in the accent
+## color (a switch that is on).
+func _choice(key: String, value: String, on_press: Callable, lit: bool = false) -> void:
+	_rows.add_child(_value_row(tr(key), value, on_press, lit))
+
+
+func _value_row(label: String, value: String, on_press: Callable, lit: bool = false) -> TapRow:
+	var row: TapRow = UiBuild.list_button("", on_press)
+	row.set_label_value(label, value, lit)
+	return row
 
 
 func _toggle(key: String, property: String) -> void:
 	var on: bool = bool(GameService.settings.get(property))
-	_choice(key, _on_off(on), func() -> void: _change(property, not on))
+	_choice(key, _on_off(on), func() -> void: _change(property, not on), on)
 
 
 ## A "-  Name: 60%  +" row stepping through [param levels] (ascending).
@@ -105,34 +114,35 @@ func _level(key: String, property: String, levels: Array[float]) -> void:
 		if level > value + 0.01 and higher > level - 0.001:
 			higher = level
 	var text: Label = UiBuild.label(
-		tr(key).format({"value": "%d%%" % roundi(value * 100.0)}), "", true
+		"%s  %d%%" % [tr(key), roundi(value * 100.0)], ThemeBuilder.STRONG_LABEL, true
 	)
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var minus: TapRow = UiBuild.list_button("-", func() -> void: _change(property, lower))
 	var plus: TapRow = UiBuild.list_button("+", func() -> void: _change(property, higher))
+	minus.set_style(TapRow.Style.GHOST if value > levels[0] + 0.001 else TapRow.Style.OFF)
+	plus.set_style(
+		TapRow.Style.GHOST if value < levels[levels.size() - 1] - 0.001 else TapRow.Style.OFF
+	)
 	_rows.add_child(UiBuild.row([minus, text, plus] as Array[Control]))
 	text.size_flags_stretch_ratio = LEVEL_TEXT_RATIO
 
 
 func _effect_toggle(effect: String) -> void:
 	var on: bool = GameService.settings.effects.get(effect, true)
-	var label: String = tr("UI_SET_EFFECT").format({"effect": tr(_effect_key(effect))})
-	var text: String = label.format({"value": _on_off(on)})
 	var on_press: Callable = func() -> void:
 		var copy: GameSettings = _copy()
 		copy.effects[effect] = not on
 		GameService.apply_settings(copy)
-	_rows.add_child(UiBuild.list_button(text, on_press))
+	_rows.add_child(_value_row(tr(_effect_key(effect)), _on_off(on), on_press, on))
 
 
 func _notifications(on: bool) -> void:
 	_header("UI_SETTINGS_NOTIFICATIONS")
-	var text: String = tr("UI_SET_NOTIFICATIONS").format({"value": _on_off(on)})
 	var on_press: Callable = func() -> void:
 		if not on:
 			Notifier.request_permission()
 		_change("notifications", not on)
-	_rows.add_child(UiBuild.list_button(text, on_press))
+	_rows.add_child(_value_row(tr("UI_SET_NOTIFICATIONS"), _on_off(on), on_press, on))
 	_rows.add_child(UiBuild.label(tr("UI_NOTIF_HINT"), ThemeBuilder.DIM_LABEL))
 	if on and Notifier.permission() == Notifier.PERMISSION_DENIED:
 		_rows.add_child(UiBuild.label(tr("UI_NOTIF_DENIED"), ThemeBuilder.WARNING_LABEL))
@@ -153,6 +163,8 @@ func _icon_row(icon_id: String, icon_name: String, in_use: String) -> void:
 	if icon_id == in_use:
 		text = tr("UI_ICON_IN_USE").format({"name": icon_name})
 	var button: TapRow = UiBuild.list_button(text, func() -> void: AppIcons.choose(icon_id))
+	if icon_id == in_use:
+		button.set_style(TapRow.Style.SELECTED)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 20)
