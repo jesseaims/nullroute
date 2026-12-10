@@ -19,7 +19,7 @@ All notable changes to this project are documented here. Format based on
   cancelled when it comes back. Built as a small native extension compiled by CI.
 - Home-screen icon variants on iOS: six icons in the Black Market (four in the theme colors,
   Zero-Day after the first reset, Singularity after the first Singularity), chosen in
-  Settings → App icon.
+  Settings → App icon. They keep their look in Dark mode and follow the Tinted mode.
 - Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
   checked in CI.
 

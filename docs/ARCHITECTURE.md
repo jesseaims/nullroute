@@ -95,9 +95,12 @@ is enough) and `backend_stub.c` (records calls; used by the macOS editor in CI a
 tests of the bindings). The autoloads route their native calls through a replaceable callable,
 so integration tests drive them with a fake iOS backend.
 
-The alternate icons themselves are not in the Xcode project: `tools/ci/add_alt_icons.sh` copies
-`assets/icons/alt/<id>.png` (and a 120 px copy) into the exported `.app` and declares them under
-`CFBundleIcons > CFBundleAlternateIcons` in its `Info.plist`, before the IPA is zipped.
+The alternate icons enter the app through the exported Xcode project: `tools/ci/add_alt_icons.sh`
+adds one app icon set per icon to its asset catalog (the 1024 px icon from `build/icons/alt/`,
+the same image for the Dark appearance so iOS does not darken it, and a white-on-black one for
+the Tinted appearance), and `xcodebuild` gets their names in
+`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`, so Xcode compiles them and declares them under
+`CFBundleIcons > CFBundleAlternateIcons`. The script checks the archived `Info.plist` afterwards.
 
 Only the iOS workflow builds it, on the macOS runner, before the import: an arm64 iOS
 `NullrouteNative.dylib` (the exporter turns it into an embedded `NullrouteNative.framework`) and a
@@ -183,11 +186,11 @@ Headless runs (tests, tools) never touch the real save: SaveManager is disabled 
 | `validate_data.gd` | Content + translation validation (CI). |
 | `gen_upgrades.gd` | Regenerates the 50 per-rig upgrades in `data/upgrades.json`. |
 | `balance_sim.gd` | Policy-driven player on a virtual clock; pacing report and `--assert`. |
-| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image; the alternate icons (`assets/icons/alt/`, one per icon item of the Black Market, always procedural). |
+| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image; the alternate icons, always procedural, one per icon item of the Black Market: 180 px previews in `assets/icons/alt/` (committed) and 1024 px normal and tinted icons in `build/icons/alt/` (for CI). |
 | `gen_sfx.gd` | Synthesizes the sound effects and music layers into `assets/audio/` (deterministic). |
 | `perf_probe.gd` | Needs a window: late-game run with every effect on; checks the brief 9.4 budget. |
 | `ci/build_native.sh` | CI only (macOS): builds and registers the `NullrouteNative` extension (see Native extension). |
-| `ci/add_alt_icons.sh` | CI only (macOS): adds the alternate icons and their `Info.plist` entries to the exported app (see Native extension). |
+| `ci/add_alt_icons.sh` | CI only (macOS): adds the alternate icons to the exported asset catalog, then checks the archived `Info.plist` (see Native extension). |
 
 ## Translations
 

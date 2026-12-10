@@ -245,8 +245,11 @@ holds. The icon is chosen in Settings → App icon (iOS only: the default and ev
 with previews); iOS confirms each change with its own alert, which an app cannot suppress. The
 choice is device-level (`GameSettings.app_icon`); an icon that is not owned any more (say, after
 importing another save) reads as the default. Each item's `icon` object (id, style `glyph` or
-`ring`, background, panel and accent colors) drives `tools/gen_icons.gd`, which draws the
-180 px icons in `assets/icons/alt/` (always procedural, even with a custom main icon).
+`ring`, background, panel and accent colors) drives `tools/gen_icons.gd`, which draws them
+(always procedural, even with a custom main icon): 180 px previews for the game and 1024 px
+icons for the build. With the home screen in Dark mode each icon keeps its own look (its dark
+variant is the same image; without one iOS darkens light icons such as Paper); in Tinted mode
+iOS tints a white-on-black version of the drawing.
 
 ## Story beats (`data/story.json`, `src/core/story.gd`)
 

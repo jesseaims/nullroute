@@ -23,8 +23,10 @@ Artifacts of a public repository can be downloaded by any signed-in GitHub user.
    embeds as a framework.
 5. Exports the Xcode project only (`application/export_project_only=true`). The exporter refuses
    an empty Team ID, so the preset uses the placeholder `ABCDE12345`; the signing tool re-signs.
-6. `xcodebuild archive` with code signing disabled, adds the alternate home-screen icons to the
-   app (`tools/ci/add_alt_icons.sh`), then zips `Payload/<App>.app` into
+6. Adds the alternate home-screen icons to the exported asset catalog
+   (`tools/ci/add_alt_icons.sh`), then `xcodebuild archive` with code signing disabled (and the
+   icon names in `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`); checks that the archived
+   `Info.plist` declares them and zips `Payload/<App>.app` into
    `nullroute-<version>-<sha>-unsigned.ipa`, plus a `.sha256` file.
 7. Uploads both as the `nullroute-ios-unsigned` artifact (kept 14 days). On `v*` tags, a separate
    job attaches them to a GitHub Release.
