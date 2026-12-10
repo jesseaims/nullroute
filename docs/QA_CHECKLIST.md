@@ -208,12 +208,13 @@ Export your save first if you want to keep it clean. Verified by the owner on de
 
 Debug IPA: MORE > DIAG > "DEBUG: time warp 1 h (offline path)" goes through the real offline path
 (it shows a toast, not Welcome Back, but the rig counts and the rate change the same way).
+Verified by the owner on device 2026-12-10.
 
-- [ ] With Cron jobs owned (Exploit Tree persistence branch or Kernel modules), send the app to
+- [x] With Cron jobs owned (Exploit Tree persistence branch or Kernel modules), send the app to
       the background for a few minutes: Welcome Back says "Cron jobs bought N rigs", the RIGS
       counts went up and the rate is higher than before closing.
-- [ ] Without Cron jobs Welcome Back looks as before (no Cron jobs line).
-- [ ] Reopening after a long absence (hours) with Cron jobs shows no noticeable freeze before
+- [x] Without Cron jobs Welcome Back looks as before (no Cron jobs line).
+- [x] Reopening after a long absence (hours) with Cron jobs shows no noticeable freeze before
       Welcome Back.
 
 ## Full checklist (from the brief, section 14)
