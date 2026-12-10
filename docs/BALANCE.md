@@ -56,6 +56,22 @@ Strategies run on the pure core with a virtual clock (1 s steps, no real waiting
    `tools/gen_upgrades.gd`), global constants in `data/balance.json`.
 3. Re-run until every target is `ok`, then commit data and report numbers together.
 
+## Final pass (Phase 7, release 0.1.0)
+
+No content constant changed since Phase 4, and every target still passes:
+
+| Run | Result |
+|---|---|
+| active, 5 taps/s, `--prestige` | first rig 0:03, 3 rigs 0:17, tier 3 4:55, tier 5 17:29, tier 6 25:03, first prestige 58:40, second run 28:12 (ratio 0.48) |
+| active, 2 taps/s | tier 6 29:04, first prestige 1:02:46 |
+| active, 8 taps/s | tier 6 23:36, first prestige 56:25 |
+| idle_checker, every 3 / 6 / 8 / 12 h | first prestige at 1d 00h / 1d 18h / 2d 08h / 3d 12h |
+
+The targets hold for slow and fast tappers. An idle player who opens the app only twice a day is
+just inside the +25% tolerance of the 1-3 day target. `greedy_payback` never taps, so from a
+fresh save (0 hashes) it never buys anything: it is useful only to compare purchase orders from
+a seeded state, and has no pacing targets.
+
 ## Phase 5 note
 
 The simulator does not run Operations or the Black Market. Operations cost a fixed number of

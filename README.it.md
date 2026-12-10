@@ -9,7 +9,29 @@ su un server dimenticato: assorbi hardware, forzi i caveau di corporation immagi
 un portatile usa-e-getta a un'IA ribelle. Estetica terminal-noir verde fosforo, niente pubblicità,
 niente acquisti, niente rete, niente tracciamento.
 
-> **Stato:** sviluppo iniziale (Fasi 0-6: fondamenta, simulazione, salvataggi, interfaccia, sistemi meta, Operazioni e Black Market, rifinitura). Tutto nel gioco è inventato.
+> **Stato:** versione 0.1.0, la prima release completa. Tutto nel gioco è inventato: nomi,
+> aziende, indirizzi ed "exploit" non sono reali.
+
+## Caratteristiche
+
+- Tocca EXECUTE, compra 10 livelli di rig e 78 potenziamenti; la produzione continua anche ad app
+  chiusa.
+- Prestigio Wipe & Reinstall per ottenere Zero-Day, da spendere in un Exploit Tree di 30 nodi.
+- Operazioni contro bersagli immaginari che durano in tempo reale e pagano Crediti per il Black
+  Market (temi del terminale, slot extra, Time Capsule).
+- 68 badge, eventi di intrusione, overclock, cron job che comprano rig al posto tuo, frammenti
+  di storia.
+- Suoni e musica sintetizzati, vibrazione, effetti CRT e pioggia di codice, tutti regolabili;
+  Riduci movimento, Alto contrasto, dimensione del testo, Risparmio batteria.
+- Inglese e italiano. Salvataggi solo sul telefono, con backup automatici, esportazione e
+  importazione.
+
+## Installazione su iPhone
+
+NULLROUTE non è sull'App Store. Scarica il `.ipa` dalla pagina
+[Releases](https://github.com/jesseaims/nullroute/releases) e installalo in sideload con un Apple
+ID gratuito (Sideloadly o SideStore); l'app va rifirmata ogni 7 giorni. Guida passo passo (in
+inglese): [docs/IOS_BUILD.md](docs/IOS_BUILD.md).
 
 ## Tecnologia
 
@@ -33,9 +55,11 @@ niente acquisti, niente rete, niente tracciamento.
 ## Documentazione
 
 La documentazione tecnica è in inglese: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md),
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/IOS_BUILD.md](docs/IOS_BUILD.md),
-[docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md), [CLAUDE.md](CLAUDE.md).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md),
+[docs/BALANCE.md](docs/BALANCE.md), [docs/IOS_BUILD.md](docs/IOS_BUILD.md),
+[docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md), [CHANGELOG.md](CHANGELOG.md), [CLAUDE.md](CLAUDE.md).
 
 ## Licenza
 
-Codice: [GPL-3.0](LICENSE). Asset generati: CC0 1.0. Dettagli in [CREDITS.md](CREDITS.md).
+Codice: [GPL-3.0](LICENSE). Asset generati: CC0 1.0. Dettagli in [CREDITS.md](CREDITS.md);
+l'app elenca tutte le licenze in MORE > OPZIONI > LICENZE OPEN SOURCE.

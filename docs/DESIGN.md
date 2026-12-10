@@ -208,7 +208,8 @@ Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA 
 Battery Saver, audio volumes (master, sound effects, music; - / + in 10% steps) and mute, haptics
 (off/low/normal), CRT intensity (0-100% in 20% steps) and per-effect toggles, export/import,
 reset (button, then a 3 s hold; old files are kept in an `unreadable_<time>` folder), version and
-build, credits, repository link. Settings live in `settings.json` next to the saves, so importing
+build, credits, open-source licenses (every notice the engine and font licenses require, with
+full texts), repository link. Settings live in `settings.json` next to the saves, so importing
 a save never changes them.
 
 ## Feedback: sound, haptics, effects (Phase 6)

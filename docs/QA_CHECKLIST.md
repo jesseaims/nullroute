@@ -171,6 +171,21 @@ On Windows first, then on the iPhone (release or debug IPA). Settings are in MOR
       (2026-12-10, release IPA: 60 FPS, frame max 14.1 ms, tick 0.05 ms, startup 637 ms; memory is
       not tracked in release builds, DIAG now shows "n/a (release)".)
 
+## Phase 7: release candidate (before tagging v0.1.0)
+
+Use the **release** IPA (not debug) built from the commit to be tagged, installed over the build
+you play with.
+
+- [ ] Install over the current build: the save is kept; MORE > SETTINGS shows `v0.1.0 (<sha>)`
+      with the sha of the workflow run; DIAG has no debug tools.
+- [ ] MORE > SETTINGS > OPEN-SOURCE LICENSES opens, scrolls with a finger to the end, CLOSE
+      returns to Settings; the text is readable (also in Italian and with text size L).
+- [ ] Volume rows step by 10% (0%, 10%, ... 100%); CRT still steps by 20%.
+- [ ] A normal 15-minute session (tapping, buying, an operation, an intrusion event): no crash,
+      no stuck screen, nothing unexpected.
+- [ ] The unchecked items of the full checklist below: touch, background for 5 min / 1 h /
+      overnight, 7-day expiry (can be checked after the release, at the next re-sign).
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)

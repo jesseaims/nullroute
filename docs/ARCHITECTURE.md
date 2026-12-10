@@ -54,6 +54,7 @@ src/ui/        scenes that render state and call GameService
 | `rate_limiter.gd` | `RateLimiter` | At most N actions per second, with the time passed in (sound and haptic throttling). |
 | `haptic_patterns.gd` | `HapticPatterns` | Haptic presets (duration, amplitude, rate) and the low/off levels. |
 | `count_up.gd` | `CountUp` | Displayed number that counts up to big jumps (log-space interpolation, cubic ease-out). |
+| `license_notices.gd` | `LicenseNotices` | Third-party notice blocks and license texts from the engine's data (passed in); reflows hard-wrapped text. |
 
 ### Caching and the tick
 
@@ -99,7 +100,7 @@ when they become visible. Buttons call GameService; nothing in the UI computes g
 | `screens/exploits_screen.tscn` | Zero-Day counter and explanation, prestige preview, `HoldButton` (1.5 s), Exploit Tree, node details and purchase. |
 | `components/exploit_tree.gd` | Tree canvas: node labels + requirement lines; drag to pan, pinch / wheel / +- to zoom; taps hit-tested by the control. |
 | `screens/more_screen.tscn` + `screens/more/*.gd` | Chips for Stats, Badges, Settings, Diagnostics panes (built in code). |
-| `dialogs/*.gd` (`ModalBase`) | Welcome Back (count-up), load failed (retry / import / start fresh), import (paste or file, preview, confirm). |
+| `dialogs/*.gd` (`ModalBase`) | Welcome Back (count-up), load failed (retry / import / start fresh), import (paste or file, preview, confirm), open-source licenses (built on open, freed on close). |
 | `backup_banner.gd` | Backup reminder: export, later (snooze), dismiss. |
 | `components/hold_button.gd`, `ui_build.gd` | Hold-to-confirm button; small widget factories for code-built UI. |
 | `ui_format.gd`, `glyphs.gd` | Locale-aware numbers/durations, console line and upgrade texts; ASCII rig glyphs. |

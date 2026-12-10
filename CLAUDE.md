@@ -84,3 +84,6 @@ output. Logs go to `build/test-logs/`.
   2026-12-10 (iPhone checks with the debug IPA, see `docs/IOS_BUILD.md`).
 - Phase 6 (polish: sound, music, haptics, CRT and other effects, launch screen, performance):
   done, verified by the owner on device 2026-12-10.
+- Phase 7 (release hardening: final balance pass, licenses screen, docs, release workflow):
+  implemented; waiting for the owner's release-candidate checks (`docs/QA_CHECKLIST.md`), then
+  the `v0.1.0` tag.

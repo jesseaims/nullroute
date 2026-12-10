@@ -1,6 +1,6 @@
 # iOS build and sideloading (Windows, free Apple ID)
 
-> Last verified: 2026-12-09. Third-party tools change often: when a step here disagrees with a
+> Last verified: 2026-12-10. Third-party tools change often: when a step here disagrees with a
 > tool's official docs, trust the official docs and open an issue to update this page.
 
 ## 1. How the build works
@@ -35,6 +35,18 @@ artifact. Tag builds are always release builds; never publish a debug IPA. Insta
 release build keeps the same bundle ID and save data, so debug cheats affect your real save:
 export it first if you want to keep it clean.
 
+### Releasing a version
+
+1. Set `config/version` in `project.godot` (for example `0.2.0`).
+2. Move the `[Unreleased]` entries of `CHANGELOG.md` into a `## [0.2.0] - <date>` section and
+   update the compare links at the bottom.
+3. Run the tests, commit, push, and wait for CI to pass.
+4. Tag and push: `git tag -a v0.2.0 -m "NULLROUTE 0.2.0"` then `git push origin v0.2.0`.
+
+The workflow refuses a tag that does not match `config/version` or has no CHANGELOG section. It
+builds the release IPA and creates the GitHub Release, with that CHANGELOG section as its notes
+(`tools/ci/release_notes.sh`). A release is permanent and public: double-check before tagging.
+
 ## 2. One-time setup on Windows
 
 1. **Apple ID.** A free Apple ID works. A **separate free Apple ID just for sideloading** is
@@ -47,7 +59,9 @@ export it first if you want to keep it clean.
 
 ## 3. Installing a build
 
-1. Download the artifact from the workflow run (a `.zip` containing the `.ipa` and `.sha256`).
+1. Download the `.ipa` and its `.sha256` from the
+   [Releases](https://github.com/jesseaims/nullroute/releases) page (published versions), or the
+   artifact of a workflow run (a `.zip` containing both; test builds).
    Optional: check the hash in PowerShell with `Get-FileHash <file>.ipa -Algorithm SHA256`.
 2. **Back up your save first** if a previous version is installed (Settings → Export save, from
    Phase 4 on). Reinstalling normally keeps data, but it is not guaranteed.
