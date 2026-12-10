@@ -259,6 +259,30 @@ buttons if needed.
       Market; buy and use them. (2026-12-10)
 - [x] Kill and relaunch the app: the chosen icon stays, Settings still marks it. (2026-12-10)
 
+## Phase 8.5: seasonal events
+
+Debug IPA. No season runs on the test date (Dec 10); MORE > DIAG shows a "season:" line and a
+"DEBUG: next season" button that cycles Halloween, Year-End Freeze, Glitch Day, Heatwave, none,
+then back to the date. The new icons need the build to add them: use this IPA.
+
+- [ ] DIAG line reads "season: none (date)"; the Market starts with "Next season: Year-End
+      Freeze, from Dec 15." (Italian: "dal 15 dic").
+- [ ] DEBUG: next season → the console says the season is live; the Market opens with its
+      header, description, "Until Nov 2. Production +10%...", the token count and the
+      Pumpkin Terminal theme and icon.
+- [ ] Production rate goes up by 10% while the season runs (Terminal rate before/after).
+- [ ] Intrusion events (DEBUG event) show the seasonal names; catching one logs
+      "seasonal loot · +N ghost packets" and the token count in the Market grows.
+- [ ] With enough tokens, buy the theme (equipped at once) and the icon (listed in Settings →
+      App icon, usable on the home screen).
+- [ ] Cycle to another season: the previous rewards stay in the regular theme and icon lists;
+      the new season shows its own shop. Check Frostbyte and Overheat icons (ring style) in
+      Light, Dark and Tinted home-screen modes.
+- [ ] On a save without Operations unlocked, the MARKET chip appears during a season and hides
+      again after it.
+- [ ] Kill and relaunch during a debug season: the season follows the date again (none), owned
+      rewards and tokens are kept.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)

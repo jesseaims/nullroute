@@ -20,6 +20,11 @@ All notable changes to this project are documented here. Format based on
 - Home-screen icon variants on iOS: six icons in the Black Market (four in the theme colors,
   Zero-Day after the first reset, Singularity after the first Singularity), chosen in
   Settings → App icon. They keep their look in Dark mode and follow the Tinted mode.
+- Seasonal events: Halloween, Year-End Freeze, Glitch Day and Heatwave recur every year on the
+  device date. During a season production gets +10%, intrusion events get seasonal names and
+  drop seasonal tokens, and a season shop at the top of the Black Market sells an exclusive
+  theme and home-screen icon for those tokens. Rewards are kept forever; a missed one comes back
+  the next year.
 - Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
   checked in CI.
 

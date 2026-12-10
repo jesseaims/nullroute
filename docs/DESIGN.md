@@ -251,6 +251,36 @@ icons for the build. With the home screen in Dark mode each icon keeps its own l
 variant is the same image; without one iOS darkens light icons such as Paper); in Tinted mode
 iOS tints a white-on-black version of the drawing.
 
+## Seasonal events (Phase 8.5)
+
+Four seasons recur every year on the player's local date (`data/seasons.json`, both days
+included):
+
+| Season | Dates | Tokens | Theme (60 tokens) | Icon (40 tokens) |
+|---|---|---|---|---|
+| Ghost in the Shell Script | Oct 24 – Nov 2 | ghost packets | Pumpkin Terminal | Pumpkin (glyph) |
+| Year-End Freeze | Dec 15 – Jan 6 | frozen bits | Frostbyte | Frostbyte (ring) |
+| Glitch Day | Apr 1 – Apr 3 | corrupted bytes | Corrupted | Corrupted (glyph) |
+| Heatwave | Jul 15 – Aug 15 | coolant drops | Overheat | Overheat (ring) |
+
+While a season runs:
+
+- production is multiplied by `seasons.production_mult` (1.1, a separate factor in the rate);
+- intrusion events take the season's three names, and each caught event gives 2–4 of its
+  tokens on top of the usual reward;
+- the Black Market opens with the season's shop (header, dates, bonus, token count, its theme
+  and icon), and the MARKET chip shows even before Operations unlock.
+
+Tokens are per season and kept forever (prestiges and Singularities included), so tokens left
+over from one year count the next. Seasonal items are Black Market items with `season` and
+`cost_tokens` (no Credits price); they can be bought only during their season, never come from
+loot fragments, and once owned stay in the regular theme and icon lists. A missed reward can be
+bought when the season comes back. A season needs about 25 caught events for both rewards
+(100 tokens at 3 on average); the short Glitch Day makes that a deliberate push. The season is
+read from the local date on launch and every 0.25 s, so it starts and ends while playing too
+(with a console line). Debug builds: DIAG > "DEBUG: next season" cycles the seasons, then none,
+then back to the date.
+
 ## Story beats (`data/story.json`, `src/core/story.gd`)
 
 40 one-line console messages (en/it) with ordinary conditions (taps, rigs, lifetime hashes,

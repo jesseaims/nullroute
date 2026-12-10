@@ -56,6 +56,7 @@ src/ui/        scenes that render state and call GameService
 | `count_up.gd` | `CountUp` | Displayed number that counts up to big jumps (log-space interpolation, cubic ease-out). |
 | `singularity.gd` | `Singularity` | Prestige layer 2: availability, Kernel Fragment gain, preview, reset, backfill for older saves. |
 | `reminders.gd` | `Reminders` | Local notifications to schedule when the app goes to the background (offline cap, operations, comeback). |
+| `content/season_def.gd`, `seasons.gd` | `SeasonDef`, `Seasons` | Seasonal events: the season running on an injected date (windows may wrap the year), the next one, the production multiplier, token awards, the season's shop. |
 | `license_notices.gd` | `LicenseNotices` | Third-party notice blocks and license texts from the engine's data (passed in); reflows hard-wrapped text. |
 
 ### Caching and the tick
@@ -71,7 +72,7 @@ gaps go through the offline path).
 | Singleton | Role |
 |---|---|
 | `Events` | Signal bus (state replaced, taps, purchases, saves, offline report, load failures, badges, prestige, intrusion events, settings). |
-| `GameService` | Owns `ContentDB`, `GameState`, `Simulation`, `EventDirector` and `GameSettings`; runs the fixed-step tick (events and cron jobs included) and the 4 Hz discovery check (badges, prestige readiness, tabs, reveals); UI commands; debug helpers. |
+| `GameService` | Owns `ContentDB`, `GameState`, `Simulation`, `EventDirector` and `GameSettings`; runs the fixed-step tick (events and cron jobs included) and the 4 Hz discovery check (badges, prestige readiness, tabs, reveals, the season from the local date); UI commands; debug helpers. |
 | `SaveManager` | Load on start, autosave, lifecycle saves (also on prestige and exploit buys), offline progress, export/import, `settings.json`. |
 | `DiagLogger` (`diag_logger.gd`) | `Logger` registered with `OS.add_logger`: last 200 engine/script log lines for Diagnostics. |
 | `Audio` | Buses, pooled and throttled sound effects mapped to Events, the ambient music, volumes from the settings. |
