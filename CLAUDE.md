@@ -78,5 +78,5 @@ output. Logs go to `build/test-logs/`.
 - Phase 3 (core UI, theme, i18n, tuning): done, verified on Windows and device 2026-12-09.
 - Phase 4 (meta systems): done, verified on Windows and device 2026-12-09 (prestige cycle and
   Exploit Tree on Windows only; on-device check pending a natural first prestige).
-- Phase 5 (Operations, Credits, Black Market, themes, story beats): implemented, awaiting the
-  owner's review and manual checks (`docs/QA_CHECKLIST.md`).
+- Phase 5 (Operations, Credits, Black Market, themes, story beats): done, verified by the owner
+  2026-12-10 (iPhone checks with the debug IPA, see `docs/IOS_BUILD.md`).

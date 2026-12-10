@@ -104,32 +104,36 @@ or `--path .` on Windows) and in the debug IPA (see docs/IOS_BUILD.md), never in
 IPA. With the release IPA, Credits come from real operations (the cheapest theme costs 150 CR:
 e.g. one 8 h operation on the first target).
 
-- [ ] OPS appears at 1M lifetime hashes (toast); the top bar shows Credits and Zero-Days.
-- [ ] Pick a target and a duration: cost, reward, time and loot chance update; LAUNCH pays the
+Run 2026-12-10 by the owner: all items passed. Theme persistence first failed (a TRY preview
+looked kept after backgrounding); after the fix it was re-checked on the iPhone with the debug
+IPA, including a kill from the app switcher.
+
+- [x] OPS appears at 1M lifetime hashes (toast); the top bar shows Credits and Zero-Days.
+- [x] Pick a target and a duration: cost, reward, time and loot chance update; LAUNCH pays the
       hashes and the slot shows a progress bar and the time left. With all slots busy the button
       says so.
-- [ ] Start a 5-minute operation, **close the app completely** (swipe it away) and reopen after
+- [x] Start a 5-minute operation, **close the app completely** (swipe it away) and reopen after
       more than 5 minutes: Welcome Back says "1 operations finished", the console and a toast
       announce it, the OPS tab shows a badge, and COLLECT (pulsing) pays the Credits.
-- [ ] Start a 30-minute operation, background the app (no kill) for a while, come back: the time
+- [x] Start a 30-minute operation, background the app (no kill) for a while, come back: the time
       left has gone down by the real time away.
-- [ ] Kill and relaunch with an operation still running: it is still there with the right time
+- [x] Kill and relaunch with an operation still running: it is still there with the right time
       left.
-- [ ] MORE → MARKET: Credits shown; TRY shows a theme for a few seconds and goes back; BUY spends
+- [x] MORE → MARKET: Credits shown; TRY shows a theme for a few seconds and goes back; BUY spends
       Credits and switches to the theme; USE switches between owned themes; the theme survives a
       relaunch, even right after the purchase and with the app killed from the app switcher.
       TRY is only a preview (a toast says so): leaving the app ends it. Check that each theme
       (Paper especially) is readable everywhere.
-- [ ] Spare Botnet adds a slot; Rented Botnet is locked until Spare Botnet is owned; Time Capsule
+- [x] Spare Botnet adds a slot; Rented Botnet is locked until Spare Botnet is owned; Time Capsule
       adds about 1 h of production (console line).
-- [ ] Wipe & Reinstall with a running operation: the preview warns that it will be cancelled;
+- [x] Wipe & Reinstall with a running operation: the preview warns that it will be cancelled;
       Credits, themes and Black Market items remain.
-- [ ] Story lines appear (blue-ish) as milestones are reached, typed out letter by letter; a tap
+- [x] Story lines appear (blue-ish) as milestones are reached, typed out letter by letter; a tap
       on the console shows the whole line; Reduce Motion shows them at once.
-- [ ] Where Credits go: the first COLLECT adds a console line pointing to MORE > MARKET; the
+- [x] Where Credits go: the first COLLECT adds a console line pointing to MORE > MARKET; the
       bottom of OPS explains the Black Market and OPEN BLACK MARKET opens it; tapping "CR · ZD"
       in the top bar opens it too (tapping elsewhere on the top bar still shows the details).
-- [ ] Italian: OPS, MARKET and the story lines are translated.
+- [x] Italian: OPS, MARKET and the story lines are translated.
 
 ## Full checklist (from the brief, section 14)
 
