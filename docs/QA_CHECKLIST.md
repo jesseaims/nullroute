@@ -98,8 +98,10 @@ persistence) were checked on Windows only; on the iPhone they wait for a natural
 
 ## Phase 5: Operations, Black Market, story
 
-On Windows first, then on the iPhone. DIAG debug tools (debug builds only) add "+500 credits";
-the 1 h time warp also moves running operations forward.
+On Windows first, then on the iPhone. DIAG debug tools add "+500 credits" and the 1 h time warp
+also moves running operations forward; they exist only in debug builds (running from the editor
+or `--path .` on Windows), never in the release IPA. On the iPhone, Credits come from real
+operations (the cheapest theme costs 150 CR: e.g. one 8 h operation on the first target).
 
 - [ ] OPS appears at 1M lifetime hashes (toast); the top bar shows Credits and Zero-Days.
 - [ ] Pick a target and a duration: cost, reward, time and loot chance update; LAUNCH pays the
