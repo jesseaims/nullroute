@@ -8,8 +8,10 @@ signal import_requested
 signal toast_requested(text: String)
 
 const REPO_URL: String = "https://github.com/jesseaims/nullroute"
-## Volume and CRT steps for the - / + rows.
-const LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+## Volume steps for the - / + rows (10%).
+const VOLUME_LEVELS: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+## CRT intensity steps for the - / + row (20%).
+const CRT_LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 ## Width of a level row's text compared with each of its - / + buttons.
 const LEVEL_TEXT_RATIO: float = 3.0
 
@@ -38,13 +40,13 @@ func refresh() -> void:
 	_toggle("UI_SET_HIGH_CONTRAST", "high_contrast")
 	_toggle("UI_SET_BATTERY_SAVER", "battery_saver")
 	_header("UI_SETTINGS_AUDIO")
-	_level("UI_SET_MASTER", "master_volume")
-	_level("UI_SET_SFX", "sfx_volume")
-	_level("UI_SET_MUSIC", "music_volume")
+	_level("UI_SET_MASTER", "master_volume", VOLUME_LEVELS)
+	_level("UI_SET_SFX", "sfx_volume", VOLUME_LEVELS)
+	_level("UI_SET_MUSIC", "music_volume", VOLUME_LEVELS)
 	_toggle("UI_SET_MUTE", "muted")
 	_choice("UI_SET_HAPTICS", _haptics_label(settings.haptics), _cycle_haptics)
 	_header("UI_SETTINGS_EFFECTS")
-	_level("UI_SET_CRT", "crt_intensity")
+	_level("UI_SET_CRT", "crt_intensity", CRT_LEVELS)
 	for effect: String in GameSettings.EFFECTS:
 		_effect_toggle(effect)
 	_rows.add_child(UiBuild.label(tr("UI_FX_NOTE"), ThemeBuilder.DIM_LABEL))
@@ -81,12 +83,12 @@ func _toggle(key: String, property: String) -> void:
 	_choice(key, _on_off(on), func() -> void: _change(property, not on))
 
 
-## A "-  Name: 60%  +" row stepping through LEVELS.
-func _level(key: String, property: String) -> void:
+## A "-  Name: 60%  +" row stepping through [param levels] (ascending).
+func _level(key: String, property: String, levels: Array[float]) -> void:
 	var value: float = float(GameService.settings.get(property))
-	var lower: float = LEVELS[0]
-	var higher: float = LEVELS[LEVELS.size() - 1]
-	for level: float in LEVELS:
+	var lower: float = levels[0]
+	var higher: float = levels[levels.size() - 1]
+	for level: float in levels:
 		if level < value - 0.01:
 			lower = level
 		if level > value + 0.01 and higher > level - 0.001:

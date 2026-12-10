@@ -205,7 +205,7 @@ theme's `info` color.
 ## Settings
 
 Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA palette on black),
-Battery Saver, audio volumes (master, sound effects, music; - / + in 20% steps) and mute, haptics
+Battery Saver, audio volumes (master, sound effects, music; - / + in 10% steps) and mute, haptics
 (off/low/normal), CRT intensity (0-100% in 20% steps) and per-effect toggles, export/import,
 reset (button, then a 3 s hold; old files are kept in an `unreadable_<time>` folder), version and
 build, credits, repository link. Settings live in `settings.json` next to the saves, so importing

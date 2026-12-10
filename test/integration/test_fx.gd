@@ -145,14 +145,14 @@ func test_settings_level_rows_step_values() -> void:
 			break
 	assert_not_null(master_row, "the first level row is the master volume")
 	(master_row.get_child(2) as TapRow).tapped.emit()
-	assert_almost_eq(GameService.settings.master_volume, 0.6, 0.0001, "+ steps up")
+	assert_almost_eq(GameService.settings.master_volume, 0.5, 0.0001, "+ steps up by 10%")
 	pane.refresh()
 	for child: Node in rows.get_children():
 		if child is HBoxContainer:
 			master_row = child
 			break
 	(master_row.get_child(0) as TapRow).tapped.emit()
-	assert_almost_eq(GameService.settings.master_volume, 0.4, 0.0001, "- steps down")
+	assert_almost_eq(GameService.settings.master_volume, 0.4, 0.0001, "- steps down by 10%")
 	# Let the rebuilt rows' queue_free run before the orphan check.
 	await get_tree().process_frame
 	await get_tree().process_frame
