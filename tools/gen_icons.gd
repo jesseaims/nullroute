@@ -9,14 +9,19 @@ extends SceneTree
 ## derives every other required size from it.
 ## The launch image (res://assets/icons/splash.png, used by the boot splash and the iOS launch
 ## storyboard) is always procedural: the ">_" glyph over a pixel-font "NULLROUTE".
-## Alternate home-screen icons (Phase 8.4) are always procedural too: one ALT_SIZE PNG per icon
-## item of data/black_market.json, in ALT_DIR, named after the item's icon id. The game shows
-## them in Settings; tools/ci/add_alt_icons.sh copies them into the iOS app bundle.
+## Alternate home-screen icons (Phase 8.4) are always procedural too, one per icon item of
+## data/black_market.json, named after the item's icon id:
+##   ALT_DIR/<id>.png               ALT_PREVIEW_SIZE preview shown by the game (committed)
+##   ALT_FULL_DIR/<id>.png          SIZE icon for the iOS asset catalog (build output, also used
+##                                  as the dark-appearance icon, so iOS does not darken it)
+##   ALT_FULL_DIR/<id>_tinted.png   SIZE monochrome glyph that iOS tints in the Tinted appearance
+## tools/ci/add_alt_icons.sh turns ALT_FULL_DIR into app icon sets of the exported Xcode project.
 
 const OUTPUT_PATH: String = "res://assets/icons/icon.png"
 const ALT_DIR: String = "res://assets/icons/alt"
-## iPhone home-screen icon at @3x (60 pt); CI derives the @2x size from it.
-const ALT_SIZE: int = 180
+const ALT_FULL_DIR: String = "res://build/icons/alt"
+## Size of the in-game previews (the iPhone home-screen icon at @3x).
+const ALT_PREVIEW_SIZE: int = 180
 ## Ring style: radius and thickness in 1024-pixel units, drawn in RING_CELL squares.
 const RING_RADIUS: float = 440.0
 const RING_HALF_WIDTH: float = 22.0
@@ -107,24 +112,39 @@ func _init() -> void:
 	quit(0)
 
 
-## Writes one ALT_SIZE icon per icon item and removes icons no item names any more.
+## Writes the previews and the full-size icons of every icon item, and removes previews no item
+## names any more (ALT_FULL_DIR is rebuilt from scratch).
 static func write_alt_icons() -> bool:
 	var content: ContentDB = ContentDB.load_from_dir("res://data")
 	if not content.is_valid():
 		printerr("gen_icons: invalid data: %s" % ", ".join(content.errors))
 		return false
+	var full_dir: String = ProjectSettings.globalize_path(ALT_FULL_DIR)
+	for file: String in DirAccess.get_files_at(full_dir):
+		DirAccess.remove_absolute(full_dir.path_join(file))
+	DirAccess.make_dir_recursive_absolute(full_dir)
+	# Build output: keep Godot from importing it.
+	FileAccess.open(full_dir.path_join(".gdignore"), FileAccess.WRITE).close()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ALT_DIR))
 	var written: PackedStringArray = []
 	for item: MarketItemDef in content.market_items:
 		if item.kind != MarketItemDef.KIND_ICON:
 			continue
-		var path: String = alt_icon_path(item.icon)
-		var err: Error = build_alt_icon(item).save_png(ProjectSettings.globalize_path(path))
-		if err != OK:
-			printerr("gen_icons: failed to save %s: %s" % [path, error_string(err)])
-			return false
-		written.append(path.get_file())
-		print("gen_icons: wrote %s" % path)
+		var full: Image = build_alt_icon(item)
+		var preview: Image = full.duplicate() as Image
+		preview.resize(ALT_PREVIEW_SIZE, ALT_PREVIEW_SIZE, Image.INTERPOLATE_LANCZOS)
+		var outputs: Dictionary[String, Image] = {
+			alt_icon_path(item.icon): preview,
+			ALT_FULL_DIR.path_join(item.icon + ".png"): full,
+			ALT_FULL_DIR.path_join(item.icon + "_tinted.png"): build_tinted_icon(item),
+		}
+		for path: String in outputs:
+			var err: Error = outputs[path].save_png(ProjectSettings.globalize_path(path))
+			if err != OK:
+				printerr("gen_icons: failed to save %s: %s" % [path, error_string(err)])
+				return false
+			print("gen_icons: wrote %s" % path)
+		written.append(alt_icon_path(item.icon).get_file())
 	for file: String in DirAccess.get_files_at(ALT_DIR):
 		var png: String = file.trim_suffix(".import")
 		if png.get_extension() == "png" and not written.has(png):
@@ -138,14 +158,16 @@ static func alt_icon_path(icon_id: String) -> String:
 	return ALT_DIR.path_join(icon_id + ".png")
 
 
-## The ALT_SIZE icon of an icon item.
+## The full-size icon of an icon item.
 static func build_alt_icon(item: MarketItemDef) -> Image:
 	var colors: Dictionary[String, Color] = item.icon_colors
-	var image: Image = build_icon_with(
-		colors["background"], colors["panel"], colors["accent"], item.icon_style
-	)
-	image.resize(ALT_SIZE, ALT_SIZE, Image.INTERPOLATE_LANCZOS)
-	return image
+	return build_icon_with(colors["background"], colors["panel"], colors["accent"], item.icon_style)
+
+
+## The Tinted-appearance icon of an icon item: its drawing in white on black (iOS uses the
+## brightness and applies the player's tint).
+static func build_tinted_icon(item: MarketItemDef) -> Image:
+	return build_icon_with(Color.BLACK, Color.BLACK, Color.WHITE, item.icon_style)
 
 
 ## Builds the launch image: background, the ">_" glyph and the title, centered.

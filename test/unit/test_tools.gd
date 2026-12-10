@@ -33,12 +33,26 @@ func test_custom_source_larger_than_icon_is_downscaled() -> void:
 	assert_true(icon.get_pixel(512, 512).is_equal_approx(Color(0, 0, 1)))
 
 
-func test_alt_icons_are_opaque_and_sized_for_the_home_screen() -> void:
+func test_alt_icons_are_opaque_and_full_size() -> void:
 	var content: ContentDB = TestContent.economy_db()
 	for item_id: String in ["icon_neon", "icon_halo"]:
-		var icon: Image = IconGenerator.build_alt_icon(content.market_item(item_id))
-		assert_eq(icon.get_size(), Vector2i.ONE * IconGenerator.ALT_SIZE)
-		assert_eq(icon.detect_alpha(), Image.ALPHA_NONE, "iOS icons must be opaque")
+		var item: MarketItemDef = content.market_item(item_id)
+		for icon: Image in [
+			IconGenerator.build_alt_icon(item), IconGenerator.build_tinted_icon(item)
+		]:
+			assert_eq(icon.get_size(), Vector2i.ONE * IconGenerator.SIZE)
+			assert_eq(icon.detect_alpha(), Image.ALPHA_NONE, "iOS icons must be opaque")
+
+
+func test_tinted_icon_is_a_white_drawing_on_black() -> void:
+	var item: MarketItemDef = TestContent.economy_db().market_item("icon_neon")
+	var tinted: Image = IconGenerator.build_tinted_icon(item)
+	var normal: Image = IconGenerator.build_alt_icon(item)
+	for y: int in range(0, IconGenerator.SIZE, 32):
+		for x: int in range(0, IconGenerator.SIZE, 32):
+			var drawn: bool = normal.get_pixel(x, y).is_equal_approx(item.icon_colors["accent"])
+			var expected: Color = Color.WHITE if drawn else Color.BLACK
+			assert_true(tinted.get_pixel(x, y).is_equal_approx(expected), "%d,%d" % [x, y])
 
 
 func test_ring_style_draws_a_ring_and_keeps_the_glyph_clear_of_it() -> void:

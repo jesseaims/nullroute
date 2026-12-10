@@ -86,10 +86,20 @@ jobs:
           "$GODOT" --headless --path . "--export-${KIND}" "iOS" build/ios/nullroute.ipa
           test -d build/ios/nullroute.xcodeproj
 
+      # Alternate home-screen icons: app icon sets in the exported asset catalog (see the script).
+      - name: Add alternate icons
+        id: alt_icons
+        run: |
+          names="$(tools/ci/add_alt_icons.sh catalog build/ios)"
+          test -n "$names"
+          echo "names=${names}" >> "$GITHUB_OUTPUT"
+
       - name: Show Xcode version
         run: xcodebuild -version
 
       - name: Archive without signing
+        env:
+          ALT_ICONS: ${{ steps.alt_icons.outputs.names }}
         run: |
           xcodebuild archive \
             -project build/ios/nullroute.xcodeproj \
@@ -97,20 +107,24 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath build/nullroute.xcarchive \
+            ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES="${ALT_ICONS}" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Package IPA
         id: package
+        env:
+          ALT_ICONS: ${{ steps.alt_icons.outputs.names }}
         run: |
           app="$(find build/nullroute.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -n 1)"
           test -n "$app"
           ipa_name="nullroute-${{ steps.info.outputs.version }}-${{ steps.info.outputs.short_sha }}${{ steps.info.outputs.suffix }}-unsigned.ipa"
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$app" build/ipa/Payload/
-          # Alternate home-screen icons: files and Info.plist entries (see the script).
-          tools/ci/add_alt_icons.sh "build/ipa/Payload/$(basename "$app")"
+          # The archive must declare every alternate icon (see tools/ci/add_alt_icons.sh).
+          # shellcheck disable=SC2086 # one argument per icon name
+          tools/ci/add_alt_icons.sh check "$app" $ALT_ICONS
           (cd build/ipa && zip -qry "../${ipa_name}" Payload)
           (cd build && shasum -a 256 "${ipa_name}" > "${ipa_name}.sha256")
           cat "build/${ipa_name}.sha256"
