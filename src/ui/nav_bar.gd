@@ -33,8 +33,10 @@ func set_tabs(tabs: PackedStringArray) -> void:
 
 ## Marks `tab` as selected (without emitting tab_selected).
 func select(tab: String) -> void:
-	if _buttons.has(tab):
-		_buttons[tab].set_pressed_no_signal(true)
+	# set_pressed_no_signal does not release the group's other buttons, so a tab opened from
+	# code (OPEN BLACK MARKET, the top bar) used to leave the previous one highlighted too.
+	for key: String in _buttons:
+		_buttons[key].set_pressed_no_signal(key == tab)
 
 
 ## Shows `count` next to the tab label (0 hides it).

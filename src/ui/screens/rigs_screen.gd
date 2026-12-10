@@ -64,8 +64,10 @@ func refresh() -> void:
 func _apply_default_mode() -> void:
 	var unlocks: Dictionary[String, bool] = GameService.sim.totals().unlocks
 	var max_default: bool = unlocks.has(EffectTotals.UNLOCK_BUY_MAX_DEFAULT)
-	var button: Button = %ModeMax if max_default else %ModeX1
-	button.set_pressed_no_signal(true)
+	var chosen: Button = %ModeMax if max_default else %ModeX1
+	# set_pressed_no_signal does not release the other buttons of the group (x1 stayed lit).
+	for button: Button in [%ModeX1, %ModeX10, %ModeX100, %ModeMax] as Array[Button]:
+		button.set_pressed_no_signal(button == chosen)
 	_set_mode(Economy.BUY_MAX if max_default else 1)
 
 
