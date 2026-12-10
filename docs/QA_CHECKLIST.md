@@ -286,25 +286,25 @@ then back to the date. The new icons need the build to add them: use this IPA.
 ## UI rebrand (premium terminal)
 
 Direction: `PRODUCT.md` and `.impeccable/surfaces/src-ui-main-tscn.md`. Checked on Windows with
-screenshots; the items below need the owner, on Windows and on the iPhone.
+screenshots; the owner checked every item on the iPhone (2026-12-10, debug build `378b18a2`).
 
-- [ ] Overall: surfaces read as layers (sunken console, raised cards); you like it better than the
+- [x] Overall: surfaces read as layers (sunken console, raised cards); you like it better than the
       old bordered boxes. Try Phosphor, Amber, Paper and High Contrast.
-- [ ] Top bar: hashes big and left-aligned, rate under it, CR / ZD (and KF after the first
+- [x] Top bar: hashes big and left-aligned, rate under it, CR / ZD (and KF after the first
       Singularity) as segments; tapping the segments opens the Black Market, elsewhere toggles
       details.
-- [ ] Tab bar: only the current tab is highlighted, also after OPEN BLACK MARKET and the top bar
+- [x] Tab bar: only the current tab is highlighted, also after OPEN BLACK MARKET and the top bar
       shortcut. Rigs: only one of x1 / x10 / x100 / MAX is lit.
-- [ ] Terminal: quick buy is the filled button; OVERCLOCK fills only when ready; purchases show
+- [x] Terminal: quick buy is the filled button; OVERCLOCK fills only when ready; purchases show
       in the log with a "$" prompt.
-- [ ] Rigs: the best-value rig has the BEST tag, an outline and the filled buy button.
-- [ ] Exploits: the prestige preview is a table with readable numbers (no 16-digit values).
-- [ ] MORE: a menu (Stats, Badges with count, Black Market with credits, Settings, Diagnostics);
+- [x] Rigs: the best-value rig has the BEST tag, an outline and the filled buy button.
+- [x] Exploits: the prestige preview is a table with readable numbers (no 16-digit values).
+- [x] MORE: a menu (Stats, Badges with count, Black Market with credits, Settings, Diagnostics);
       "‹ MORE" and tapping the MORE tab again go back to it.
-- [ ] Settings: name on the left, value on the right; ON values in the accent color; - / + dim at
+- [x] Settings: name on the left, value on the right; ON values in the accent color; - / + dim at
       the limits.
-- [ ] Black Market: dark swatches visible (outlined); IN USE outlined; TRY is a ghost button.
-- [ ] Text size L and XL: nothing clipped in the new rows (top bar segments, rig rows, menu).
+- [x] Black Market: dark swatches visible (outlined); IN USE outlined; TRY is a ghost button.
+- [x] Text size L and XL: nothing clipped in the new rows (top bar segments, rig rows, menu).
 
 ## Full checklist (from the brief, section 14)
 
