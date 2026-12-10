@@ -1,6 +1,7 @@
 {
   "production": {
     "zd_unit_bonus": 0.01,
+    "kf_unit_bonus": 0.1,
     "milestone_factor": 2
   },
   "tap": {
@@ -31,6 +32,11 @@
     "base": "1e12",
     "exponent": 0.5,
     "panic_window_s": 120
+  },
+  "singularity": {
+    "base_zd": 300,
+    "kf_scale": 3,
+    "exponent": 0.5
   },
   "operations": {
     "unlock_lifetime_hashes": "1e6",
@@ -76,7 +82,9 @@
       { "id": "tier_6", "strategy": "active", "target_s": 1800 },
       { "id": "first_prestige", "strategy": "active", "min_s": 3600, "max_s": 5400 },
       { "id": "second_run", "strategy": "active", "ratio_of": "first_prestige", "target_ratio": 0.5 },
-      { "id": "first_prestige", "strategy": "idle_checker", "min_s": 86400, "max_s": 259200 }
+      { "id": "first_prestige", "strategy": "idle_checker", "min_s": 86400, "max_s": 259200 },
+      { "id": "first_singularity", "strategy": "active", "mode": "campaign", "target_s": 10800 },
+      { "id": "second_singularity", "strategy": "active", "mode": "campaign", "ratio_of": "first_singularity", "target_ratio": 0.5 }
     ]
   }
 }

@@ -26,6 +26,7 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	"op_reward_mult": {"factor": "number"},
 	"unlock": {"feature": "string"},
 	"synergy": {"target": "rig", "source": "rig", "pct": "number"},
+	"zd_gain_mult": {"factor": "number"},
 }
 ## Params named "factor" must be strictly positive.
 const POSITIVE_PARAMS: Array[String] = ["factor"]
@@ -133,6 +134,8 @@ static func _apply_secondary(totals: EffectTotals, type: String, effect: Diction
 			totals.op_reward_mult *= _num(effect, "factor", 1.0)
 		"unlock":
 			totals.unlocks[str(effect.get("feature", ""))] = true
+		"zd_gain_mult":
+			totals.zd_gain_mult *= _num(effect, "factor", 1.0)
 		"synergy":
 			var synergy: Dictionary = {
 				"target": str(effect.get("target", "")),

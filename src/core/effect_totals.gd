@@ -30,6 +30,8 @@ var op_reward_mult: float = 1.0
 var unlocks: Dictionary[String, bool] = {}
 ## Synergies: target rig gets +pct% production per owned unit of source rig.
 var synergies: Array[Dictionary] = []
+## Multiplies the Zero-Days a Wipe & Reinstall grants (Kernel modules).
+var zd_gain_mult: float = 1.0
 
 
 ## Production multiplier for one rig from gen_mult effects (synergies excluded).
@@ -65,4 +67,5 @@ func duplicate_totals() -> EffectTotals:
 	copy.op_reward_mult = op_reward_mult
 	copy.unlocks = unlocks.duplicate()
 	copy.synergies = synergies.duplicate(true)
+	copy.zd_gain_mult = zd_gain_mult
 	return copy

@@ -53,6 +53,7 @@ run_step tests --headless --path "$root" -s res://addons/gut/gut_cmdln.gd -gconf
 # Pacing targets (data/balance.json -> pacing) must hold for both player models.
 run_step balance_active --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=active --hours=3 --prestige --assert
 run_step balance_idle --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=idle_checker --hours=80 --assert
+run_step balance_campaign --headless --path "$root" -s res://tools/balance_sim.gd -- --strategy=active --hours=5 --campaign --assert
 
 if [[ $status -eq 0 ]]; then
   echo "All checks passed."

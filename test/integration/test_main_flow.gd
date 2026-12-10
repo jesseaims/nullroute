@@ -72,6 +72,27 @@ func test_prestige_from_the_exploits_screen() -> void:
 	assert_eq(GameService.state.zero_days, 1)
 
 
+func test_kernel_view_appears_and_triggers_the_singularity() -> void:
+	var screen: ExploitsScreen = _main.get_node("%ExploitsScreen")
+	screen.refresh()
+	var chips: HBoxContainer = screen.get_child(0)
+	assert_false(chips.visible, "no KERNEL chip before the first Singularity is available")
+	screen.show_layer(ContentDB.LAYER_KERNEL)
+	assert_eq(screen.current_layer(), ContentDB.LAYER_ZERO_DAY, "kernel view stays hidden")
+	GameService.state.zd_earned_cycle = 300
+	GameService.check_discoveries()
+	screen.refresh()
+	assert_true(chips.visible)
+	screen.show_layer(ContentDB.LAYER_KERNEL)
+	var button: HoldButton = screen.get_node("%PrestigeButton")
+	assert_false(button.disabled)
+	assert_almost_eq(button.hold_time_s, ExploitsScreen.SINGULARITY_HOLD_S, 1e-9)
+	button.confirmed.emit()
+	assert_eq(GameService.state.singularities, 1)
+	assert_eq(GameService.state.kernel_fragments, 3)
+	assert_eq(screen.current_layer(), ContentDB.LAYER_KERNEL)
+
+
 func test_more_screen_panes_refresh() -> void:
 	var more: Node = _main.get_node("%MoreScreen")
 	for pane: String in ["stats", "badges", "market", "settings", "diagnostics"]:

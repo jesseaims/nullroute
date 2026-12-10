@@ -8,6 +8,9 @@ var hashes: BigNum = BigNum.zero()
 var credits: int = 0
 var zero_days: int = 0
 var kernel_fragments: int = 0
+## Zero-Days earned by Wipe & Reinstall since the last Singularity (spent ones included).
+## -1 only right after loading a save from before layer 2 (see Singularity.backfill_cycle).
+var zd_earned_cycle: int = 0
 
 # Current run (reset on prestige).
 var run_hashes: BigNum = BigNum.zero()
@@ -24,7 +27,10 @@ var overclock_cooldown_s: float = 0.0
 var seconds_since_tap: float = 0.0
 
 # Permanent progress.
+## Exploit Tree nodes (cleared by a Singularity).
 var exploits: Dictionary[String, bool] = {}
+## Kernel modules (bought with Kernel Fragments; never reset).
+var kernel_modules: Dictionary[String, bool] = {}
 var achievements: Dictionary[String, bool] = {}
 var prestige_layers: Array[Dictionary] = [{"id": "zero_day", "count": 0}]
 var flags: Dictionary = {}
@@ -49,6 +55,7 @@ var events_caught: int = 0
 var events_next_in_s: float = -1.0
 var operations_done: int = 0
 var prestiges: int = 0
+var singularities: int = 0
 var playtime_s: float = 0.0
 var offline_hours_max: float = 0.0
 
@@ -56,6 +63,11 @@ var offline_hours_max: float = 0.0
 ## Owned count of a rig (0 when never bought).
 func owned(rig_id: String) -> int:
 	return generators.get(rig_id, 0)
+
+
+## True when an Exploit Tree node or a Kernel module is owned.
+func owns_exploit(exploit_id: String) -> bool:
+	return exploits.has(exploit_id) or kernel_modules.has(exploit_id)
 
 
 ## Remaining seconds of a buff by id, 0 when inactive.

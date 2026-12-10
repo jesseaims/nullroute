@@ -47,6 +47,11 @@ signal exploit_bought(exploit_id: String)
 signal prestige_ready
 @warning_ignore("unused_signal")
 signal prestiged(zero_days: int)
+## Prestige layer 2: the first time a Singularity becomes available, and the reset itself.
+@warning_ignore("unused_signal")
+signal singularity_ready
+@warning_ignore("unused_signal")
+signal singularity_performed(kernel_fragments: int)
 ## The intrusion event icon appeared (see EventDirector.active).
 @warning_ignore("unused_signal")
 signal intrusion_spawned(event: Dictionary)

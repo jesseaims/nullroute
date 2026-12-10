@@ -3,7 +3,7 @@ extends RefCounted
 ## Small hand-made content set for tests. Values chosen so results can be computed by hand.
 
 const BALANCE: Dictionary = {
-	"production": {"zd_unit_bonus": 0.01, "milestone_factor": 2},
+	"production": {"zd_unit_bonus": 0.01, "kf_unit_bonus": 0.1, "milestone_factor": 2},
 	"tap": {"base_value": 1, "auto_tap_rate": 6},
 	"overclock":
 	{
@@ -19,6 +19,7 @@ const BALANCE: Dictionary = {
 	"upgrades": {"tease_ratio": 0.5},
 	"offline": {"cap_hours": 4, "efficiency": 0.5, "max_elapsed_days": 7},
 	"prestige": {"base": "1e12", "exponent": 0.5, "panic_window_s": 120},
+	"singularity": {"base_zd": 100, "kf_scale": 2, "exponent": 0.5},
 	"operations":
 	{
 		"unlock_lifetime_hashes": "1e6",
@@ -218,6 +219,13 @@ static func exploits() -> Array:
 		),
 		_exploit("x_auto", 1, [], [{"type": "auto_buy", "target": "alpha"}]),
 		_exploit("x_events", 1, [], [{"type": "event_interval_mult", "factor": 0.5}]),
+		_kernel("k_root", 1, [], [{"type": "global_mult", "factor": 2}]),
+		_kernel(
+			"k_zd",
+			2,
+			[{"type": "exploit_owned", "id": "k_root"}],
+			[{"type": "zd_gain_mult", "factor": 2}]
+		),
 	]
 
 
@@ -261,6 +269,13 @@ static func _exploit(exploit_id: String, cost: int, requires: Array, effects: Ar
 		"desc_key": "EXP_%s_DESC" % exploit_id.to_upper(),
 		"effects": effects,
 	}
+
+
+static func _kernel(module_id: String, cost: int, requires: Array, effects: Array) -> Dictionary:
+	var node: Dictionary = _exploit(module_id, cost, requires, effects)
+	node["layer"] = "kernel"
+	node["branch"] = "kernel"
+	return node
 
 
 static func _owned(rig_id: String, count: int) -> Dictionary:

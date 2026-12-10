@@ -17,6 +17,10 @@ const STORY_FILE: String = "story.json"
 ## Every Operation target has this many duration tiers (5 min, 30 min, 2 h, 8 h).
 const OPERATION_TIERS: int = 4
 const EXPLOIT_BRANCHES: Array[String] = ["brute_force", "social", "persistence"]
+## Exploit layers: the Exploit Tree (Zero-Days) and the Kernel modules (Kernel Fragments).
+const LAYER_ZERO_DAY: String = "zero_day"
+const LAYER_KERNEL: String = "kernel"
+const KERNEL_BRANCHES: Array[String] = ["kernel"]
 ## Colors every theme must define (brief 8.4).
 const THEME_COLORS: Array[String] = [
 	"background", "panel", "border", "text", "dim", "accent", "warning", "danger", "info"
@@ -123,6 +127,20 @@ func achievement(achievement_id: String) -> AchievementDef:
 ## Exploit Tree node by id, or null.
 func exploit(exploit_id: String) -> ExploitDef:
 	return _exploit_index.get(exploit_id)
+
+
+## Exploit nodes of one layer, in file order.
+func exploits_in(layer: String) -> Array[ExploitDef]:
+	var result: Array[ExploitDef] = []
+	for node: ExploitDef in exploits:
+		if node.layer == layer:
+			result.append(node)
+	return result
+
+
+## Branches (tree columns) of a layer.
+static func branches_for(layer: String) -> Array[String]:
+	return KERNEL_BRANCHES if layer == LAYER_KERNEL else EXPLOIT_BRANCHES
 
 
 ## Operation target by id, or null.
@@ -349,6 +367,9 @@ func _parse_exploits(raw: Variant) -> void:
 			_check_exploit_ref(condition, where)
 			if condition.get("id") == node.id:
 				errors.append("%s: requires itself" % where)
+			var parent: ExploitDef = exploit(str(condition.get("id", "")))
+			if parent != null and parent.layer != node.layer:
+				errors.append("%s: requires '%s' from another layer" % [where, parent.id])
 		for effect: Dictionary in node.effects:
 			errors.append_array(Effects.validate(effect, _generator_index, where))
 
@@ -357,8 +378,11 @@ func _parse_exploit(dict: Dictionary, where: String) -> ExploitDef:
 	var node := ExploitDef.new()
 	node.id = _req_string(dict, "id", where)
 	where = "%s ('%s')" % [where, node.id]
+	node.layer = str(dict.get("layer", LAYER_ZERO_DAY))
+	if not node.layer in [LAYER_ZERO_DAY, LAYER_KERNEL]:
+		errors.append("%s: unknown layer '%s'" % [where, node.layer])
 	node.branch = _req_string(dict, "branch", where)
-	if not node.branch.is_empty() and not node.branch in EXPLOIT_BRANCHES:
+	if not node.branch.is_empty() and not node.branch in branches_for(node.layer):
 		errors.append("%s: unknown branch '%s'" % [where, node.branch])
 	var pos: Variant = dict.get("pos")
 	if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 2:

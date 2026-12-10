@@ -108,6 +108,7 @@ func _add_debug_tools() -> void:
 		toast_requested.emit(UiFormat.big(report["gain"] as BigNum))
 	add_child(UiBuild.list_button("UI_DEBUG_WARP", warp))
 	add_child(UiBuild.list_button("UI_DEBUG_PRESTIGE", GameService.debug_force_prestige))
+	add_child(UiBuild.list_button("UI_DEBUG_SINGULARITY", GameService.debug_force_singularity))
 	add_child(UiBuild.list_button("UI_DEBUG_EVENT", GameService.debug_trigger_event))
 	add_child(UiBuild.list_button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))
 	add_child(UiBuild.list_button("UI_DEBUG_CREDITS", GameService.debug_add_credits))

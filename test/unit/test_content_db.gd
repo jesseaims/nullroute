@@ -166,9 +166,10 @@ func test_real_meta_data() -> void:
 	var db: ContentDB = ContentDB.load_from_dir("res://data")
 	assert_true(db.is_valid(), "\n".join(db.errors))
 	assert_true(db.achievements.size() >= 60)
-	assert_eq(db.exploits.size(), 30)
+	assert_eq(db.exploits_in(ContentDB.LAYER_ZERO_DAY).size(), 30)
+	assert_eq(db.exploits_in(ContentDB.LAYER_KERNEL).size(), 13)
 	for node: ExploitDef in db.exploits:
-		assert_true(node.branch in ContentDB.EXPLOIT_BRANCHES)
+		assert_true(node.branch in ContentDB.branches_for(node.layer))
 
 
 func test_meta_errors() -> void:
@@ -202,3 +203,28 @@ func test_meta_wrong_types() -> void:
 	assert_string_contains(text, "achievements.json: must be an array")
 	assert_string_contains(text, "exploits.json: must be an array")
 	assert_string_contains(text, "events.json: must be an object")
+
+
+func test_exploit_layers_are_validated() -> void:
+	var nodes: Array = TestContent.exploits()
+	(
+		nodes
+		. append(
+			{
+				"id": "bad_layer",
+				"layer": "kernel",
+				"branch": "brute_force",
+				"pos": [0, 0],
+				"cost": 1,
+				"requires": [{"type": "exploit_owned", "id": "x_root"}],
+				"name_key": "EXP_X_ROOT_NAME",
+				"desc_key": "EXP_X_ROOT_DESC",
+				"effects": [],
+			}
+		)
+	)
+	var db: ContentDB = TestContent.db()
+	db.add_meta(TestContent.achievements(), nodes, TestContent.events())
+	var text: String = "\n".join(db.errors)
+	assert_string_contains(text, "unknown branch 'brute_force'")
+	assert_string_contains(text, "requires 'x_root' from another layer")

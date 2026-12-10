@@ -60,8 +60,15 @@ func refresh() -> void:
 	currencies = currencies or Disclosure.is_unlocked(state, Disclosure.TAB_OPS)
 	_currency_label.visible = currencies
 	if currencies:
-		var values: Dictionary = {"credits": state.credits, "zero_days": state.zero_days}
-		_set_text(_currency_label, tr("UI_TOP_CURRENCIES").format(values))
+		var values: Dictionary = {
+			"credits": state.credits,
+			"zero_days": state.zero_days,
+			"kernel": state.kernel_fragments,
+		}
+		var key: String = "UI_TOP_CURRENCIES"
+		if Singularity.discovered(state):
+			key = "UI_TOP_CURRENCIES_KERNEL"
+		_set_text(_currency_label, tr(key).format(values))
 	if not _details_label.visible:
 		return
 	var lines: PackedStringArray = [

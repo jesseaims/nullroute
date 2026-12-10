@@ -168,6 +168,7 @@ static func state_to_dict(state: GameState) -> Dictionary:
 			"zero_days": state.zero_days,
 			"kernel_fragments": state.kernel_fragments,
 		},
+		"singularity": {"zd_earned_cycle": state.zd_earned_cycle},
 		"run":
 		{
 			"hashes_total": state.run_hashes.to_dict(),
@@ -178,6 +179,7 @@ static func state_to_dict(state: GameState) -> Dictionary:
 		"revealed_generators": state.revealed_generators.keys(),
 		"upgrades": state.upgrades.keys(),
 		"exploits": state.exploits.keys(),
+		"kernel_modules": state.kernel_modules.keys(),
 		"achievements": {"unlocked": state.achievements.keys(), "progress": {}},
 		"operations": {"slots": _slots_to_array(state.operations)},
 		"buffs": buffs,
@@ -199,6 +201,7 @@ static func state_to_dict(state: GameState) -> Dictionary:
 			"taps_total": state.taps_total,
 			"operations_done": state.operations_done,
 			"prestiges": state.prestiges,
+			"singularities": state.singularities,
 			"playtime_s": state.playtime_s,
 			"offline_hours_max": state.offline_hours_max,
 		},
@@ -222,6 +225,11 @@ static func state_from_dict(data: Dictionary) -> GameState:
 	state.credits = _int(currencies, "credits")
 	state.zero_days = _int(currencies, "zero_days")
 	state.kernel_fragments = _int(currencies, "kernel_fragments")
+	# Saves from before prestige layer 2 have no block: -1 asks Singularity.backfill_cycle.
+	var singularity: Dictionary = _dict(data, "singularity")
+	state.zd_earned_cycle = (
+		_int(singularity, "zd_earned_cycle") if singularity.has("zd_earned_cycle") else -1
+	)
 	var run: Dictionary = _dict(data, "run")
 	state.run_hashes = _big(run, "hashes_total")
 	state.run_taps = _int(run, "taps")
@@ -239,6 +247,8 @@ static func state_from_dict(data: Dictionary) -> GameState:
 		state.upgrades[upgrade_id] = true
 	for exploit_id: String in _strings(data.get("exploits")):
 		state.exploits[exploit_id] = true
+	for module_id: String in _strings(data.get("kernel_modules")):
+		state.kernel_modules[module_id] = true
 	for badge_id: String in _strings(_dict(data, "achievements").get("unlocked")):
 		state.achievements[badge_id] = true
 	var raw_buffs: Variant = data.get("buffs", [])
@@ -270,6 +280,7 @@ static func state_from_dict(data: Dictionary) -> GameState:
 	state.taps_total = _int(stats, "taps_total")
 	state.operations_done = _int(stats, "operations_done")
 	state.prestiges = _int(stats, "prestiges")
+	state.singularities = _int(stats, "singularities")
 	state.playtime_s = _float(stats, "playtime_s")
 	state.offline_hours_max = _float(stats, "offline_hours_max")
 	state.flags = _dict(data, "flags").duplicate(true)

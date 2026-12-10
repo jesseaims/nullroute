@@ -177,8 +177,10 @@ static func late_game_state(content: ContentDB) -> GameState:
 		state.revealed_generators[gen.id] = true
 	for upgrade: UpgradeDef in content.upgrades:
 		state.upgrades[upgrade.id] = true
-	for exploit: ExploitDef in content.exploits:
+	for exploit: ExploitDef in content.exploits_in(ContentDB.LAYER_ZERO_DAY):
 		state.exploits[exploit.id] = true
+	for module: ExploitDef in content.exploits_in(ContentDB.LAYER_KERNEL):
+		state.kernel_modules[module.id] = true
 	for badge: AchievementDef in content.achievements:
 		state.achievements[badge.id] = true
 	state.market_items["extra_slot_1"] = 1

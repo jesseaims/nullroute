@@ -30,6 +30,7 @@ func _ready() -> void:
 	)
 	Events.overclock_activated.connect(func() -> void: play(HapticPatterns.HEAVY))
 	Events.prestiged.connect(func(_zero_days: int) -> void: play(HapticPatterns.HEAVY))
+	Events.singularity_performed.connect(func(_fragments: int) -> void: play(HapticPatterns.HEAVY))
 	Events.action_failed.connect(func() -> void: play(HapticPatterns.WARNING))
 	Events.intrusion_expired.connect(func() -> void: play(HapticPatterns.WARNING))
 

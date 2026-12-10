@@ -16,6 +16,9 @@ func _rich_state() -> GameState:
 	s.revealed_generators = {"burner_laptop": true, "gpu_rig": true}
 	s.upgrades = {"tap_01": true}
 	s.exploits = {"bf_01": true}
+	s.kernel_modules = {"k_01": true}
+	s.zd_earned_cycle = 41
+	s.singularities = 2
 	s.achievements = {"rigs_10_burner": true}
 	s.buffs.append(Buff.new("frenzy", Buff.KIND_TAP, 20.0, 7.25))
 	s.overclock_meter = 33.3
@@ -48,6 +51,9 @@ func _assert_same(a: GameState, b: GameState) -> void:
 	assert_eq(a.revealed_generators, b.revealed_generators)
 	assert_eq(a.upgrades, b.upgrades)
 	assert_eq(a.exploits, b.exploits)
+	assert_eq(a.kernel_modules, b.kernel_modules)
+	assert_eq(a.zd_earned_cycle, b.zd_earned_cycle)
+	assert_eq(a.singularities, b.singularities)
 	assert_eq(a.achievements, b.achievements)
 	assert_eq(a.buffs.size(), b.buffs.size())
 	for i: int in a.buffs.size():
@@ -130,6 +136,8 @@ func test_v1_fixture_loads() -> void:
 	assert_eq(state.buffs.size(), 1)
 	assert_almost_eq(state.playtime_s, 5231.4, 1e-9)
 	assert_eq(result["migrated_from"], 1)
+	assert_eq(state.zd_earned_cycle, -1, "saved before layer 2: backfilled when loaded")
+	assert_true(state.kernel_modules.is_empty())
 
 
 func test_missing_fields_use_defaults() -> void:

@@ -6,7 +6,8 @@ extends RefCounted
 ##   prod_g         = owned_g * base_prod_g * milestone_mult_g * gen_mult_g * synergy_g
 ##   base_rate      = sum(prod_g)
 ##   additive_pool  = 1 + global_add (badges, exploits) + unspent_zero_days * zd_unit_bonus
-##   multiplicative = global_mult * product(production buffs)
+##   multiplicative = global_mult * (1 + unspent_kernel_fragments * kf_unit_bonus)
+##                    * product(production buffs)
 ##   rate           = base_rate * additive_pool * multiplicative
 ##   tap            = ((base_value + tap_add) * tap_mult + tap_rate_fraction * base_rate)
 ##                    * product(tap buffs)
@@ -222,9 +223,9 @@ func buy_upgrade(upgrade_id: String) -> bool:
 	return true
 
 
-## Exploit Tree node state: owned, available (requirements met) or locked.
+## Exploit Tree node or Kernel module state: owned, available (requirements met) or locked.
 func exploit_status(exploit_id: String) -> ExploitStatus:
-	if state.exploits.has(exploit_id):
+	if state.owns_exploit(exploit_id):
 		return ExploitStatus.OWNED
 	var node: ExploitDef = content.exploit(exploit_id)
 	if node == null or not Conditions.all_met(node.requires, state, custom_conditions):
@@ -232,19 +233,33 @@ func exploit_status(exploit_id: String) -> ExploitStatus:
 	return ExploitStatus.AVAILABLE
 
 
-## True when the node is available and enough unspent Zero-Days are left.
+## True when the node is available and enough of its layer's currency is left.
 func can_buy_exploit(exploit_id: String) -> bool:
 	if exploit_status(exploit_id) != ExploitStatus.AVAILABLE:
 		return false
-	return state.zero_days >= content.exploit(exploit_id).cost
+	var node: ExploitDef = content.exploit(exploit_id)
+	return layer_balance(node.layer) >= node.cost
 
 
-## Buys an Exploit Tree node with Zero-Days (they stop counting for the unspent bonus).
+## Unspent currency of an exploit layer: Zero-Days or Kernel Fragments.
+func layer_balance(layer: String) -> int:
+	if layer == ContentDB.LAYER_KERNEL:
+		return state.kernel_fragments
+	return state.zero_days
+
+
+## Buys an Exploit Tree node with Zero-Days or a Kernel module with Kernel Fragments (spent
+## currency stops counting for its unspent bonus).
 func buy_exploit(exploit_id: String) -> bool:
 	if not can_buy_exploit(exploit_id):
 		return false
-	state.zero_days -= content.exploit(exploit_id).cost
-	state.exploits[exploit_id] = true
+	var node: ExploitDef = content.exploit(exploit_id)
+	if node.layer == ContentDB.LAYER_KERNEL:
+		state.kernel_fragments -= node.cost
+		state.kernel_modules[exploit_id] = true
+	else:
+		state.zero_days -= node.cost
+		state.exploits[exploit_id] = true
 	_dirty = true
 	return true
 
@@ -276,10 +291,11 @@ func _refresh() -> void:
 		var upg: UpgradeDef = content.upgrade(upgrade_id)
 		if upg != null:
 			effect_lists.append(upg.effects)
-	for exploit_id: String in state.exploits:
-		var node: ExploitDef = content.exploit(exploit_id)
-		if node != null:
-			effect_lists.append(node.effects)
+	for owned: Dictionary[String, bool] in [state.exploits, state.kernel_modules]:
+		for exploit_id: String in owned:
+			var node: ExploitDef = content.exploit(exploit_id)
+			if node != null:
+				effect_lists.append(node.effects)
 	for item_id: String in state.market_items:
 		var item: MarketItemDef = content.market_item(item_id)
 		if item != null and item.kind == MarketItemDef.KIND_UPGRADE:
@@ -311,7 +327,10 @@ func _compute_rate(with_totals: EffectTotals, base: BigNum) -> BigNum:
 func _compute_rate_with_buffs(with_totals: EffectTotals, base: BigNum, buffs: float) -> BigNum:
 	var zd_bonus: float = state.zero_days * content.balance.get_float("production.zd_unit_bonus")
 	var pool: float = 1.0 + with_totals.global_add + zd_bonus
-	var mult: float = with_totals.global_mult * buffs
+	var kf_bonus: float = (
+		state.kernel_fragments * content.balance.get_float("production.kf_unit_bonus")
+	)
+	var mult: float = with_totals.global_mult * (1.0 + kf_bonus) * buffs
 	return base.mul_float(pool * mult)
 
 

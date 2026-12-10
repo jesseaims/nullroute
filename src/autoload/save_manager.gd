@@ -50,6 +50,7 @@ func _ready() -> void:
 	Events.upgrade_bought.connect(func(_upgrade_id: String) -> void: save_now("purchase"))
 	Events.exploit_bought.connect(func(_exploit_id: String) -> void: save_now("exploit"))
 	Events.prestiged.connect(func(_zero_days: int) -> void: save_now("prestige"))
+	Events.singularity_performed.connect(func(_fragments: int) -> void: save_now("singularity"))
 	Events.market_item_bought.connect(func(_item_id: String) -> void: save_now("market"))
 	Events.theme_changed.connect(func() -> void: save_now("theme"))
 	Events.settings_changed.connect(save_settings)

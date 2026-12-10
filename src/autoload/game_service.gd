@@ -113,6 +113,11 @@ func check_discoveries() -> void:
 		_prestige_ready_logged = true
 		log_line("LOG_PRESTIGE_READY", {}, ConsoleLog.KIND_SUCCESS)
 		Events.prestige_ready.emit()
+	if not Singularity.discovered(state):
+		Singularity.update_ready(sim)
+		if Singularity.discovered(state):
+			log_line("LOG_SINGULARITY_READY", {}, ConsoleLog.KIND_SUCCESS)
+			Events.singularity_ready.emit()
 	for tab: String in Disclosure.update(state, content.balance):
 		log_line("LOG_TAB_UNLOCKED", {"tab_key": tab_key(tab)}, ConsoleLog.KIND_SUCCESS)
 		Events.tab_unlocked.emit(tab)
@@ -156,6 +161,7 @@ static func tab_key(tab: String) -> String:
 ## Swaps in a new state (load, import, fresh start).
 func replace_state(new_state: GameState) -> void:
 	state = new_state
+	Singularity.backfill_cycle(state, content)
 	sim = Simulation.new(content, state)
 	SecretBadges.register(sim)
 	_step.reset()
@@ -225,6 +231,21 @@ func prestige() -> int:
 	_prestige_ready_logged = false
 	log_line("LOG_PRESTIGE", {"zero_days": gain}, ConsoleLog.KIND_SUCCESS)
 	Events.prestiged.emit(gain)
+	Events.state_replaced.emit()
+	return gain
+
+
+## Performs a Singularity (prestige layer 2). Returns the Kernel Fragments gained (0 if none).
+func singularity() -> int:
+	var gain: int = Singularity.perform(sim, now_unix())
+	if gain < 1:
+		return 0
+	director.clear()
+	_step.reset()
+	_revealed_count = state.revealed_generators.size()
+	_prestige_ready_logged = false
+	log_line("LOG_SINGULARITY", {"kernel_fragments": gain}, ConsoleLog.KIND_SUCCESS)
+	Events.singularity_performed.emit(gain)
 	Events.state_replaced.emit()
 	return gain
 
@@ -319,6 +340,13 @@ func debug_force_prestige() -> void:
 	var needed: BigNum = content.balance.get_big("prestige.base")
 	if state.run_hashes.lt(needed):
 		debug_add_hashes(needed.sub(state.run_hashes))
+
+
+## Debug builds only: makes a Singularity available (enough Zero-Days earned in the cycle).
+func debug_force_singularity() -> void:
+	var needed: int = int(content.balance.get_float("singularity.base_zd"))
+	state.zd_earned_cycle = maxi(state.zd_earned_cycle, needed)
+	check_discoveries()
 
 
 ## Debug builds only: the next intrusion event appears on the next tick.

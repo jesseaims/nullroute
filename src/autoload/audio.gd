@@ -182,6 +182,7 @@ func _connect_events() -> void:
 	Events.intrusion_expired.connect(func() -> void: play(ERROR))
 	Events.overclock_activated.connect(func() -> void: play(OVERCLOCK))
 	Events.prestiged.connect(func(_zero_days: int) -> void: play(PRESTIGE))
+	Events.singularity_performed.connect(func(_fragments: int) -> void: play(PRESTIGE))
 	Events.action_failed.connect(func() -> void: play(ERROR))
 	Events.save_failed.connect(func(_message: String) -> void: play(ERROR))
 

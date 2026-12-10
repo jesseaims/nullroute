@@ -160,5 +160,6 @@ func _fingerprint(t: EffectTotals) -> String:
 			t.op_reward_mult,
 			t.unlocks,
 			t.synergies,
+			t.zd_gain_mult,
 		]
 	)

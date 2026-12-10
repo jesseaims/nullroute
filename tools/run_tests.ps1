@@ -53,6 +53,7 @@ Invoke-GodotStep "tests" @("--headless", "--path", $Root, "-s", "res://addons/gu
 # Pacing targets (data/balance.json -> pacing) must hold for both player models.
 Invoke-GodotStep "balance_active" @("--headless", "--path", $Root, "-s", "res://tools/balance_sim.gd", "--", "--strategy=active", "--hours=3", "--prestige", "--assert")
 Invoke-GodotStep "balance_idle" @("--headless", "--path", $Root, "-s", "res://tools/balance_sim.gd", "--", "--strategy=idle_checker", "--hours=80", "--assert")
+Invoke-GodotStep "balance_campaign" @("--headless", "--path", $Root, "-s", "res://tools/balance_sim.gd", "--", "--strategy=active", "--hours=5", "--campaign", "--assert")
 
 if ($script:Status -eq 0) { Write-Host "All checks passed." -ForegroundColor Green }
 exit $script:Status

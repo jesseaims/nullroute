@@ -32,6 +32,8 @@ func refresh() -> void:
 		_line("UI_STAT_PLAYTIME", UiFormat.duration(state.playtime_s)),
 		_line("UI_STAT_PRESTIGES", str(state.prestiges)),
 		_line("UI_STAT_ZERO_DAYS", str(state.zero_days)),
+		_line("UI_STAT_SINGULARITIES", str(state.singularities)),
+		_line("UI_STAT_KERNEL", "%d KF" % state.kernel_fragments),
 		_line("UI_STAT_EVENTS", "%d / %d" % [state.events_caught, state.events_seen]),
 		_line("UI_STAT_OFFLINE_MAX", UiFormat.duration(state.offline_hours_max * 3600.0)),
 		_line("UI_STAT_BADGES", "%d / %d" % [unlocked, content.achievements.size()]),

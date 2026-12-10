@@ -16,6 +16,8 @@ const SCHEMA: Dictionary[String, Dictionary] = {
 	"events_caught": {"min": "number"},
 	"operations_done": {"min": "number"},
 	"prestiges": {"min": "number"},
+	"singularities": {"min": "number"},
+	"kernel_owned": {"min": "number"},
 	"playtime_s": {"min": "number"},
 	"offline_hours_max": {"min": "number"},
 	"custom": {"name": "string"},
@@ -66,7 +68,7 @@ static func progress(
 		"upgrade_owned":
 			return 1.0 if state.upgrades.has(str(condition.get("id", ""))) else 0.0
 		"exploit_owned":
-			return 1.0 if state.exploits.has(str(condition.get("id", ""))) else 0.0
+			return 1.0 if state.owns_exploit(str(condition.get("id", ""))) else 0.0
 		"market_owned":
 			return 1.0 if state.market_items.has(str(condition.get("id", ""))) else 0.0
 		"taps_total":
@@ -77,6 +79,10 @@ static func progress(
 			return _ratio(state.operations_done, target)
 		"prestiges":
 			return _ratio(state.prestiges, target)
+		"singularities":
+			return _ratio(state.singularities, target)
+		"kernel_owned":
+			return _ratio(state.kernel_modules.size(), target)
 		"playtime_s":
 			return _ratio(state.playtime_s, target)
 		"offline_hours_max":

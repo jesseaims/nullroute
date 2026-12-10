@@ -54,6 +54,8 @@ func _ready() -> void:
 	Events.theme_unlocked.connect(_on_theme_unlocked)
 	Events.badge_unlocked.connect(_on_badge_unlocked)
 	Events.prestiged.connect(_on_prestiged)
+	Events.singularity_performed.connect(_on_singularity)
+	Events.singularity_ready.connect(func() -> void: _toast(tr("TOAST_SINGULARITY_READY")))
 	_event_overlay.caught.connect(_on_event_caught)
 	_more.import_requested.connect(_import.start)
 	_more.licenses_requested.connect(_licenses.open)
@@ -217,6 +219,11 @@ func _on_theme_unlocked(theme_id: String) -> void:
 func _on_prestiged(zero_days: int) -> void:
 	_toast(tr("TOAST_PRESTIGE").format({"count": zero_days}))
 	_wipe.play(zero_days)
+
+
+func _on_singularity(kernel_fragments: int) -> void:
+	_toast(tr("TOAST_SINGULARITY").format({"count": kernel_fragments}))
+	_wipe.play(kernel_fragments, WipeSequence.SINGULARITY_LINES)
 
 
 func _on_event_caught(_report: Dictionary) -> void:

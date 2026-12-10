@@ -44,6 +44,7 @@ func _ready() -> void:
 	crt.glitch_ended.connect(_sync_crt)
 	Events.settings_changed.connect(apply_settings)
 	Events.prestiged.connect(func(_zero_days: int) -> void: glitch())
+	Events.singularity_performed.connect(func(_fragments: int) -> void: glitch())
 	Events.intrusion_spawned.connect(func(_event: Dictionary) -> void: glitch())
 	Events.milestone_reached.connect(func(_id: String, _count: int) -> void: shake())
 	Events.generator_bought.connect(_on_generator_bought)

@@ -103,3 +103,40 @@ func test_settings_persist_apart_from_the_save() -> void:
 	SaveManager.load_settings()
 	assert_eq(GameService.settings.language, "it")
 	assert_true(GameService.settings.reduce_motion)
+
+
+func test_singularity_cycle_persists_across_restart() -> void:
+	watch_signals(Events)
+	var state: GameState = GameService.state
+	state.zd_earned_cycle = 299
+	state.zero_days = 20
+	state.exploits["bf_01"] = true
+	GameService.check_discoveries()
+	assert_signal_not_emitted(Events, "singularity_ready")
+	state.zd_earned_cycle = 300
+	GameService.check_discoveries()
+	assert_signal_emitted(Events, "singularity_ready")
+	assert_eq(GameService.singularity(), 3)
+	assert_signal_emitted_with_parameters(Events, "singularity_performed", [3])
+	assert_eq(SaveManager.last_save_reason, "singularity")
+	assert_true(GameService.buy_exploit("k_01"))
+	_restart()
+	state = GameService.state
+	assert_eq(state.singularities, 1)
+	assert_eq(state.kernel_fragments, 2)
+	assert_eq(state.zero_days, 0)
+	assert_eq(state.zd_earned_cycle, 0)
+	assert_true(state.exploits.is_empty())
+	assert_true(state.kernel_modules.has("k_01"))
+	assert_almost_eq(GameService.sim.totals().global_mult, 2.0, 1e-9)
+	assert_true(Singularity.discovered(state))
+
+
+func test_old_save_backfills_the_cycle_on_load() -> void:
+	var state := GameState.new()
+	state.zero_days = 5
+	state.exploits["bf_01"] = true
+	state.exploits["bf_02"] = true
+	state.zd_earned_cycle = -1
+	GameService.replace_state(state)
+	assert_eq(GameService.state.zd_earned_cycle, 8, "5 unspent + 1 + 2 spent")
