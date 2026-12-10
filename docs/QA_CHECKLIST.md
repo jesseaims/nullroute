@@ -230,13 +230,13 @@ did not load (report it).
 - If a notification does not arrive: schedule it again, leave DIAG and reopen it before it is
   due. The "notifications:" line should read "pending 1" (or more) and "refused 0"; report the
   line (COPY) either way.
-- [ ] With rigs producing and an operation running, go to the home screen: when the operation
+- [x] With rigs producing and an operation running, go to the home screen: when the operation
       ends, "Operation complete" arrives. (The offline-buffer one arrives after the offline cap,
-      4 h or more; the comeback one after 24 h.)
-- [ ] Reopen the app before they fire: nothing arrives later (they are cancelled).
-- [ ] Turn the setting off and go to the home screen: no notification arrives.
-- [ ] Deny the permission (iOS Settings > Notifications > NULLROUTE, or reinstall and refuse):
-      the game Settings shows the "Blocked by iOS" hint.
+      4 h or more; the comeback one after 24 h.) (2026-12-10)
+- [x] Reopen the app before they fire: nothing arrives later (they are cancelled). (2026-12-10)
+- [x] Turn the setting off and go to the home screen: no notification arrives. (2026-12-10)
+- [x] Deny the permission (iOS Settings > Notifications > NULLROUTE, or reinstall and refuse):
+      the game Settings shows the "Blocked by iOS" hint. (2026-12-10)
 
 ## Full checklist (from the brief, section 14)
 

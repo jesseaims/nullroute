@@ -88,6 +88,6 @@ output. Logs go to `build/test-logs/`.
   done, verified by the owner 2026-12-10; `v0.1.0` released (tag on `999ef88b`).
 - Phase 8 (stretch backlog), items chosen by the owner 2026-12-10, one at a time with a review
   after each: (1) prestige layer 2: done, verified by the owner 2026-12-10; (2) offline cron
-  jobs: done, verified by the owner 2026-12-10; (3) local notifications: implemented, awaiting
-  review (native extension in `native/`, built by the iOS workflow); (4) alternate icons;
+  jobs: done, verified by the owner 2026-12-10; (3) local notifications: done, verified
+  by the owner 2026-12-10 (native extension in `native/`, built by the iOS workflow); (4) alternate icons;
   (5) seasonal events. Not chosen: more languages, capture mode.
