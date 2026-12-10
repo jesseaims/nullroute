@@ -31,6 +31,8 @@ version (Windows: `Godot_v<version>-stable_win64_console.exe`).
 | Validate data only | `& $env:GODOT --headless -s res://tools/validate_data.gd` | `"$GODOT" --headless -s res://tools/validate_data.gd` |
 | Regenerate app icon (uses `assets/icons/source/icon_source.*` if present) | `& $env:GODOT --headless -s res://tools/gen_icons.gd` | same with `"$GODOT"` |
 | Regenerate per-rig upgrades | `& $env:GODOT --headless -s res://tools/gen_upgrades.gd` | same with `"$GODOT"` |
+| Regenerate sound effects and music | `& $env:GODOT --headless -s res://tools/gen_sfx.gd` | same with `"$GODOT"` |
+| Performance check (needs a window) | `& $env:GODOT --path . -s res://tools/perf_probe.gd` | same with `"$GODOT"` |
 | Balance report (see docs/BALANCE.md) | `& $env:GODOT --headless -s res://tools/balance_sim.gd -- --strategy=active --hours=1.5` | same with `"$GODOT"` |
 | Lint / format (needs Python + `pip install gdtoolkit==4.5.0`) | `gdlint src tools test`; `gdformat src tools test` | same |
 | Run the game | `& $env:GODOT --path .` | `"$GODOT" --path .` |
@@ -80,3 +82,5 @@ output. Logs go to `build/test-logs/`.
   Exploit Tree on Windows only; on-device check pending a natural first prestige).
 - Phase 5 (Operations, Credits, Black Market, themes, story beats): done, verified by the owner
   2026-12-10 (iPhone checks with the debug IPA, see `docs/IOS_BUILD.md`).
+- Phase 6 (polish: sound, music, haptics, CRT and other effects, launch screen, performance):
+  implemented, awaiting the owner's review and manual checks (`docs/QA_CHECKLIST.md`).

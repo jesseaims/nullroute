@@ -8,7 +8,7 @@ what actually exists.
 ```
 data/*.json ──► ContentDB (validated, immutable at runtime)
 src/core/      pure logic: state + rules, injected time (dt) and randomness
-src/autoload/  thin glue singletons (Events, GameService, SaveManager)
+src/autoload/  thin glue singletons (Events, GameService, SaveManager, Audio, Haptics)
 src/ui/        scenes that render state and call GameService
 ```
 
@@ -50,6 +50,10 @@ src/ui/        scenes that render state and call GameService
 | `operations.gd` | `Operations` | Slots, cost, reward, wall-clock progress, collect with loot (injected RNG), offline count, prestige handling. |
 | `black_market.gd` | `BlackMarket` | Item status and purchase, theme ownership/equip, loot fragments, Time Capsule. |
 | `story.gd` | `Story` | One-time story beats (seen ids in `GameState.flags`). |
+| `audio_levels.gd` | `AudioLevels` | Bus names; settings level → decibels (squared curve); every bus volume. |
+| `rate_limiter.gd` | `RateLimiter` | At most N actions per second, with the time passed in (sound and haptic throttling). |
+| `haptic_patterns.gd` | `HapticPatterns` | Haptic presets (duration, amplitude, rate) and the low/off levels. |
+| `count_up.gd` | `CountUp` | Displayed number that counts up to big jumps (log-space interpolation, cubic ease-out). |
 
 ### Caching and the tick
 
@@ -67,6 +71,8 @@ gaps go through the offline path).
 | `GameService` | Owns `ContentDB`, `GameState`, `Simulation`, `EventDirector` and `GameSettings`; runs the fixed-step tick (events and cron jobs included) and the 4 Hz discovery check (badges, prestige readiness, tabs, reveals); UI commands; debug helpers. |
 | `SaveManager` | Load on start, autosave, lifecycle saves (also on prestige and exploit buys), offline progress, export/import, `settings.json`. |
 | `DiagLogger` (`diag_logger.gd`) | `Logger` registered with `OS.add_logger`: last 200 engine/script log lines for Diagnostics. |
+| `Audio` | Buses, pooled and throttled sound effects mapped to Events, the ambient music, volumes from the settings. |
+| `Haptics` | Presets mapped to Events (manual taps come from the Terminal), throttled; vibrates on mobile only. |
 
 Intrusion events spawn only while `GameService.can_spawn_events()`: app running, boot finished
 and no modal open (each modal registers a blocker while visible).
@@ -97,12 +103,17 @@ when they become visible. Buttons call GameService; nothing in the UI computes g
 | `backup_banner.gd` | Backup reminder: export, later (snooze), dismiss. |
 | `components/hold_button.gd`, `ui_build.gd` | Hold-to-confirm button; small widget factories for code-built UI. |
 | `ui_format.gd`, `glyphs.gd` | Locale-aware numbers/durations, console line and upgrade texts; ASCII rig glyphs. |
+| `fx/fx_director.gd` | Created by `main.gd`: adds or removes the CRT overlay, shows the rain, plays glitch flashes and screen shakes from Events. |
+| `fx/crt_overlay.gd` + `crt.gdshader`, `fx/rain.gdshader` | CRT post effect over everything (screen texture); procedural code rain behind the layout (`%Rain`). |
+| `fx/floater_pool.gd`, `fx/press_fx.gd` | Pooled "+N" labels over EXECUTE; squash-and-flash press feedback for buttons. |
+| `fx/wipe_sequence.gd` | The Wipe & Reinstall sequence (blocks input and intrusion events while it plays). |
 
 Settings (`GameSettings`) are applied by `main.gd`: language (Auto = the device language if it is
 `en` or `it`, otherwise English), number notation (`UiFormat.mode`), text size and High Contrast
-(the theme is rebuilt with `ThemeBuilder.build(palette, scale)`), Battery Saver (30 FPS cap and
-low-processor mode). Reduce Motion is read by animated widgets. Audio, haptics and CRT values are
-stored for Phase 6. All text goes through translation keys in `i18n/strings.csv`; keys are never built
+(the theme is rebuilt with `ThemeBuilder.build(palette, scale)`), the frame cap and low-processor
+mode (`GameSettings.target_fps`, `low_processor_mode`). Audio applies the volumes, FxDirector the
+CRT and rain; animated widgets ask `GameSettings.motion_enabled()` / `effect_active()`.
+All text goes through translation keys in `i18n/strings.csv`; keys are never built
 dynamically, so `validate_data.gd` can check that every key used in `src/` exists and that
 none is unused.
 
@@ -138,7 +149,9 @@ Headless runs (tests, tools) never touch the real save: SaveManager is disabled 
 | `validate_data.gd` | Content + translation validation (CI). |
 | `gen_upgrades.gd` | Regenerates the 50 per-rig upgrades in `data/upgrades.json`. |
 | `balance_sim.gd` | Policy-driven player on a virtual clock; pacing report and `--assert`. |
-| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder. |
+| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image. |
+| `gen_sfx.gd` | Synthesizes the sound effects and music layers into `assets/audio/` (deterministic). |
+| `perf_probe.gd` | Needs a window: late-game run with every effect on; checks the brief 9.4 budget. |
 
 ## Translations
 
@@ -150,6 +163,16 @@ are filled by the UI with `String.format`.
 GUT. `unit/` covers every core module (golden values computed by hand in comments),
 `integration/` drives SaveManager + GameService on a scratch folder, `smoke/` instantiates every
 scene. `fixtures/` holds frozen save files (never regenerate an existing one). `helpers/test_content.gd` is a small hand-made content set.
+
+## Performance (brief 9.4)
+
+`tools/perf_probe.gd` measures script time per frame between two marker nodes (first and last
+process priority). `Performance.TIME_PROCESS` is not an average: the engine reports the worst
+frame of the last second, so it is printed separately. On the development PC (Windows,
+Compatibility renderer, late-game state, every effect on, 10 taps/s, a tab change every 2 s):
+script time 0.36 ms per frame on average, 2.5 ms at the 95th percentile, 60 FPS, 66 MB static
+memory, an 8 KB late-game save. Device numbers come from MORE > DIAG on the iPhone (FPS, frame
+and tick time, memory, startup time).
 
 ## Build info
 

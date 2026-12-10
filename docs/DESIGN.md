@@ -205,14 +205,62 @@ theme's `info` color.
 ## Settings
 
 Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA palette on black),
-Battery Saver, audio volumes and mute, haptics, CRT intensity and per-effect toggles (the last
-three groups are stored now and used in Phase 6), export/import, reset (button, then a 3 s hold;
-old files are kept in an `unreadable_<time>` folder), version and build, credits, repository link.
-Settings live in `settings.json` next to the saves, so importing a save never changes them.
+Battery Saver, audio volumes (master, sound effects, music; - / + in 20% steps) and mute, haptics
+(off/low/normal), CRT intensity (0-100% in 20% steps) and per-effect toggles, export/import,
+reset (button, then a 3 s hold; old files are kept in an `unreadable_<time>` folder), version and
+build, credits, repository link. Settings live in `settings.json` next to the saves, so importing
+a save never changes them.
+
+## Feedback: sound, haptics, effects (Phase 6)
+
+**Sound** (`tools/gen_sfx.gd`, `src/autoload/audio.gd`). Every sound is synthesized by the tool
+(square, triangle, sine and seeded noise voices) and committed as small 16-bit WAV files:
+tap, interface click, buy, upgrade, success, milestone, error, intrusion event, catch, overclock,
+prestige, boot line. Buses Master, SFX, Music and UI (clicks, 4 dB under the effects, on the
+effects level). A level maps to decibels on a squared curve (`AudioLevels`); mute silences
+Master. Eight pooled players, each effect throttled (taps at most 12/s, most others 6/s), pitch
+varied by up to 5%. Purchases by Cron jobs are silent.
+Music: an 8 s drone on A that loops seamlessly (every partial completes whole cycles) and a
+plucked note played every 2-5 s at a random pitch of the A minor pentatonic. It stops when the
+music or master level is 0 or muted. Default levels: master 80%, effects 100%, music 60%.
+iOS: the audio session is Ambient, so the silent switch mutes the game and music from other apps
+keeps playing.
+
+**Haptics** (`src/autoload/haptics.gd`, `HapticPatterns`). Presets: tick (manual taps on
+EXECUTE only, 15 ms), success (purchases, collect, catch, 30 ms), heavy (milestones, overclock,
+prestige, 80 ms), warning (a failed action or a missed event, 50 ms). "Low" halves the amplitude.
+Each preset is throttled. `Input.vibrate_handheld` runs only on mobile builds.
+
+**Visual effects** (`src/ui/fx/`). Default: CRT at 50% and every effect on.
+- CRT overlay (`crt.gdshader`, reads the screen texture): scanlines (one dark row in three
+  physical pixels), barrel curvature (corners at most 2% inward at 100%), vignette, chromatic
+  aberration, slow flicker, light noise. At 0% the overlay leaves the scene.
+- Code rain (`rain.gdshader`): procedural glyph columns behind the panels at 14% opacity.
+- Glitch flash (0.35 s, slice displacement and color split) on prestige and when an intrusion
+  event appears, also with the CRT at 0%.
+- Screen shake (at most 6 px, 150 ms) on rig milestones and on buying 100+ rigs at once.
+- Floating "+N" over EXECUTE (12 pooled labels, at most 12/s), press feedback on the main buttons
+  (squash to 96% and a flash), the hashes in the top bar count up over 0.6 s when they jump by
+  more than 25%.
+- Wipe & Reinstall sequence: seven fake wipe commands in about 3.5 s, then a fade. It can be
+  skipped with a tap once it has been watched to the end (flag `wipe_sequence_seen`).
+
+Rules (`GameSettings.effect_active`): Reduce Motion turns off flicker, glitch, rain, shake and
+floating numbers (squash too; flashes stay); Battery Saver turns off flicker and rain, freezes the
+CRT noise and caps the frame rate at 30 FPS (60 otherwise). The engine uses low-processor mode
+(redraw only on change) when nothing animates: Battery Saver, or CRT at 0% without rain.
+
+**Launch.** `tools/gen_icons.gd` also draws `assets/icons/splash.png` (the ">_" glyph and a
+pixel-font NULLROUTE on the Phosphor background), shown by the boot splash and the iOS launch
+storyboard.
 
 ## Known limitations
 
-- Audio, haptics, CRT: Phase 6.
 - Credits are earned only from Operations and the rare data-cache event reward.
 - The active event icon is not saved: closing the app while one is on screen loses it.
 - `auto_buy` cron jobs do not act offline in v1 (brief 7.4).
+- In a late game (every Cron job owned, huge balances) a Cron jobs run takes about 6 ms on a
+  desktop CPU once a second, because every purchase rebuilds the cached totals. It stays inside
+  a frame; worth revisiting if the iPhone shows a hitch.
+- Curvature bends the picture slightly, so at 100% a touch near a corner lands a few pixels off
+  the drawn button (targets are 132 px tall, so this is harmless).

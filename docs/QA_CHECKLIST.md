@@ -138,6 +138,37 @@ IPA, including a kill from the app switcher.
 - [ ] Exploit Tree on the iPhone: while pinching, moving both fingers also moves the view
       (zoom and pan together); one finger still pans; a tap still selects a node.
 
+## Phase 6: polish (sound, haptics, effects, performance)
+
+On Windows first, then on the iPhone (release or debug IPA). Settings are in MORE > SETTINGS.
+
+- [ ] Launch: the launch screen shows the ">_" glyph and NULLROUTE on the dark green background,
+      with no white flash, then the game.
+- [ ] Sound: taps click (also while holding EXECUTE), purchases, upgrades, badges, intrusion events
+      (appear, catch, miss), overclock and the reset each have their own sound; nothing is harsh
+      or too loud; Cron jobs purchases are silent.
+- [ ] Music: a soft drone with occasional notes; Music at 0% or Mute stops it; the -/+ rows change
+      the master, sound effects and music volumes in 20% steps.
+- [ ] iPhone: with the silent switch on, the game is silent; music from another app (e.g. a podcast)
+      keeps playing while the game makes sounds.
+- [ ] Haptics (iPhone): a light tick on each EXECUTE tap (not while holding), a tap on purchases,
+      a stronger one on overclock, milestones and the reset; Low is weaker; Off has none.
+- [ ] CRT at 50% (default): scanlines, slightly curved edges, darker corners, a faint flicker;
+      text stays readable everywhere, also with the Paper theme and with High Contrast. 100% is
+      stronger but readable; 0% removes everything (taps still land where expected).
+- [ ] Each effect switch works on its own: scanlines, curvature, chromatic aberration, flicker,
+      glitch, code rain (visible in the gaps between panels).
+- [ ] Glitch flash when an intrusion event appears and on Wipe & Reinstall.
+- [ ] Screen shake when a rig reaches a milestone (e.g. 25 owned) and when buying 100+ at once.
+- [ ] "+N" numbers float up from EXECUTE; buttons squash and flash when pressed; the hashes in
+      the top bar roll up after a big gain (Time Capsule, a caught lump sum).
+- [ ] Wipe & Reinstall: a ~3.5 s sequence of fake commands, then the fresh run; the first time it
+      cannot be skipped, later a tap skips it.
+- [ ] Reduce Motion: no flicker, glitch, rain, shake, floating numbers or squash.
+- [ ] Battery Saver: no flicker or rain, 30 FPS (DIAG shows max_fps=30 low_cpu=true).
+- [ ] Performance (iPhone, DIAG): about 60 FPS while tapping with all effects on; note the frame
+      time, memory and startup values and report them; the phone does not get warm in 10 minutes.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
