@@ -228,3 +228,46 @@ func test_exploit_layers_are_validated() -> void:
 	var text: String = "\n".join(db.errors)
 	assert_string_contains(text, "unknown branch 'brute_force'")
 	assert_string_contains(text, "requires 'x_root' from another layer")
+
+
+func _db_with_market(market: Array) -> ContentDB:
+	var db: ContentDB = ContentDB.from_data(
+		TestContent.generators(), TestContent.upgrades(), TestContent.BALANCE, TestContent.themes()
+	)
+	db.add_meta(TestContent.achievements(), TestContent.exploits(), TestContent.events())
+	db.add_economy(TestContent.operations(), market, TestContent.story())
+	return db
+
+
+func test_icon_items_parse_their_icon() -> void:
+	var db: ContentDB = TestContent.economy_db()
+	assert_true(db.is_valid(), str(db.errors))
+	var halo: MarketItemDef = db.market_item("icon_halo")
+	assert_eq(halo.kind, MarketItemDef.KIND_ICON)
+	assert_eq(halo.icon, "halo")
+	assert_eq(halo.icon_style, MarketItemDef.ICON_STYLE_RING)
+	assert_true(halo.icon_colors["accent"].is_equal_approx(Color("#22FF44")))
+
+
+func test_invalid_icon_items_are_reported() -> void:
+	var market: Array = TestContent.market()
+	var bad_id: Dictionary = (market[5] as Dictionary).duplicate(true)
+	bad_id["id"] = "icon_bad_id"
+	bad_id["icon"]["id"] = "Bad Id"
+	var duplicate: Dictionary = (market[5] as Dictionary).duplicate(true)
+	duplicate["id"] = "icon_neon_again"
+	var bad_look: Dictionary = (market[5] as Dictionary).duplicate(true)
+	bad_look["id"] = "icon_bad_look"
+	bad_look["icon"] = {"id": "bad_look", "style": "spiral", "background": "nope"}
+	var missing: Dictionary = (market[5] as Dictionary).duplicate(true)
+	missing["id"] = "icon_missing"
+	missing.erase("icon")
+	var db: ContentDB = _db_with_market(market + [bad_id, duplicate, bad_look, missing])
+	assert_true(_has_error(db, "icon id 'Bad Id'"), str(db.errors))
+	assert_true(_has_error(db, "duplicate icon id 'neon'"), str(db.errors))
+	assert_true(_has_error(db, "unknown icon style 'spiral'"), str(db.errors))
+	assert_true(_has_error(db, "icon color 'background'"), str(db.errors))
+	assert_true(_has_error(db, "icon color 'panel'"), str(db.errors))
+	assert_true(_has_error(db, "needs an 'icon' object"), str(db.errors))
+	assert_true(ContentDB.is_icon_id("zero_day2"))
+	assert_false(ContentDB.is_icon_id(""))

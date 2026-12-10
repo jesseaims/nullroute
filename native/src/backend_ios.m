@@ -13,6 +13,7 @@ static _Atomic int64_t permission = NR_PERMISSION_UNKNOWN;
 static _Atomic int64_t scheduled = 0;
 static _Atomic int64_t pending = -1;
 static _Atomic int64_t failed = 0;
+static _Atomic int64_t icon_failures = 0;
 
 static void refresh_permission(void) {
 	UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
@@ -122,4 +123,27 @@ int64_t nr_pending_count(void) {
 
 int64_t nr_failed_count(void) {
 	return failed;
+}
+
+int64_t nr_app_icons_supported(void) {
+	return [UIApplication sharedApplication].supportsAlternateIcons ? 1 : 0;
+}
+
+void nr_set_app_icon(const char *name) {
+	NSString *icon = name[0] == '\0' ? nil : [NSString stringWithUTF8String:name];
+	UIApplication *app = [UIApplication sharedApplication];
+	if ((icon == nil && app.alternateIconName == nil) || [icon isEqualToString:app.alternateIconName]) {
+		return;
+	}
+	[app setAlternateIconName:icon
+			completionHandler:^(NSError *error) {
+				if (error != nil) {
+					icon_failures++;
+					NSLog(@"NullrouteNative: icon change refused: %@", error);
+				}
+			}];
+}
+
+int64_t nr_app_icon_failures(void) {
+	return icon_failures;
 }

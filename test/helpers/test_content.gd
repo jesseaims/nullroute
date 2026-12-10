@@ -162,7 +162,25 @@ static func market() -> Array:
 			}
 		),
 		_item("capsule", "consumable", 5, {"grant_production_s": 100}),
+		_item("icon_neon", "icon", 7, {"icon": icon("neon", "glyph")}),
+		_item(
+			"icon_halo",
+			"icon",
+			9,
+			{"icon": icon("halo", "ring"), "requires": [{"type": "prestiges", "min": 1}]}
+		),
 	]
+
+
+## The "icon" object of an icon item.
+static func icon(icon_id: String, style: String) -> Dictionary:
+	return {
+		"id": icon_id,
+		"style": style,
+		"background": "#000000",
+		"panel": "#111111",
+		"accent": "#22FF44",
+	}
 
 
 static func story() -> Array:

@@ -1,8 +1,8 @@
 class_name SettingsPane
 extends VBoxContainer
 ## Settings (brief 8.3): language, numbers, text size, accessibility, battery saver, audio
-## volumes, haptics, CRT intensity and effect toggles, notifications (iOS), save
-## export/import/reset, version, credits and the repository link.
+## volumes, haptics, CRT intensity and effect toggles, notifications and the app icon (iOS),
+## save export/import/reset, version, credits and the repository link.
 
 signal import_requested
 signal licenses_requested
@@ -15,6 +15,8 @@ const VOLUME_LEVELS: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
 const CRT_LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 ## Width of a level row's text compared with each of its - / + buttons.
 const LEVEL_TEXT_RATIO: float = 3.0
+## Side of the icon previews in the App icon section (the height of a list row).
+const ICON_PREVIEW_SIDE: float = UiBuild.TOUCH_HEIGHT
 
 var _rows: VBoxContainer
 var _reset_hold: HoldButton
@@ -54,6 +56,8 @@ func refresh() -> void:
 	_rows.add_child(UiBuild.label(tr("UI_FX_NOTE"), ThemeBuilder.DIM_LABEL))
 	if Notifier.available():
 		_notifications(settings.notifications)
+	if AppIcons.available():
+		_app_icons()
 	_header("UI_SETTINGS_SAVE")
 	_rows.add_child(UiBuild.list_button(tr("UI_EXPORT"), _on_export))
 	_rows.add_child(UiBuild.list_button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
@@ -132,6 +136,29 @@ func _notifications(on: bool) -> void:
 	_rows.add_child(UiBuild.label(tr("UI_NOTIF_HINT"), ThemeBuilder.DIM_LABEL))
 	if on and Notifier.permission() == Notifier.PERMISSION_DENIED:
 		_rows.add_child(UiBuild.label(tr("UI_NOTIF_DENIED"), ThemeBuilder.WARNING_LABEL))
+
+
+## One row per owned icon (the default first): a preview and a button that switches to it.
+func _app_icons() -> void:
+	_header("UI_SETTINGS_APP_ICON")
+	var in_use: String = AppIcons.current()
+	_icon_row("", tr("UI_ICON_DEFAULT"), in_use)
+	for item: MarketItemDef in BlackMarket.owned_icons(GameService.state, GameService.content):
+		_icon_row(item.icon, tr(item.name_key), in_use)
+	_rows.add_child(UiBuild.label(tr("UI_ICON_HINT"), ThemeBuilder.DIM_LABEL))
+
+
+func _icon_row(icon_id: String, icon_name: String, in_use: String) -> void:
+	var text: String = icon_name
+	if icon_id == in_use:
+		text = tr("UI_ICON_IN_USE").format({"name": icon_name})
+	var button: TapRow = UiBuild.list_button(text, func() -> void: AppIcons.choose(icon_id))
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 20)
+	line.add_child(UiBuild.app_icon_preview(icon_id, ICON_PREVIEW_SIDE))
+	line.add_child(button)
+	_rows.add_child(line)
 
 
 func _change(property: String, value: Variant) -> void:

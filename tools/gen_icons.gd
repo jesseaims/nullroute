@@ -9,8 +9,22 @@ extends SceneTree
 ## derives every other required size from it.
 ## The launch image (res://assets/icons/splash.png, used by the boot splash and the iOS launch
 ## storyboard) is always procedural: the ">_" glyph over a pixel-font "NULLROUTE".
+## Alternate home-screen icons (Phase 8.4) are always procedural too: one ALT_SIZE PNG per icon
+## item of data/black_market.json, in ALT_DIR, named after the item's icon id. The game shows
+## them in Settings; tools/ci/add_alt_icons.sh copies them into the iOS app bundle.
 
 const OUTPUT_PATH: String = "res://assets/icons/icon.png"
+const ALT_DIR: String = "res://assets/icons/alt"
+## iPhone home-screen icon at @3x (60 pt); CI derives the @2x size from it.
+const ALT_SIZE: int = 180
+## Ring style: radius and thickness in 1024-pixel units, drawn in RING_CELL squares.
+const RING_RADIUS: float = 440.0
+const RING_HALF_WIDTH: float = 22.0
+const RING_CELL: int = 16
+## Ring style: the glyph is drawn smaller (pixels per glyph cell) so it clears the ring.
+const RING_GLYPH_CELL: int = 44
+## Center of the glyph's drawn pixels, in glyph cells (columns 2-13, rows 4-11).
+const GLYPH_CENTER: Vector2i = Vector2i(8, 8)
 const SPLASH_PATH: String = "res://assets/icons/splash.png"
 ## Base viewport size (project.godot), so the splash maps 1:1 on the reference iPhone.
 const SPLASH_SIZE: Vector2i = Vector2i(1179, 2556)
@@ -87,7 +101,51 @@ func _init() -> void:
 		quit(1)
 		return
 	print("gen_icons: wrote %s" % SPLASH_PATH)
+	if not write_alt_icons():
+		quit(1)
+		return
 	quit(0)
+
+
+## Writes one ALT_SIZE icon per icon item and removes icons no item names any more.
+static func write_alt_icons() -> bool:
+	var content: ContentDB = ContentDB.load_from_dir("res://data")
+	if not content.is_valid():
+		printerr("gen_icons: invalid data: %s" % ", ".join(content.errors))
+		return false
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ALT_DIR))
+	var written: PackedStringArray = []
+	for item: MarketItemDef in content.market_items:
+		if item.kind != MarketItemDef.KIND_ICON:
+			continue
+		var path: String = alt_icon_path(item.icon)
+		var err: Error = build_alt_icon(item).save_png(ProjectSettings.globalize_path(path))
+		if err != OK:
+			printerr("gen_icons: failed to save %s: %s" % [path, error_string(err)])
+			return false
+		written.append(path.get_file())
+		print("gen_icons: wrote %s" % path)
+	for file: String in DirAccess.get_files_at(ALT_DIR):
+		var png: String = file.trim_suffix(".import")
+		if png.get_extension() == "png" and not written.has(png):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ALT_DIR.path_join(file)))
+			print("gen_icons: removed %s" % file)
+	return true
+
+
+## Path of the alternate icon `icon_id` (also read by the Settings screen).
+static func alt_icon_path(icon_id: String) -> String:
+	return ALT_DIR.path_join(icon_id + ".png")
+
+
+## The ALT_SIZE icon of an icon item.
+static func build_alt_icon(item: MarketItemDef) -> Image:
+	var colors: Dictionary[String, Color] = item.icon_colors
+	var image: Image = build_icon_with(
+		colors["background"], colors["panel"], colors["accent"], item.icon_style
+	)
+	image.resize(ALT_SIZE, ALT_SIZE, Image.INTERPOLATE_LANCZOS)
+	return image
 
 
 ## Builds the launch image: background, the ">_" glyph and the title, centered.
@@ -122,15 +180,31 @@ static func build_splash() -> Image:
 
 ## Builds the procedural 1024x1024 placeholder icon.
 static func build_icon() -> Image:
+	return build_icon_with(BACKGROUND, PANEL, ACCENT, MarketItemDef.ICON_STYLE_GLYPH)
+
+
+## The procedural icon in any colors: background, an inset panel, then (ring style) a ring and
+## the ">_" glyph in `accent`. Opaque RGB, SIZE x SIZE.
+static func build_icon_with(background: Color, panel: Color, accent: Color, style: String) -> Image:
 	var image: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
-	image.fill(BACKGROUND)
+	image.fill(background)
 	var cell: int = SIZE / GRID
-	image.fill_rect(Rect2i(cell, cell, SIZE - 2 * cell, SIZE - 2 * cell), PANEL)
+	image.fill_rect(Rect2i(cell, cell, SIZE - 2 * cell, SIZE - 2 * cell), panel)
+	if style == MarketItemDef.ICON_STYLE_RING:
+		var center := Vector2(SIZE, SIZE) / 2.0
+		for y: int in range(0, SIZE, RING_CELL):
+			for x: int in range(0, SIZE, RING_CELL):
+				var at := Vector2(x, y) + Vector2.ONE * (RING_CELL / 2.0)
+				if absf(at.distance_to(center) - RING_RADIUS) <= RING_HALF_WIDTH:
+					image.fill_rect(Rect2i(x, y, RING_CELL, RING_CELL), accent)
+	var glyph_cell: int = RING_GLYPH_CELL if style == MarketItemDef.ICON_STYLE_RING else cell
+	var origin: Vector2i = Vector2i(SIZE, SIZE) / 2 - GLYPH_CENTER * glyph_cell
 	for row: int in GLYPH.size():
 		var line: String = GLYPH[row]
 		for col: int in line.length():
 			if line[col] == "#":
-				image.fill_rect(Rect2i(col * cell, row * cell, cell, cell), ACCENT)
+				var at: Vector2i = origin + Vector2i(col, row) * glyph_cell
+				image.fill_rect(Rect2i(at, Vector2i.ONE * glyph_cell), accent)
 	return image
 
 

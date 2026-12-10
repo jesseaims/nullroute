@@ -5,6 +5,9 @@ extends RefCounted
 
 ## Minimum touch target height in base-viewport pixels (brief 8.1: 44 pt).
 const TOUCH_HEIGHT: int = 132
+## Alternate home-screen icons written by tools/gen_icons.gd (its ALT_DIR), and the main icon.
+const APP_ICON_DIR: String = "res://assets/icons/alt"
+const APP_ICON_DEFAULT: String = "res://assets/icons/icon.png"
 ## Buttons pass input on (MOUSE_FILTER_PASS) so a drag that starts on them still scrolls the
 ## surrounding ScrollContainer, as in the Rigs and Upgrades lists.
 
@@ -49,6 +52,20 @@ static func hold_button(text: String, on_confirmed: Callable) -> HoldButton:
 	result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result.mouse_filter = Control.MOUSE_FILTER_PASS
 	result.confirmed.connect(on_confirmed)
+	return result
+
+
+## A square, non-interactive preview of the home-screen icon `icon_id` ("" is the default).
+static func app_icon_preview(icon_id: String, side: float) -> TextureRect:
+	var path: String = APP_ICON_DEFAULT
+	if not icon_id.is_empty():
+		path = APP_ICON_DIR.path_join(icon_id + ".png")
+	var result := TextureRect.new()
+	result.texture = load(path) as Texture2D
+	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.custom_minimum_size = Vector2(side, side)
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return result
 
 

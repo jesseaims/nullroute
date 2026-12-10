@@ -49,3 +49,15 @@ int64_t nr_pending_count(void) {
 int64_t nr_failed_count(void) {
 	return 0;
 }
+
+int64_t nr_app_icons_supported(void) {
+	return 0;
+}
+
+void nr_set_app_icon(const char *name) {
+	(void)name;
+}
+
+int64_t nr_app_icon_failures(void) {
+	return 0;
+}

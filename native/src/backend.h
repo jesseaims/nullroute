@@ -34,4 +34,13 @@ int64_t nr_pending_count(void);
 // Schedule requests the system refused since launch.
 int64_t nr_failed_count(void);
 
+// 1 when the system supports alternate home-screen icons, else 0.
+int64_t nr_app_icons_supported(void);
+// Switches the home-screen icon to the alternate icon `name` (declared in Info.plist by
+// tools/ci/add_alt_icons.sh); an empty name restores the primary icon. Asynchronous; the
+// system shows its own confirmation.
+void nr_set_app_icon(const char *name);
+// Icon changes the system refused since launch.
+int64_t nr_app_icon_failures(void);
+
 #endif

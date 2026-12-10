@@ -69,8 +69,8 @@ jobs:
       - name: Generate icons
         run: '"$GODOT" --headless --path . -s res://tools/gen_icons.gd'
 
-      # Local notifications: the NullrouteNative GDExtension (native/), registered before the
-      # import (see the script for why).
+      # Local notifications and alternate icons: the NullrouteNative GDExtension (native/),
+      # registered before the import (see the script for why).
       - name: Build native extension
         run: tools/ci/build_native.sh
 
@@ -109,6 +109,8 @@ jobs:
           ipa_name="nullroute-${{ steps.info.outputs.version }}-${{ steps.info.outputs.short_sha }}${{ steps.info.outputs.suffix }}-unsigned.ipa"
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$app" build/ipa/Payload/
+          # Alternate home-screen icons: files and Info.plist entries (see the script).
+          tools/ci/add_alt_icons.sh "build/ipa/Payload/$(basename "$app")"
           (cd build/ipa && zip -qry "../${ipa_name}" Payload)
           (cd build && shasum -a 256 "${ipa_name}" > "${ipa_name}.sha256")
           cat "build/${ipa_name}.sha256"

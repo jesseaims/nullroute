@@ -5,7 +5,14 @@ extends RefCounted
 const KIND_THEME: String = "theme"
 const KIND_UPGRADE: String = "upgrade"
 const KIND_CONSUMABLE: String = "consumable"
-const KINDS: Array[String] = [KIND_THEME, KIND_UPGRADE, KIND_CONSUMABLE]
+const KIND_ICON: String = "icon"
+const KINDS: Array[String] = [KIND_THEME, KIND_UPGRADE, KIND_CONSUMABLE, KIND_ICON]
+## Icon drawings: the ">_" glyph alone, or inside a ring.
+const ICON_STYLE_GLYPH: String = "glyph"
+const ICON_STYLE_RING: String = "ring"
+const ICON_STYLES: Array[String] = [ICON_STYLE_GLYPH, ICON_STYLE_RING]
+## Colors every icon item defines.
+const ICON_COLORS: Array[String] = ["background", "panel", "accent"]
 
 var id: String = ""
 var kind: String = KIND_UPGRADE
@@ -20,3 +27,9 @@ var requires: Array[Dictionary] = []
 var effects: Array[Dictionary] = []
 ## Consumables: seconds of idle production granted on purchase (Time Capsule).
 var grant_production_s: float = 0.0
+## Icon items: the iOS alternate icon name (also the file name, see tools/gen_icons.gd).
+var icon: String = ""
+## Icon items: ICON_COLORS by name.
+var icon_colors: Dictionary[String, Color] = {}
+## Icon items: one of ICON_STYLES.
+var icon_style: String = ICON_STYLE_GLYPH

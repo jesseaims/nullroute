@@ -123,3 +123,30 @@ func test_pre_phase_5_market_block_loads_with_defaults() -> void:
 	restored = SaveCodec.state_from_dict(data)
 	assert_true(restored.themes_owned.is_empty())
 	assert_true(restored.operations.is_empty())
+
+
+func test_icon_items_are_owned_once_and_listed_in_shop_order() -> void:
+	var state: GameState = _sim.state
+	state.credits = 100
+	assert_true(BlackMarket.owns_icon(state, _sim.content, ""), "the default icon is always owned")
+	assert_false(BlackMarket.owns_icon(state, _sim.content, "neon"))
+	assert_eq(_status("icon_halo"), BlackMarket.Status.LOCKED, "needs a prestige")
+	assert_true(BlackMarket.buy(_sim, "icon_neon"))
+	assert_eq(state.credits, 93)
+	assert_eq(_status("icon_neon"), BlackMarket.Status.OWNED)
+	assert_false(BlackMarket.buy(_sim, "icon_neon"), "already owned")
+	assert_true(BlackMarket.owns_icon(state, _sim.content, "neon"))
+	state.prestiges = 1
+	assert_true(BlackMarket.buy(_sim, "icon_halo"))
+	var owned: Array[String] = []
+	for item: MarketItemDef in BlackMarket.owned_icons(state, _sim.content):
+		owned.append(item.icon)
+	assert_eq(owned, ["neon", "halo"] as Array[String])
+	assert_false(BlackMarket.owns_icon(state, _sim.content, "unknown"))
+
+
+func test_icon_items_have_no_effects_on_the_simulation() -> void:
+	_sim.state.credits = 100
+	var before: int = _sim.totals().op_slots
+	BlackMarket.buy(_sim, "icon_neon")
+	assert_eq(_sim.totals().op_slots, before)

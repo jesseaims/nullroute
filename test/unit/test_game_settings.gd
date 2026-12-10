@@ -112,3 +112,14 @@ func test_notifications_are_off_by_default() -> void:
 	assert_false(GameSettings.new().notifications)
 	assert_false(GameSettings.from_dict({"notifications": "yes"}).notifications)
 	assert_true(GameSettings.from_dict({"notifications": true}).notifications)
+
+
+func test_app_icon_round_trip_and_validation() -> void:
+	assert_eq(GameSettings.new().app_icon, "", "the default icon until one is chosen")
+	var settings := GameSettings.new()
+	settings.app_icon = "amber_crt"
+	assert_eq(GameSettings.from_dict(settings.to_dict()).app_icon, "amber_crt")
+	for bad: Variant in ["Amber", "../x", "1st", 7]:
+		var data: Dictionary = settings.to_dict()
+		data["app_icon"] = bad
+		assert_eq(GameSettings.from_dict(data).app_icon, "", str(bad))

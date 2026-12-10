@@ -1,13 +1,16 @@
 class_name MarketPane
 extends VBoxContainer
 ## Black Market (brief 4.10): themes with color swatches (equip, buy or try for a few seconds),
-## then permanent upgrades and consumables. Prices are in Credits.
+## then permanent upgrades, consumables and home-screen icons (with a preview; chosen in
+## Settings). Prices are in Credits.
 
 signal toast_requested(text: String)
 
 ## Colors shown as swatches on each theme card.
 const SWATCHES: Array[String] = ["background", "panel", "text", "accent", "warning"]
 const SWATCH_SIZE: Vector2 = Vector2(56, 56)
+## Side of the icon previews on icon item cards.
+const ICON_PREVIEW_SIDE: float = 144.0
 
 var _credits: Label
 var _cards: Dictionary[String, Dictionary] = {}
@@ -25,7 +28,11 @@ func _ready() -> void:
 			_add_theme_card(item.theme, item)
 	add_child(UiBuild.label(tr("UI_MARKET_ITEMS"), ThemeBuilder.HEADER_LABEL))
 	for item: MarketItemDef in content.market_items:
-		if item.kind != MarketItemDef.KIND_THEME:
+		if item.kind != MarketItemDef.KIND_THEME and item.kind != MarketItemDef.KIND_ICON:
+			_add_item_card(item)
+	add_child(UiBuild.label(tr("UI_MARKET_ICONS"), ThemeBuilder.HEADER_LABEL))
+	for item: MarketItemDef in content.market_items:
+		if item.kind == MarketItemDef.KIND_ICON:
 			_add_item_card(item)
 
 
@@ -42,6 +49,10 @@ func refresh() -> void:
 		var try_row: TapRow = card.get("try")
 		if item != null and item.kind != MarketItemDef.KIND_THEME:
 			action.set_text(_item_text(state, content, item))
+			if item.kind == MarketItemDef.KIND_ICON:
+				# Special icons stay hidden until their condition holds (first reset, ...).
+				var status: BlackMarket.Status = BlackMarket.status(state, content, item.id)
+				(card["panel"] as Control).visible = status != BlackMarket.Status.LOCKED
 			continue
 		var owned: bool = BlackMarket.owns_theme(state, card_id)
 		if card_id == active:
@@ -97,9 +108,13 @@ func _add_item_card(item: MarketItemDef) -> void:
 	var rows: VBoxContainer = _card_rows()
 	rows.add_child(UiBuild.label(tr(item.name_key), ThemeBuilder.ACCENT_LABEL))
 	rows.add_child(UiBuild.label(tr(item.desc_key), ThemeBuilder.DIM_LABEL))
+	if item.kind == MarketItemDef.KIND_ICON:
+		var preview: TextureRect = UiBuild.app_icon_preview(item.icon, ICON_PREVIEW_SIDE)
+		preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		rows.add_child(preview)
 	var action: TapRow = UiBuild.list_button("", _on_buy.bind(item.id))
 	rows.add_child(action)
-	_cards[item.id] = {"item": item, "action": action}
+	_cards[item.id] = {"item": item, "action": action, "panel": rows.get_parent()}
 
 
 func _card_rows() -> VBoxContainer:

@@ -111,6 +111,21 @@ static int64_t m_failed_count(const Args *args) {
 	return nr_failed_count();
 }
 
+static int64_t m_app_icons_supported(const Args *args) {
+	(void)args;
+	return nr_app_icons_supported();
+}
+
+static int64_t m_set_app_icon(const Args *args) {
+	nr_set_app_icon(args->strings[0]);
+	return 0;
+}
+
+static int64_t m_app_icon_failures(const Args *args) {
+	(void)args;
+	return nr_app_icon_failures();
+}
+
 #define T_STRING GDEXTENSION_VARIANT_TYPE_STRING
 #define T_FLOAT GDEXTENSION_VARIANT_TYPE_FLOAT
 
@@ -138,6 +153,16 @@ static MethodDef methods[] = {
 	{ .name = "scheduled_count", .ret = RETURN_INT, .fn = m_scheduled_count },
 	{ .name = "pending_count", .ret = RETURN_INT, .fn = m_pending_count },
 	{ .name = "failed_count", .ret = RETURN_INT, .fn = m_failed_count },
+	{ .name = "app_icons_supported", .ret = RETURN_INT, .fn = m_app_icons_supported },
+	{
+			.name = "set_app_icon",
+			.argc = 1,
+			.arg_types = { T_STRING },
+			.arg_names = { "name" },
+			.ret = RETURN_NONE,
+			.fn = m_set_app_icon,
+	},
+	{ .name = "app_icon_failures", .ret = RETURN_INT, .fn = m_app_icon_failures },
 };
 #define METHOD_COUNT (sizeof(methods) / sizeof(methods[0]))
 

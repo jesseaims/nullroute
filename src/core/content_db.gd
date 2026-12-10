@@ -14,6 +14,8 @@ const EVENTS_FILE: String = "events.json"
 const OPERATIONS_FILE: String = "operations.json"
 const MARKET_FILE: String = "black_market.json"
 const STORY_FILE: String = "story.json"
+## Icon ids: lowercase letters, digits and underscores, starting with a letter.
+const ICON_ID_REGEX: String = "^[a-z][a-z0-9_]*$"
 ## Every Operation target has this many duration tiers (5 min, 30 min, 2 h, 8 h).
 const OPERATION_TIERS: int = 4
 const EXPLOIT_BRANCHES: Array[String] = ["brute_force", "social", "persistence"]
@@ -275,7 +277,39 @@ func _parse_market_item(dict: Dictionary, where: String) -> MarketItemDef:
 			item.grant_production_s = _req_number(dict, "grant_production_s", where)
 			if item.grant_production_s <= 0.0:
 				errors.append("%s: 'grant_production_s' must be > 0" % where)
+		MarketItemDef.KIND_ICON:
+			_parse_icon(item, dict.get("icon"), where)
 	return item
+
+
+## True when `text` is a valid icon id (ICON_ID_REGEX).
+static func is_icon_id(text: String) -> bool:
+	var pattern := RegEx.create_from_string(ICON_ID_REGEX)
+	return pattern.search(text) != null
+
+
+## Fills the icon fields of `item` from its "icon" object: {id, style, background, panel, accent}.
+func _parse_icon(item: MarketItemDef, raw: Variant, where: String) -> void:
+	if typeof(raw) != TYPE_DICTIONARY:
+		errors.append("%s: an icon item needs an 'icon' object" % where)
+		return
+	var dict: Dictionary = raw
+	item.icon = str(dict.get("id", ""))
+	# The id names files and Info.plist keys (tools/ci/add_alt_icons.sh).
+	if not is_icon_id(item.icon):
+		errors.append("%s: icon id '%s' must match %s" % [where, item.icon, ICON_ID_REGEX])
+	for other: MarketItemDef in market_items:
+		if other.kind == MarketItemDef.KIND_ICON and other.icon == item.icon:
+			errors.append("%s: duplicate icon id '%s'" % [where, item.icon])
+	item.icon_style = str(dict.get("style", MarketItemDef.ICON_STYLE_GLYPH))
+	if not item.icon_style in MarketItemDef.ICON_STYLES:
+		errors.append("%s: unknown icon style '%s'" % [where, item.icon_style])
+	for color_name: String in MarketItemDef.ICON_COLORS:
+		var hex: String = str(dict.get(color_name, ""))
+		if not Color.html_is_valid(hex):
+			errors.append("%s: icon color '%s' must be a hex color" % [where, color_name])
+			continue
+		item.icon_colors[color_name] = Color.html(hex)
 
 
 func _parse_story(raw: Variant) -> void:

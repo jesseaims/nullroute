@@ -30,6 +30,7 @@ SaveManager="*res://src/autoload/save_manager.gd"
 Audio="*res://src/autoload/audio.gd"
 Haptics="*res://src/autoload/haptics.gd"
 Notifier="*res://src/autoload/notifier.gd"
+AppIcons="*res://src/autoload/app_icons.gd"
 
 [debug]
 

@@ -4,6 +4,7 @@ extends RefCounted
 ##
 ## Themes are cosmetic and kept in GameState.themes_owned. Upgrade items are permanent and their
 ## effects are folded into the Simulation totals. Consumables apply once and only count uses.
+## Icon items (home-screen icon variants, Phase 8.4) are owned like upgrades, with no effects.
 ## Everything here survives prestige.
 
 enum Status { OWNED, LOCKED, AFFORDABLE, TOO_EXPENSIVE }
@@ -26,7 +27,7 @@ static func is_owned(state: GameState, item: MarketItemDef) -> bool:
 	match item.kind:
 		MarketItemDef.KIND_THEME:
 			return owns_theme(state, item.theme)
-		MarketItemDef.KIND_UPGRADE:
+		MarketItemDef.KIND_UPGRADE, MarketItemDef.KIND_ICON:
 			return state.market_items.has(item.id)
 	return false
 
@@ -50,6 +51,8 @@ static func buy(sim: Simulation, item_id: String) -> bool:
 		MarketItemDef.KIND_UPGRADE:
 			state.market_items[item.id] = 1
 			sim.mark_dirty()
+		MarketItemDef.KIND_ICON:
+			state.market_items[item.id] = 1
 		MarketItemDef.KIND_CONSUMABLE:
 			state.market_items[item.id] = int(state.market_items.get(item.id, 0)) + 1
 			grant_production(sim, item.grant_production_s)
@@ -63,6 +66,25 @@ static func grant_production(sim: Simulation, seconds: float) -> BigNum:
 	sim.state.run_hashes.add_in_place(amount)
 	sim.state.lifetime_hashes.add_in_place(amount)
 	return amount
+
+
+## Owned icon items, in shop order.
+static func owned_icons(state: GameState, content: ContentDB) -> Array[MarketItemDef]:
+	var owned: Array[MarketItemDef] = []
+	for item: MarketItemDef in content.market_items:
+		if item.kind == MarketItemDef.KIND_ICON and is_owned(state, item):
+			owned.append(item)
+	return owned
+
+
+## True when `icon_id` ("" is the default icon) may be used.
+static func owns_icon(state: GameState, content: ContentDB, icon_id: String) -> bool:
+	if icon_id.is_empty():
+		return true
+	for item: MarketItemDef in owned_icons(state, content):
+		if item.icon == icon_id:
+			return true
+	return false
 
 
 ## True when `theme_id` may be used (the default theme is always owned).

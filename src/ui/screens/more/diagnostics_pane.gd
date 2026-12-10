@@ -86,6 +86,7 @@ func metric_lines() -> PackedStringArray:
 	lines.append("device %s / %s %s" % [OS.get_model_name(), OS.get_name(), OS.get_version()])
 	lines.append("screen %s  locale %s" % [DisplayServer.screen_get_size(), OS.get_locale()])
 	lines.append(Notifier.debug_line())
+	lines.append(AppIcons.debug_line())
 	lines.append_array(SaveManager.debug_lines())
 	return lines
 
