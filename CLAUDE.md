@@ -90,5 +90,6 @@ output. Logs go to `build/test-logs/`.
   after each: (1) prestige layer 2: done, verified by the owner 2026-12-10; (2) offline cron
   jobs: done, verified by the owner 2026-12-10; (3) local notifications: done, verified
   by the owner 2026-12-10 (native extension in `native/`, built by the iOS workflow); (4) alternate
-  icons: implemented, awaiting review (icons added to the app by `tools/ci/add_alt_icons.sh`);
+  icons: done, verified by the owner 2026-12-10 (icon sets added to the exported asset catalog
+  by `tools/ci/add_alt_icons.sh`);
   (5) seasonal events. Not chosen: more languages, capture mode.

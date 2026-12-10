@@ -244,20 +244,20 @@ Debug IPA. MORE > DIAG shows an "app icon:" line; "unavailable" means the native
 not load or iOS does not support alternate icons (report it). Get Credits with DIAG > DEBUG
 buttons if needed.
 
-- [ ] DIAG line reads "app icon: default  refused 0" (not "unavailable").
-- [ ] MORE > MARKET has a HOME ICONS section with four icons and their previews; Zero-Day and
-      Singularity are not listed yet (on a save with no prestige / no Singularity).
-- [ ] Buy one icon: MORE > SETTINGS > App icon lists "Phosphor (default)" and the bought icon,
-      with previews; the default reads "(in use)".
-- [ ] Tap the bought icon: iOS shows its "You have changed the icon" alert, the home screen shows
-      the new icon, and Settings marks it "(in use)". DIAG shows its id and "refused 0".
-- [ ] Back to the default icon: the original icon returns.
+- [x] DIAG line reads "app icon: default  refused 0" (not "unavailable"). (2026-12-10)
+- [x] MORE > MARKET has a HOME ICONS section with four icons and their previews; Zero-Day and
+      Singularity are not listed yet (on a save with no prestige / no Singularity). (2026-12-10)
+- [x] Buy one icon: MORE > SETTINGS > App icon lists "Phosphor (default)" and the bought icon,
+      with previews; the default reads "(in use)". (2026-12-10)
+- [x] Tap the bought icon: iOS shows its "You have changed the icon" alert, the home screen shows
+      the new icon, and Settings marks it "(in use)". DIAG shows its id and "refused 0". (2026-12-10)
+- [x] Back to the default icon: the original icon returns. (2026-12-10)
 - [x] Paper with the home screen in Dark mode (long press > Edit > Customize > Dark): it stays
       light, as in Light mode. (2026-12-10)
-- [ ] In Tinted mode: the glyph in the chosen tint.
-- [ ] After DIAG > DEBUG prestige (and Singularity), Zero-Day (and Singularity) appear in the
-      Market; buy and use them.
-- [ ] Kill and relaunch the app: the chosen icon stays, Settings still marks it.
+- [x] In Tinted mode: the glyph in the chosen tint. (2026-12-10)
+- [x] After DIAG > DEBUG prestige (and Singularity), Zero-Day (and Singularity) appear in the
+      Market; buy and use them. (2026-12-10)
+- [x] Kill and relaunch the app: the chosen icon stays, Settings still marks it. (2026-12-10)
 
 ## Full checklist (from the brief, section 14)
 
