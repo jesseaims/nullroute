@@ -22,6 +22,7 @@ func _ready() -> void:
 	_button.size = BUTTON_SIZE
 	_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button.pressed.connect(_on_pressed)
+	PressFx.attach(_button)
 	add_child(_button)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false

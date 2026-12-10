@@ -10,6 +10,8 @@ signal currencies_tapped
 const REFRESH_INTERVAL_S: float = 0.1
 
 var _refresh_s: float = 0.0
+## Hashes count up to big jumps (lump sums, offline gains) instead of snapping.
+var _hashes := CountUp.new()
 
 @onready var _hashes_label: Label = %HashesLabel
 @onready var _rate_label: Label = %RateLabel
@@ -18,6 +20,8 @@ var _refresh_s: float = 0.0
 
 
 func _ready() -> void:
+	Events.state_replaced.connect(func() -> void: _hashes.snap(GameService.state.hashes))
+	_hashes.snap(GameService.state.hashes)
 	refresh()
 
 
@@ -40,12 +44,17 @@ func _process(delta: float) -> void:
 	if _refresh_s >= REFRESH_INTERVAL_S:
 		_refresh_s = 0.0
 		refresh()
+	if _hashes.animating():
+		_set_text(_hashes_label, UiFormat.big(_hashes.advance(delta)))
 
 
 ## Redraws from GameService.
 func refresh() -> void:
 	var state: GameState = GameService.state
-	_set_text(_hashes_label, UiFormat.big(state.hashes))
+	_hashes.enabled = GameService.settings.motion_enabled()
+	_hashes.set_target(state.hashes)
+	if not _hashes.animating():
+		_set_text(_hashes_label, UiFormat.big(_hashes.shown()))
 	_set_text(_rate_label, UiFormat.rate(GameService.sim.rate()))
 	var currencies: bool = state.credits > 0 or state.zero_days > 0 or state.prestiges > 0
 	currencies = currencies or Disclosure.is_unlocked(state, Disclosure.TAB_OPS)

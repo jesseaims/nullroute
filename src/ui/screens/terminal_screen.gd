@@ -16,6 +16,8 @@ const PULSE_SPEED: float = 5.0
 const PULSE_DEPTH: float = 0.35
 ## Typewriter speed of the newest console line (skipped by a tap and by Reduce Motion).
 const TYPE_CHARS_PER_S: float = 60.0
+## Floating "+N" labels per second at most (the pool would recycle faster ones early).
+const FLOATERS_PER_S: float = 12.0
 
 var _holding: bool = false
 var _held_s: float = 0.0
@@ -27,6 +29,8 @@ var _advice_s: float = ADVICE_INTERVAL_S
 var _pulse_t: float = 0.0
 ## Characters shown while the newest line is typed out; -1 when everything is shown.
 var _typed: float = -1.0
+var _floaters := FloaterPool.new()
+var _floater_limit := RateLimiter.new(FLOATERS_PER_S)
 
 @onready var _console: RichTextLabel = %Console
 @onready var _next_goal_label: Label = %NextGoalLabel
@@ -46,6 +50,10 @@ func _ready() -> void:
 	_execute_button.button_down.connect(_on_execute_down)
 	_execute_button.button_up.connect(_on_execute_up)
 	_quick_buy_button.pressed.connect(_on_quick_buy)
+	for button: BaseButton in [_execute_button, _quick_buy_button, _overclock_button]:
+		PressFx.attach(button)
+	_execute_button.add_child(_floaters)
+	Events.tapped.connect(_on_tapped)
 	Events.console_line.connect(func(_entry: Dictionary) -> void: redraw_console(true))
 	_console.gui_input.connect(_on_console_input)
 	Events.state_replaced.connect(refresh)
@@ -180,6 +188,13 @@ func _on_execute_down() -> void:
 
 func _on_execute_up() -> void:
 	_holding = false
+
+
+func _on_tapped(amount: BigNum) -> void:
+	if not is_visible_in_tree() or not GameService.settings.motion_enabled():
+		return
+	if _floater_limit.allow(Time.get_ticks_msec() / 1000.0):
+		_floaters.spawn("+" + UiFormat.big(amount))
 
 
 func _on_quick_buy() -> void:

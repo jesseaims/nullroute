@@ -1,15 +1,17 @@
 class_name SettingsPane
 extends VBoxContainer
-## Settings (brief 8.3): language, numbers, text size, accessibility, battery saver, audio,
-## haptics and CRT options (stored now, used from Phase 6), save export/import/reset, version,
+## Settings (brief 8.3): language, numbers, text size, accessibility, battery saver, audio
+## volumes, haptics, CRT intensity and effect toggles, save export/import/reset, version,
 ## credits and the repository link.
 
 signal import_requested
 signal toast_requested(text: String)
 
 const REPO_URL: String = "https://github.com/jesseaims/nullroute"
-## Volume and CRT steps for the cycling buttons.
+## Volume and CRT steps for the - / + rows.
 const LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+## Width of a level row's text compared with each of its - / + buttons.
+const LEVEL_TEXT_RATIO: float = 3.0
 
 var _rows: VBoxContainer
 var _reset_hold: HoldButton
@@ -36,15 +38,16 @@ func refresh() -> void:
 	_toggle("UI_SET_HIGH_CONTRAST", "high_contrast")
 	_toggle("UI_SET_BATTERY_SAVER", "battery_saver")
 	_header("UI_SETTINGS_AUDIO")
-	_rows.add_child(UiBuild.label(tr("UI_SETTINGS_LATER"), ThemeBuilder.DIM_LABEL))
 	_level("UI_SET_MASTER", "master_volume")
 	_level("UI_SET_SFX", "sfx_volume")
 	_level("UI_SET_MUSIC", "music_volume")
 	_toggle("UI_SET_MUTE", "muted")
 	_choice("UI_SET_HAPTICS", _haptics_label(settings.haptics), _cycle_haptics)
+	_header("UI_SETTINGS_EFFECTS")
 	_level("UI_SET_CRT", "crt_intensity")
 	for effect: String in GameSettings.EFFECTS:
 		_effect_toggle(effect)
+	_rows.add_child(UiBuild.label(tr("UI_FX_NOTE"), ThemeBuilder.DIM_LABEL))
 	_header("UI_SETTINGS_SAVE")
 	_rows.add_child(UiBuild.list_button(tr("UI_EXPORT"), _on_export))
 	_rows.add_child(UiBuild.list_button(tr("UI_IMPORT"), func() -> void: import_requested.emit()))
@@ -78,14 +81,24 @@ func _toggle(key: String, property: String) -> void:
 	_choice(key, _on_off(on), func() -> void: _change(property, not on))
 
 
+## A "-  Name: 60%  +" row stepping through LEVELS.
 func _level(key: String, property: String) -> void:
 	var value: float = float(GameService.settings.get(property))
-	var next: float = LEVELS[0]
+	var lower: float = LEVELS[0]
+	var higher: float = LEVELS[LEVELS.size() - 1]
 	for level: float in LEVELS:
-		if level > value + 0.01:
-			next = level
-			break
-	_choice(key, "%d%%" % roundi(value * 100.0), func() -> void: _change(property, next))
+		if level < value - 0.01:
+			lower = level
+		if level > value + 0.01 and higher > level - 0.001:
+			higher = level
+	var text: Label = UiBuild.label(
+		tr(key).format({"value": "%d%%" % roundi(value * 100.0)}), "", true
+	)
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var minus: TapRow = UiBuild.list_button("-", func() -> void: _change(property, lower))
+	var plus: TapRow = UiBuild.list_button("+", func() -> void: _change(property, higher))
+	_rows.add_child(UiBuild.row([minus, text, plus] as Array[Control]))
+	text.size_flags_stretch_ratio = LEVEL_TEXT_RATIO
 
 
 func _effect_toggle(effect: String) -> void:

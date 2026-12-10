@@ -1,6 +1,6 @@
 extends Control
 ## Root scene: theme, settings, layout (top bar, screens, tab bar) and overlays (toasts, intrusion
-## events, dialogs, boot).
+## events, dialogs, boot, the wipe sequence), plus the screen effects (FxDirector).
 
 const BADGE_INTERVAL_S: float = 0.5
 ## How long the Black Market "try" shows a theme.
@@ -14,6 +14,8 @@ var _screens: Dictionary[String, Control] = {}
 var _welcome_back: WelcomeBack
 var _load_failed: LoadFailedDialog
 var _import: ImportDialog
+var _wipe: WipeSequence
+var _fx: FxDirector
 
 @onready var _nav_bar: NavBar = %NavBar
 @onready var _toast_layer: ToastLayer = %ToastLayer
@@ -27,6 +29,12 @@ var _import: ImportDialog
 func _ready() -> void:
 	_apply_settings()
 	_add_dialogs()
+	_wipe = WipeSequence.new()
+	add_child(_wipe)
+	move_child(_wipe, _toast_layer.get_index())
+	_fx = FxDirector.new(self, %Rain, %SafeArea)
+	add_child(_fx)
+	_mark_interactive.call_deferred()
 	_screens = {
 		Disclosure.TAB_TERMINAL: %TerminalScreen,
 		Disclosure.TAB_RIGS: %RigsScreen,
@@ -204,6 +212,7 @@ func _on_theme_unlocked(theme_id: String) -> void:
 
 func _on_prestiged(zero_days: int) -> void:
 	_toast(tr("TOAST_PRESTIGE").format({"count": zero_days}))
+	_wipe.play(zero_days)
 
 
 func _on_event_caught(_report: Dictionary) -> void:
@@ -243,6 +252,11 @@ func _on_boot_finished() -> void:
 	Disclosure.mark_boot_done(GameService.state)
 	_log_session()
 	SaveManager.save_now("boot")
+
+
+func _mark_interactive() -> void:
+	if GameService.startup_ms == 0:
+		GameService.startup_ms = Time.get_ticks_msec()
 
 
 func _log_session() -> void:

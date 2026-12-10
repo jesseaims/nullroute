@@ -17,6 +17,7 @@ var _gen: GeneratorDef
 
 func _ready() -> void:
 	_buy_button.pressed.connect(func() -> void: buy_pressed.emit(_gen.id if _gen else ""))
+	PressFx.attach(_buy_button)
 
 
 ## Binds the row to a rig.

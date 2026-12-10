@@ -24,6 +24,8 @@ var settings: GameSettings = GameSettings.new()
 var log_buffer: DiagLogger = DiagLogger.new()
 ## Duration of the last _process tick in microseconds (Diagnostics).
 var last_tick_usec: int = 0
+## Milliseconds from engine start to the first interactive frame (Diagnostics; brief 9.4).
+var startup_ms: int = 0
 
 var _step: FixedStep
 var _discovery_s: float = 0.0

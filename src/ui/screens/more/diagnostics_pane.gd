@@ -51,8 +51,37 @@ func metric_lines() -> PackedStringArray:
 			)
 		)
 	)
-	lines.append(
-		"memory %.1f MB" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
+	(
+		lines
+		. append(
+			(
+				"memory %.1f MB  objects %d  nodes %d  startup %d ms"
+				% [
+					Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+					Performance.get_monitor(Performance.OBJECT_COUNT),
+					Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+					GameService.startup_ms,
+				]
+			)
+		)
+	)
+	var settings: GameSettings = GameService.settings
+	(
+		lines
+		. append(
+			(
+				"fx crt=%d%% rain=%s max_fps=%d low_cpu=%s  music=%s  haptics=%s %s"
+				% [
+					roundi(settings.crt_intensity * 100.0) if settings.crt_enabled() else 0,
+					settings.effect_active("rain"),
+					Engine.max_fps,
+					OS.low_processor_usage_mode,
+					Audio.music_playing(),
+					settings.haptics,
+					"on" if Haptics.supported() else "unsupported",
+				]
+			)
+		)
 	)
 	lines.append("device %s / %s %s" % [OS.get_model_name(), OS.get_name(), OS.get_version()])
 	lines.append("screen %s  locale %s" % [DisplayServer.screen_get_size(), OS.get_locale()])
