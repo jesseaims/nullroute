@@ -21,6 +21,11 @@ var last_scheduled: int = 0
 
 var _available: bool = false
 var _last_permission: int = PERMISSION_UNKNOWN
+## Calls a NullrouteNative static method: (method: StringName, args: Array) -> Variant.
+var _native_call: Callable = _call_extension
+## Unix time when the pending debug test notification fires (0: none). schedule_reminders
+## cancels everything when the app is paused, so it puts this one back.
+var _debug_test_due_unix: float = 0.0
 
 
 func _ready() -> void:
@@ -29,6 +34,16 @@ func _ready() -> void:
 	)
 	if _available:
 		_last_permission = permission()
+
+
+## Tests only: routes native calls to `native_call` (method, args) -> Variant, or back to the
+## extension when it is empty. Availability is re-checked through the new backend.
+func use_backend_for_tests(native_call: Callable) -> void:
+	_native_call = native_call if native_call.is_valid() else _call_extension
+	_debug_test_due_unix = 0.0
+	last_scheduled = 0
+	_available = (native_call.is_valid() and int(_native(&"backend_kind")) == BACKEND_IOS)
+	_last_permission = permission() if _available else PERMISSION_UNKNOWN
 
 
 func _notification(what: int) -> void:
@@ -61,6 +76,7 @@ func request_permission() -> void:
 ## Replaces the scheduled notifications with the current plan. Returns how many were scheduled.
 func schedule_reminders() -> int:
 	cancel_all()
+	_reschedule_debug_test()
 	if not _available or not GameService.settings.notifications:
 		return 0
 	var reminders: Array[Dictionary] = Reminders.plan(GameService.sim, SaveManager.now_unix())
@@ -78,7 +94,7 @@ func schedule_reminders() -> int:
 	return last_scheduled
 
 
-## Removes every pending and delivered notification of the app.
+## Removes every pending and delivered notification of the app (the debug test included).
 func cancel_all() -> void:
 	if _available:
 		_native(&"cancel_notifications")
@@ -89,7 +105,8 @@ func debug_test() -> void:
 	if not _available:
 		return
 	request_permission()
-	_schedule(DEBUG_TEST_ID, tr("NOTIF_TEST_TITLE"), tr("NOTIF_TEST_BODY"), DEBUG_TEST_DELAY_S)
+	_debug_test_due_unix = Time.get_unix_time_from_system() + DEBUG_TEST_DELAY_S
+	_schedule_debug_test(DEBUG_TEST_DELAY_S)
 
 
 ## One line for Diagnostics.
@@ -106,6 +123,21 @@ func _schedule(id: String, title: String, body: String, delay_s: float) -> void:
 	_native(&"schedule_notification", [id, title, body, delay_s])
 
 
+func _schedule_debug_test(delay_s: float) -> void:
+	_schedule(DEBUG_TEST_ID, tr("NOTIF_TEST_TITLE"), tr("NOTIF_TEST_BODY"), delay_s)
+
+
+## Puts the debug test back after a cancel, with the time it has left, if it has not fired yet.
+func _reschedule_debug_test() -> void:
+	if not _available or _debug_test_due_unix <= 0.0:
+		return
+	var left: float = _debug_test_due_unix - Time.get_unix_time_from_system()
+	if left <= 0.0:
+		_debug_test_due_unix = 0.0
+		return
+	_schedule_debug_test(left)
+
+
 func _check_permission() -> void:
 	if not _available:
 		return
@@ -116,4 +148,8 @@ func _check_permission() -> void:
 
 
 func _native(method: StringName, args: Array = []) -> Variant:
+	return _native_call.call(method, args)
+
+
+func _call_extension(method: StringName, args: Array) -> Variant:
 	return ClassDB.callv(&"class_call_static", [NATIVE_CLASS, method] + args)
