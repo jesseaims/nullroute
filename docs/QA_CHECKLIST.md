@@ -135,6 +135,9 @@ IPA, including a kill from the app switcher.
       in the top bar opens it too (tapping elsewhere on the top bar still shows the details).
 - [x] Italian: OPS, MARKET and the story lines are translated.
 
+- [ ] Exploit Tree on the iPhone: while pinching, moving both fingers also moves the view
+      (zoom and pan together); one finger still pans; a tap still selects a node.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
