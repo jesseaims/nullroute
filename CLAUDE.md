@@ -87,6 +87,6 @@ output. Logs go to `build/test-logs/`.
 - Phase 7 (release hardening: final balance pass, licenses screen, docs, release workflow):
   done, verified by the owner 2026-12-10; `v0.1.0` released (tag on `999ef88b`).
 - Phase 8 (stretch backlog), items chosen by the owner 2026-12-10, one at a time with a review
-  after each: (1) prestige layer 2: implemented, awaiting review; (2) offline cron jobs;
-  (3) local notifications; (4) alternate icons; (5) seasonal events. Not chosen: more languages,
-  capture mode.
+  after each: (1) prestige layer 2: done, verified by the owner 2026-12-10; (2) offline cron
+  jobs: implemented, awaiting review; (3) local notifications; (4) alternate icons; (5) seasonal
+  events. Not chosen: more languages, capture mode.

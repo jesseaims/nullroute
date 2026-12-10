@@ -81,7 +81,15 @@ gain      = idle_rate * effective * min(0.5 + offline_efficiency effects, 1.0)
 ```
 
 `idle_rate` is the production rate without temporary buffs: overclock and buffs are paused while
-the app is closed and their timers do not advance. Applied on load (from `saved_at_unix`) and on
+the app is closed and their timers do not advance.
+
+With Cron jobs owned the closed form becomes a stepwise catch-up, because the jobs keep buying
+rigs while the app is closed and the rate grows. The effective time is split into steps of
+`offline.cron_step_s` (120 s), longer when needed to stay within `offline.cron_max_steps` (360;
+a 24 h cap gives 240 s steps). Each step earns `idle_rate * step * efficiency`, then the Cron
+jobs run one round per `auto_buy.interval_s` that fits in the step, with the same 25% rule as
+in play. The report's gain is everything produced; Welcome Back also says how many rigs the
+Cron jobs bought. Without Cron jobs the result is exactly the closed form. Applied on load (from `saved_at_unix`) and on
 resume from the background (from the pause time). Absences of at least `ui.welcome_back_min_s`
 (60 s) open the Welcome Back screen (time away, gain with a count-up, cap and efficiency, paused
 boosts); shorter ones show a toast.
@@ -178,7 +186,10 @@ durations.
 ## Cron jobs (`src/core/auto_buy.gd`)
 
 Every `auto_buy.interval_s` of active play, each automated rig buys one unit if it costs at most
-`auto_buy.max_spend_fraction` (25%) of current hashes.
+`auto_buy.max_spend_fraction` (25%) of current hashes. While the app is closed they keep buying
+during the offline catch-up (see Offline progress). A run prices every rig once and pays with
+`Simulation.buy_generators`, so the cached totals are rebuilt once per run (rig counts never
+change prices).
 
 ## Operations (`data/operations.json`, `src/core/operations.gd`)
 
@@ -293,9 +304,8 @@ storyboard.
 
 - Credits are earned only from Operations and the rare data-cache event reward.
 - The active event icon is not saved: closing the app while one is on screen loses it.
-- `auto_buy` cron jobs do not act offline in v1 (brief 7.4).
-- In a late game (every Cron job owned, huge balances) a Cron jobs run takes about 6 ms on a
-  desktop CPU once a second, because every purchase rebuilds the cached totals. It stays inside
-  a frame; worth revisiting if the iPhone shows a hitch.
+- The offline catch-up with Cron jobs runs once on launch or resume: about 60-85 ms on a desktop
+  CPU in the worst cases measured by `tools/perf_probe.gd` (budget 250 ms). Steps are 120-240 s,
+  so purchases land up to a step later than they would in play.
 - Curvature bends the picture slightly, so at 100% a touch near a corner lands a few pixels off
   the drawn button (targets are 132 px tall, so this is harmless).

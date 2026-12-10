@@ -48,7 +48,8 @@ Strategies run on the pure core with a virtual clock (1 s steps, no real waiting
 - Badges unlock during simulation as in the game (+1% each); intrusion events are not simulated
   (a conservative choice: real active players get extra lump sums and frenzies).
 - **idle_checker**: 60 s sessions every `--check-every-h` hours (buys greedily, no taps); time
-  away earns `rate * min(away, offline.cap_hours) * offline.efficiency`.
+  away goes through `Offline.apply`, as in the game (it never owns Cron jobs, so this is the
+  closed form `rate * min(away, offline.cap_hours) * offline.efficiency`).
 
 ## Reading the report
 

@@ -189,20 +189,32 @@ you play with. (2026-12-10: checked on `999ef88b`, tagged `v0.1.0`.)
 ## Phase 8.1: prestige layer 2 (Singularity)
 
 Debug IPA: MORE > DIAG > "DEBUG: make the Singularity available" (also unlocks the KERNEL view).
-Export your save first if you want to keep it clean.
+Export your save first if you want to keep it clean. Verified by the owner on device 2026-12-10.
 
-- [ ] After updating, the existing save loads; EXPLOITS shows no KERNEL chip until 300 Zero-Days
+- [x] After updating, the existing save loads; EXPLOITS shows no KERNEL chip until 300 Zero-Days
       have been earned (or the debug button is used).
-- [ ] When the Singularity becomes available: a toast and a console line; EXPLOITS gets the
+- [x] When the Singularity becomes available: a toast and a console line; EXPLOITS gets the
       EXPLOITS / KERNEL chips; the top bar shows "· N KF".
-- [ ] KERNEL view: Kernel Fragments and bonus, the preview text (gain, total, next threshold,
+- [x] KERNEL view: Kernel Fragments and bonus, the preview text (gain, total, next threshold,
       what resets), the 3 s hold button, the 13-module tree (pan, pinch, select, install with KF).
-- [ ] Holding SINGULARITY: the terminal sequence, glitch, sound, strong haptic; afterwards
+- [x] Holding SINGULARITY: the terminal sequence, glitch, sound, strong haptic; afterwards
       Zero-Days are 0, the Exploit Tree is empty, rigs and upgrades are reset, Credits, Black
       Market, badges and Kernel modules are kept; a new run starts.
-- [ ] Kernel modules work: Root Shell doubles production, Init Daemon buys tier 1-3 rigs on its
+- [x] Kernel modules work: Root Shell doubles production, Init Daemon buys tier 1-3 rigs on its
       own right after the reset, Zero-Day Broker raises the Wipe & Reinstall preview.
-- [ ] Kill and reopen the app: Kernel Fragments, modules and the Singularity count (STATS) stay.
+- [x] Kill and reopen the app: Kernel Fragments, modules and the Singularity count (STATS) stay.
+
+## Phase 8.2: offline cron jobs
+
+Debug IPA: MORE > DIAG > "DEBUG: time warp 1 h (offline path)" goes through the real offline path
+(it shows a toast, not Welcome Back, but the rig counts and the rate change the same way).
+
+- [ ] With Cron jobs owned (Exploit Tree persistence branch or Kernel modules), send the app to
+      the background for a few minutes: Welcome Back says "Cron jobs bought N rigs", the RIGS
+      counts went up and the rate is higher than before closing.
+- [ ] Without Cron jobs Welcome Back looks as before (no Cron jobs line).
+- [ ] Reopening after a long absence (hours) with Cron jobs shows no noticeable freeze before
+      Welcome Back.
 
 ## Full checklist (from the brief, section 14)
 

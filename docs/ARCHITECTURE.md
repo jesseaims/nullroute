@@ -30,7 +30,7 @@ src/ui/        scenes that render state and call GameService
 | `game_state.gd`, `buff.gd` | `GameState`, `Buff` | All mutable data; temporary multipliers. |
 | `overclock.gd` | `Overclock` | Meter, decay, activation, cooldown. |
 | `simulation.gd` | `Simulation` | Production/tap math with cached totals, tick, taps, purchases, reveals, upgrade status, previews. |
-| `offline.gd` | `Offline` | Closed-form offline progress (cap, efficiency, clock rollback). |
+| `offline.gd` | `Offline` | Offline progress (cap, efficiency, clock rollback): closed form, or stepwise with Cron jobs buying rigs. |
 | `fixed_step.gd` | `FixedStep` | Frame delta → whole logic steps, with a catch-up cap. |
 | `save/save_codec.gd` | `SaveCodec` | GameState ⇄ versioned, checksummed JSON; export strings. |
 | `save/migrations.gd` | `Migrations` | Schema migration chain; Phase 0 skeleton save import. |
@@ -44,7 +44,7 @@ src/ui/        scenes that render state and call GameService
 | `secret_badges.gd` | `SecretBadges` | Predicates for `custom` conditions (registered on `Simulation.custom_conditions`). |
 | `prestige.gd` | `Prestige` | Zero-Day gain, preview, readiness, the reset (what resets and what stays). |
 | `event_director.gd` | `EventDirector` | Intrusion events with an injected RNG: timing, one at a time, weighted rewards. |
-| `auto_buy.gd` | `AutoBuy` | Cron jobs from `auto_buy` effects (active play only). |
+| `auto_buy.gd` | `AutoBuy` | Cron jobs from `auto_buy` effects: one round per interval in play, batched rounds offline. |
 | `game_settings.gd` | `GameSettings` | Player preferences with validation (stored apart from the save). |
 | `content/operation_def.gd`, `content/market_item_def.gd`, `content/story_beat_def.gd` | `OperationDef`, `MarketItemDef`, `StoryBeatDef` | Parsed Operation targets, Black Market items and story beats. |
 | `operations.gd` | `Operations` | Slots, cost, reward, wall-clock progress, collect with loot (injected RNG), offline count, prestige handling. |

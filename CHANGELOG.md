@@ -12,8 +12,14 @@ All notable changes to this project are documented here. Format based on
   Zero-Day multipliers, cron jobs that survive resets, and more) in a new KERNEL view of the
   EXPLOITS tab; unspent fragments give +10% production each. Its own terminal sequence, four
   badges, three story beats, and a DIAG debug button.
+- Cron jobs keep buying rigs while the app is closed: offline progress is simulated in steps
+  when you own them, and Welcome Back says how many rigs they bought.
 - Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
   checked in CI.
+
+### Changed
+- A Cron jobs run rebuilds the cached totals once instead of after every purchase (about 1 ms
+  instead of 6 ms in a late game on a desktop CPU).
 
 ## [0.1.0] - 2026-12-10
 
