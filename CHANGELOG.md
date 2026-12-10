@@ -14,6 +14,9 @@ All notable changes to this project are documented here. Format based on
   badges, three story beats, and a DIAG debug button.
 - Cron jobs keep buying rigs while the app is closed: offline progress is simulated in steps
   when you own them, and Welcome Back says how many rigs they bought.
+- Local notifications on iOS (opt-in in Settings): offline buffer full, operation complete, and
+  a reminder after a day away. They are scheduled when the app goes to the background and
+  cancelled when it comes back. Built as a small native extension compiled by CI.
 - Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
   checked in CI.
 

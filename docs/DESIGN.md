@@ -251,11 +251,26 @@ theme's `info` color.
 
 Language, number notation, text size (S/M/L), Reduce Motion, High Contrast (AAA palette on black),
 Battery Saver, audio volumes (master, sound effects, music; - / + in 10% steps) and mute, haptics
-(off/low/normal), CRT intensity (0-100% in 20% steps) and per-effect toggles, export/import,
+(off/low/normal), CRT intensity (0-100% in 20% steps) and per-effect toggles, notifications (iOS only), export/import,
 reset (button, then a 3 s hold; old files are kept in an `unreadable_<time>` folder), version and
 build, credits, open-source licenses (every notice the engine and font licenses require, with
 full texts), repository link. Settings live in `settings.json` next to the saves, so importing
 a save never changes them.
+
+## Notifications (`src/core/reminders.gd`, iOS only)
+
+Off until the player turns them on in Settings (iOS then asks for permission once; if it is
+refused, Settings says how to allow them). When the app goes to the background the game
+schedules, and when it comes back it cancels:
+
+- **Offline buffer full**, after the offline cap (`Offline.cap_s`, 4 h plus effects), if
+  anything is producing: "the {cap} h offline buffer is full".
+- **Operation complete**, one per running operation, when it finishes.
+- **Comeback**, after `notifications.comeback_h` (24 h), unless the offline-cap notification
+  comes within `notifications.merge_window_s` (1 h) of it: one message is enough.
+
+Anything due in less than `notifications.min_delay_s` (60 s) is skipped. Diagnostics shows the
+status and has a test notification in 10 s.
 
 ## Feedback: sound, haptics, effects (Phase 6)
 

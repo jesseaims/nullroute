@@ -55,6 +55,7 @@ src/ui/        scenes that render state and call GameService
 | `haptic_patterns.gd` | `HapticPatterns` | Haptic presets (duration, amplitude, rate) and the low/off levels. |
 | `count_up.gd` | `CountUp` | Displayed number that counts up to big jumps (log-space interpolation, cubic ease-out). |
 | `singularity.gd` | `Singularity` | Prestige layer 2: availability, Kernel Fragment gain, preview, reset, backfill for older saves. |
+| `reminders.gd` | `Reminders` | Local notifications to schedule when the app goes to the background (offline cap, operations, comeback). |
 | `license_notices.gd` | `LicenseNotices` | Third-party notice blocks and license texts from the engine's data (passed in); reflows hard-wrapped text. |
 
 ### Caching and the tick
@@ -75,6 +76,29 @@ gaps go through the offline path).
 | `DiagLogger` (`diag_logger.gd`) | `Logger` registered with `OS.add_logger`: last 200 engine/script log lines for Diagnostics. |
 | `Audio` | Buses, pooled and throttled sound effects mapped to Events, the ambient music, volumes from the settings. |
 | `Haptics` | Presets mapped to Events (manual taps come from the Terminal), throttled; vibrates on mobile only. |
+| `Notifier` | Local notifications through the `NullrouteNative` extension: schedules `Reminders.plan` on pause when the setting is on, cancels on resume; permission; a no-op without the extension. |
+
+## Native extension (`native/`)
+
+`NullrouteNative` is a small GDExtension in C and Objective-C, written against the plain C
+interface (`gdextension_interface.h`), which `tools/ci/build_native.sh` dumps from the pinned
+engine (`--dump-gdextension-interface`): there is no third-party native code. It registers one
+abstract class with static methods only (`backend_kind`, `request_notification_permission`,
+`notification_permission`, `schedule_notification`, `cancel_notifications`,
+`scheduled_count`); GDScript reaches them with `ClassDB.class_call_static`, so nothing breaks
+where the class does not exist. The platform work is a backend behind `native/src/backend.h`:
+`backend_ios.m` (UserNotifications; local notifications need no entitlement, so a free Apple ID
+is enough) and `backend_stub.c` (records calls; used by the macOS editor in CI and for desktop
+tests of the bindings).
+
+Only the iOS workflow builds it, on the macOS runner, before the import: an arm64 iOS
+`NullrouteNative.dylib` (the exporter turns it into an embedded `NullrouteNative.framework`) and a
+universal macOS stub so the exporting editor can load the extension. The `.gdextension` file is
+generated there and git-ignored, so desktop development and the test runs never load native
+code. The script also writes `.godot/extension_list.cfg` before the first import: a Godot 4.7.2
+editor that discovers a new extension during a headless import crashes on exit (an empty
+extension does not; one that registers a class does), while an extension listed there is loaded
+at startup and works. The bindings were tested on Windows with an MSVC build of the stub.
 
 Intrusion events spawn only while `GameService.can_spawn_events()`: app running, boot finished
 and no modal open (each modal registers a blocker while visible).
@@ -154,6 +178,7 @@ Headless runs (tests, tools) never touch the real save: SaveManager is disabled 
 | `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image. |
 | `gen_sfx.gd` | Synthesizes the sound effects and music layers into `assets/audio/` (deterministic). |
 | `perf_probe.gd` | Needs a window: late-game run with every effect on; checks the brief 9.4 budget. |
+| `ci/build_native.sh` | CI only (macOS): builds and registers the `NullrouteNative` extension (see Native extension). |
 
 ## Translations
 

@@ -217,6 +217,24 @@ Verified by the owner on device 2026-12-10.
 - [x] Reopening after a long absence (hours) with Cron jobs shows no noticeable freeze before
       Welcome Back.
 
+## Phase 8.3: local notifications
+
+Debug IPA. MORE > DIAG shows a "notifications:" line; "unavailable" means the native extension
+did not load (report it).
+
+- [ ] DIAG line reads "notifications: off  permission 0 ..." (not "unavailable").
+- [ ] MORE > SETTINGS has a Notifications section; turning it on shows the iOS permission prompt
+      once. Allow it.
+- [ ] DIAG > "DEBUG: test notification in 10 s", then go to the home screen: the test
+      notification arrives with sound.
+- [ ] With rigs producing and an operation running, go to the home screen: when the operation
+      ends, "Operation complete" arrives. (The offline-buffer one arrives after the offline cap,
+      4 h or more; the comeback one after 24 h.)
+- [ ] Reopen the app before they fire: nothing arrives later (they are cancelled).
+- [ ] Turn the setting off and go to the home screen: no notification arrives.
+- [ ] Deny the permission (iOS Settings > Notifications > NULLROUTE, or reinstall and refuse):
+      the game Settings shows the "Blocked by iOS" hint.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
