@@ -42,7 +42,7 @@ func metric_lines() -> PackedStringArray:
 		lines
 		. append(
 			(
-				"fps %d  frame %.2f ms  tick %.3f ms"
+				"fps %d  frame max %.2f ms  tick %.3f ms"
 				% [
 					Engine.get_frames_per_second(),
 					Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
@@ -55,9 +55,9 @@ func metric_lines() -> PackedStringArray:
 		lines
 		. append(
 			(
-				"memory %.1f MB  objects %d  nodes %d  startup %d ms"
+				"memory %s  objects %d  nodes %d  startup %d ms"
 				% [
-					Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+					_memory_text(),
 					Performance.get_monitor(Performance.OBJECT_COUNT),
 					Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 					GameService.startup_ms,
@@ -111,3 +111,11 @@ func _add_debug_tools() -> void:
 	add_child(UiBuild.list_button("UI_DEBUG_EVENT", GameService.debug_trigger_event))
 	add_child(UiBuild.list_button("UI_DEBUG_TABS", GameService.debug_unlock_tabs))
 	add_child(UiBuild.list_button("UI_DEBUG_CREDITS", GameService.debug_add_credits))
+
+
+## Static memory in MB. Godot tracks it only in debug builds, so release builds show "n/a".
+func _memory_text() -> String:
+	var used: float = Performance.get_monitor(Performance.MEMORY_STATIC)
+	if used <= 0.0:
+		return "n/a (release)"
+	return "%.1f MB" % (used / 1048576.0)
