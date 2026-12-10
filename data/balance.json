@@ -26,7 +26,9 @@
   "offline": {
     "cap_hours": 4,
     "efficiency": 0.5,
-    "max_elapsed_days": 7
+    "max_elapsed_days": 7,
+    "cron_step_s": 120,
+    "cron_max_steps": 360
   },
   "prestige": {
     "base": "1e12",

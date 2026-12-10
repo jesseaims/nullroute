@@ -1,7 +1,8 @@
 class_name WelcomeBack
 extends ModalBase
 ## Welcome Back screen (brief 7.4): time away, hashes gained with a short count-up (skippable,
-## off with Reduce Motion), how the cap and efficiency applied, and paused buffs.
+## off with Reduce Motion), how the cap and efficiency applied, rigs bought by Cron jobs, paused
+## buffs and finished operations.
 
 const COUNT_UP_S: float = 1.2
 
@@ -29,6 +30,10 @@ func show_report(report: Dictionary) -> void:
 		content.add_child(
 			UiBuild.label(tr("UI_WB_CAPPED").format(rules), ThemeBuilder.WARNING_LABEL)
 		)
+	var cron: int = int(report.get("cron_units", 0))
+	if cron > 0:
+		var cron_text: String = tr("UI_WB_CRON").format({"count": cron})
+		content.add_child(UiBuild.label(cron_text, ThemeBuilder.ACCENT_LABEL, true))
 	var buffs: int = int(report.get("buffs_paused", 0))
 	if buffs > 0:
 		var text: String = tr("UI_WB_BUFFS_PAUSED").format({"count": buffs})

@@ -9,7 +9,9 @@ extends SceneTree
 ## script time per frame (every node's _process, measured between a first and a last marker
 ## node: average, 95th percentile, worst), the engine's worst frame per second
 ## (Performance.TIME_PROCESS is the maximum over the last second, not an average), FPS, memory,
-## node count and the size of a late-game save. Exits with code 1 when a budget is exceeded.
+## node count, the size of a late-game save and the slowest offline catch-up with Cron jobs
+## (Offline.apply on resume, worst of a late game away 24 h and a fresh cycle with every Kernel
+## module away 4 h). Exits with code 1 when a budget is exceeded.
 ## Saving is switched off while it runs: the player's save and settings are not touched.
 ## Device numbers (iPhone) come from the Diagnostics screen, not from here.
 
@@ -17,6 +19,8 @@ const BUDGET_SCRIPT_MS: float = 2.0
 const BUDGET_MEMORY_MB: float = 150.0
 const BUDGET_SAVE_KB: float = 50.0
 const BUDGET_FPS: float = 55.0
+## Offline.apply with Cron jobs runs once, on launch or resume.
+const BUDGET_OFFLINE_MS: float = 250.0
 const WARMUP_S: float = 2.0
 const TAP_EVERY_S: float = 0.1
 const TAB_EVERY_S: float = 2.0
@@ -151,6 +155,8 @@ func _report() -> int:
 		failures += 0 if fps_ok else 1
 	failures += _line("static memory", memory_mb, BUDGET_MEMORY_MB, "MB")
 	failures += _line("late-game save", save_kb, BUDGET_SAVE_KB, "KB")
+	var content: ContentDB = game.get("content")
+	failures += _line("offline cron catch-up", offline_cron_ms(content), BUDGET_OFFLINE_MS, "ms")
 	print("  nodes %d" % nodes)
 	print("perf_probe: %s" % ("PASS" if failures == 0 else "FAIL (%d)" % failures))
 	return 0 if failures == 0 else 1
@@ -160,6 +166,24 @@ static func _line(name: String, value: float, budget: float, unit: String) -> in
 	var ok: bool = value <= budget
 	print("  %-22s %8.3f %s (budget %.1f) %s" % [name, value, unit, budget, "ok" if ok else "OVER"])
 	return 0 if ok else 1
+
+
+## Worst time of Offline.apply with Cron jobs: a late game away 24 h (every effect, the longest
+## cap) and a fresh cycle with every Kernel module away 4 h (cheap rigs: the most purchases).
+static func offline_cron_ms(content: ContentDB) -> float:
+	var late: GameState = late_game_state(content)
+	late.operations.clear()
+	var fresh := GameState.new()
+	for module: ExploitDef in content.exploits_in(ContentDB.LAYER_KERNEL):
+		fresh.kernel_modules[module.id] = true
+	fresh.generators[content.generators[0].id] = 1
+	var worst: float = 0.0
+	for state: GameState in [late, fresh]:
+		var sim := Simulation.new(content, state)
+		var started: int = Time.get_ticks_usec()
+		Offline.apply(sim, 24.0 * 3600.0)
+		worst = maxf(worst, (Time.get_ticks_usec() - started) / 1000.0)
+	return worst
 
 
 ## Everything owned, every tab open, four operations running: an upper bound for the save and

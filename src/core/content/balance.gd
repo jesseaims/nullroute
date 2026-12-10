@@ -20,6 +20,8 @@ const REQUIRED_NUMBERS: Array[String] = [
 	"offline.cap_hours",
 	"offline.efficiency",
 	"offline.max_elapsed_days",
+	"offline.cron_step_s",
+	"offline.cron_max_steps",
 	"prestige.exponent",
 	"simulation.step_s",
 	"simulation.max_catch_up_s",

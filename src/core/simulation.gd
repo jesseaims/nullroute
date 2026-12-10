@@ -171,14 +171,37 @@ func quantity_for_mode(rig_id: String, mode: int) -> int:
 
 ## Buys `quantity` units if affordable. Returns true on success.
 func buy_generator(rig_id: String, quantity: int) -> bool:
-	if quantity <= 0 or content.generator(rig_id) == null:
+	var gen: GeneratorDef = content.generator(rig_id)
+	if quantity <= 0 or gen == null:
 		return false
-	var cost: BigNum = generator_cost(rig_id, quantity)
+	return _pay_for_rigs(gen, quantity, totals().cost_multiplier(rig_id))
+
+
+## Buys several rigs with one price snapshot: rig counts never change prices, so the cached
+## totals are rebuilt once afterwards instead of after every purchase. Each entry buys as many
+## of its `order[rig id]` units as the hashes left allow. Returns {rig id: units bought}.
+func buy_generators(order: Dictionary[String, int]) -> Dictionary[String, int]:
+	var bought: Dictionary[String, int] = {}
+	var snapshot: EffectTotals = totals()
+	for rig_id: String in order:
+		var gen: GeneratorDef = content.generator(rig_id)
+		if gen == null:
+			continue
+		var quantity: int = order[rig_id]
+		while quantity > 0 and not _pay_for_rigs(gen, quantity, snapshot.cost_multiplier(rig_id)):
+			quantity -= 1
+		if quantity > 0:
+			bought[rig_id] = quantity
+	return bought
+
+
+func _pay_for_rigs(gen: GeneratorDef, quantity: int, cost_mult: float) -> bool:
+	var cost: BigNum = Economy.cost_k(gen, state.owned(gen.id), quantity, cost_mult)
 	if state.hashes.lt(cost):
 		return false
 	state.hashes.sub_in_place(cost)
-	state.generators[rig_id] = state.owned(rig_id) + quantity
-	state.revealed_generators[rig_id] = true
+	state.generators[gen.id] = state.owned(gen.id) + quantity
+	state.revealed_generators[gen.id] = true
 	_dirty = true
 	return true
 

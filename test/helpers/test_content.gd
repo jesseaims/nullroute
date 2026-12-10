@@ -17,7 +17,14 @@ const BALANCE: Dictionary = {
 	},
 	"generators": {"reveal_ratio": 0.5},
 	"upgrades": {"tease_ratio": 0.5},
-	"offline": {"cap_hours": 4, "efficiency": 0.5, "max_elapsed_days": 7},
+	"offline":
+	{
+		"cap_hours": 4,
+		"efficiency": 0.5,
+		"max_elapsed_days": 7,
+		"cron_step_s": 60,
+		"cron_max_steps": 720,
+	},
 	"prestige": {"base": "1e12", "exponent": 0.5, "panic_window_s": 120},
 	"singularity": {"base_zd": 100, "kf_scale": 2, "exponent": 0.5},
 	"operations":

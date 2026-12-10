@@ -10,7 +10,7 @@ extends SceneTree
 ##   greedy_payback  never taps; buys the candidate with the best payback as soon as possible.
 ##   active          greedy_payback plus tapping at --tap-rate taps/s and using overclock.
 ##   idle_checker    opens the app every --check-every-h hours, buys greedily, closes it again;
-##                   time away earns the offline formula (rate * min(away, cap) * efficiency).
+##                   time away goes through Offline.apply, as in the game.
 ## --prestige (active only) keeps playing the first run until a reset would grant
 ## pacing.prestige_at_zd Zero-Days, resets, spends them in the Exploit Tree (best production gain
 ## per Zero-Day first) and times the second run to the first-prestige threshold.
@@ -261,8 +261,6 @@ func _reset() -> void:
 
 func _run_idle(horizon_s: float) -> void:
 	var interval_s: float = check_every_h * 3600.0
-	var cap_s: float = _content.balance.get_float("offline.cap_hours") * 3600.0
-	var efficiency: float = _content.balance.get_float("offline.efficiency")
 	# First session: the player taps a little to get going, like a real first launch.
 	for i: int in 30:
 		_sim.tap()
@@ -278,10 +276,7 @@ func _run_idle(horizon_s: float) -> void:
 		if away_s <= 0.0:
 			break
 		Achievements.check(_sim)
-		var gain: BigNum = _sim.rate().mul_float(minf(away_s, cap_s) * efficiency)
-		_state.hashes.add_in_place(gain)
-		_state.run_hashes.add_in_place(gain)
-		_state.lifetime_hashes.add_in_place(gain)
+		Offline.apply(_sim, away_s)
 		_time_s += away_s
 		_track_milestones()
 		_checkpoint()

@@ -316,8 +316,13 @@ func _apply_offline(elapsed_s: int, origin: String) -> Dictionary:
 	last_offline_report = report
 	_diag(
 		(
-			"offline %s %ds gain=%s"
-			% [origin, elapsed_s, NumberFormat.format(report["gain"] as BigNum)]
+			"offline %s %ds gain=%s cron=%d"
+			% [
+				origin,
+				elapsed_s,
+				NumberFormat.format(report["gain"] as BigNum),
+				int(report["cron_units"]),
+			]
 		)
 	)
 	Events.offline_progress.emit(report)

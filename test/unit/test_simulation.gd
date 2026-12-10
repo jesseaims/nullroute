@@ -225,3 +225,21 @@ func test_huge_numbers_do_not_overflow() -> void:
 	_sim.tick(1.0)
 	assert_true(_state.hashes.exponent >= 400)
 	assert_true(_sim.generator_cost("beta", 1).exponent > 100)
+
+
+func test_buy_generators_buys_what_the_hashes_allow() -> void:
+	_state.hashes = BigNum.from_float(130.0)
+	var order: Dictionary[String, int] = {"alpha": 3, "beta": 2, "missing": 1}
+	var bought: Dictionary[String, int] = _sim.buy_generators(order)
+	# alpha x3 costs 10 + 15 + 22.5; beta x2 would cost 300, x1 costs 100 > the 82.5 left.
+	assert_eq(bought, {"alpha": 3} as Dictionary[String, int])
+	assert_eq(_state.owned("alpha"), 3)
+	assert_eq(_state.owned("beta"), 0)
+	assert_almost_eq(_state.hashes.to_float(), 82.5, 1e-9)
+	assert_almost_eq(_sim.base_rate().to_float(), 6.0, 1e-9, "3 x 1 H/s, x2 milestone at 2")
+
+
+func test_buy_generators_steps_down_to_an_affordable_quantity() -> void:
+	_state.hashes = BigNum.from_float(30.0)
+	assert_eq(_sim.buy_generators({"alpha": 5}), {"alpha": 2} as Dictionary[String, int])
+	assert_almost_eq(_state.hashes.to_float(), 5.0, 1e-9)
