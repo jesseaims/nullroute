@@ -76,20 +76,28 @@ gaps go through the offline path).
 | `DiagLogger` (`diag_logger.gd`) | `Logger` registered with `OS.add_logger`: last 200 engine/script log lines for Diagnostics. |
 | `Audio` | Buses, pooled and throttled sound effects mapped to Events, the ambient music, volumes from the settings. |
 | `Haptics` | Presets mapped to Events (manual taps come from the Terminal), throttled; vibrates on mobile only. |
-| `Notifier` | Local notifications through the `NullrouteNative` extension: schedules `Reminders.plan` on pause when the setting is on, cancels on resume; permission; a no-op without the extension. |
+| `Notifier` | Local notifications through the `NullrouteNative` extension: on pause, schedules `Reminders.plan` when the setting is on and removes by id only the reminders that left the plan (the system runs removals and additions in no guaranteed order); cancels everything on resume; permission; a no-op without the extension. |
+| `AppIcons` | Alternate home-screen icons through the same extension: lists nothing and changes nothing unless the system supports them; switches only to owned icon items and keeps the choice in `GameSettings.app_icon`. |
 
 ## Native extension (`native/`)
 
 `NullrouteNative` is a small GDExtension in C and Objective-C, written against the plain C
 interface (`gdextension_interface.h`), which `tools/ci/build_native.sh` dumps from the pinned
 engine (`--dump-gdextension-interface`): there is no third-party native code. It registers one
-abstract class with static methods only (`backend_kind`, `request_notification_permission`,
-`notification_permission`, `schedule_notification`, `cancel_notifications`,
-`scheduled_count`); GDScript reaches them with `ClassDB.class_call_static`, so nothing breaks
-where the class does not exist. The platform work is a backend behind `native/src/backend.h`:
-`backend_ios.m` (UserNotifications; local notifications need no entitlement, so a free Apple ID
+abstract class with static methods only (`backend_kind`; notifications:
+`request_notification_permission`, `notification_permission`, `schedule_notification`,
+`cancel_notification`, `cancel_notifications`, `scheduled_count`, `pending_count`,
+`failed_count`; icons: `app_icons_supported`, `set_app_icon`, `app_icon_failures`); GDScript
+reaches them with `ClassDB.class_call_static`, so nothing breaks where the class does not exist.
+The platform work is a backend behind `native/src/backend.h`: `backend_ios.m`
+(UserNotifications and `setAlternateIconName`; neither needs an entitlement, so a free Apple ID
 is enough) and `backend_stub.c` (records calls; used by the macOS editor in CI and for desktop
-tests of the bindings).
+tests of the bindings). The autoloads route their native calls through a replaceable callable,
+so integration tests drive them with a fake iOS backend.
+
+The alternate icons themselves are not in the Xcode project: `tools/ci/add_alt_icons.sh` copies
+`assets/icons/alt/<id>.png` (and a 120 px copy) into the exported `.app` and declares them under
+`CFBundleIcons > CFBundleAlternateIcons` in its `Info.plist`, before the IPA is zipped.
 
 Only the iOS workflow builds it, on the macOS runner, before the import: an arm64 iOS
 `NullrouteNative.dylib` (the exporter turns it into an embedded `NullrouteNative.framework`) and a
@@ -175,10 +183,11 @@ Headless runs (tests, tools) never touch the real save: SaveManager is disabled 
 | `validate_data.gd` | Content + translation validation (CI). |
 | `gen_upgrades.gd` | Regenerates the 50 per-rig upgrades in `data/upgrades.json`. |
 | `balance_sim.gd` | Policy-driven player on a virtual clock; pacing report and `--assert`. |
-| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image. |
+| `gen_icons.gd` | App icon from `assets/icons/source/` or a procedural placeholder; the launch image; the alternate icons (`assets/icons/alt/`, one per icon item of the Black Market, always procedural). |
 | `gen_sfx.gd` | Synthesizes the sound effects and music layers into `assets/audio/` (deterministic). |
 | `perf_probe.gd` | Needs a window: late-game run with every effect on; checks the brief 9.4 budget. |
 | `ci/build_native.sh` | CI only (macOS): builds and registers the `NullrouteNative` extension (see Native extension). |
+| `ci/add_alt_icons.sh` | CI only (macOS): adds the alternate icons and their `Info.plist` entries to the exported app (see Native extension). |
 
 ## Translations
 

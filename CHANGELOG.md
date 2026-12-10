@@ -17,10 +17,16 @@ All notable changes to this project are documented here. Format based on
 - Local notifications on iOS (opt-in in Settings): offline buffer full, operation complete, and
   a reminder after a day away. They are scheduled when the app goes to the background and
   cancelled when it comes back. Built as a small native extension compiled by CI.
+- Home-screen icon variants on iOS: six icons in the Black Market (four in the theme colors,
+  Zero-Day after the first reset, Singularity after the first Singularity), chosen in
+  Settings → App icon.
 - Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
   checked in CI.
 
 ### Changed
+- Pausing the app no longer cancels every notification before scheduling the reminders again:
+  it removes only the ones that left the plan, so new requests are never lost. DIAG shows
+  pending and refused notifications.
 - A Cron jobs run rebuilds the cached totals once instead of after every purchase (about 1 ms
   instead of 6 ms in a late game on a desktop CPU).
 

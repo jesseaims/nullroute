@@ -232,11 +232,21 @@ Bought with Credits, kept across prestiges. Reached from MORE → MARKET once OP
 | Rented Botnet | upgrade (needs Spare Botnet) | 1000 | `op_slots` +1 |
 | Liquid Coolant | upgrade | 400 | `overclock_cooldown_mult` x0.8 |
 | Time Capsule | consumable | 60 | `idle_rate * 3600` hashes at once; buyable again |
+| Icon: Amber CRT, Ice Blue, Magenta Synthwave, Paper | icon | 100, 120, 150, 180 | Home-screen icon in the theme's colors (owning the theme is not needed). |
+| Icon: Zero-Day | icon (after the first prestige) | 250 | Red ">_" glyph. |
+| Icon: Singularity | icon (after the first Singularity) | 500 | White glyph inside a ring. |
 
 Upgrade items are folded into the Simulation totals like upgrades and exploits. The equipped theme
 is `GameState.active_theme` (empty = Phosphor, always owned); High Contrast still overrides it.
-App icon variants were **skipped**: alternate icons need native iOS code (`setAlternateIconName`)
-that Godot does not expose without a plugin, and adding addons needs the owner's approval.
+
+**Home-screen icons** (Phase 8.4): icon items are owned like upgrades and have no effects. Their
+cards show a preview under HOME ICONS; the two special ones stay hidden until their condition
+holds. The icon is chosen in Settings → App icon (iOS only: the default and every owned icon,
+with previews); iOS confirms each change with its own alert, which an app cannot suppress. The
+choice is device-level (`GameSettings.app_icon`); an icon that is not owned any more (say, after
+importing another save) reads as the default. Each item's `icon` object (id, style `glyph` or
+`ring`, background, panel and accent colors) drives `tools/gen_icons.gd`, which draws the
+180 px icons in `assets/icons/alt/` (always procedural, even with a custom main icon).
 
 ## Story beats (`data/story.json`, `src/core/story.gd`)
 

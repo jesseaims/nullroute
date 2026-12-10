@@ -238,6 +238,24 @@ did not load (report it).
 - [x] Deny the permission (iOS Settings > Notifications > NULLROUTE, or reinstall and refuse):
       the game Settings shows the "Blocked by iOS" hint. (2026-12-10)
 
+## Phase 8.4: alternate icons
+
+Debug IPA. MORE > DIAG shows an "app icon:" line; "unavailable" means the native extension did
+not load or iOS does not support alternate icons (report it). Get Credits with DIAG > DEBUG
+buttons if needed.
+
+- [ ] DIAG line reads "app icon: default  refused 0" (not "unavailable").
+- [ ] MORE > MARKET has a HOME ICONS section with four icons and their previews; Zero-Day and
+      Singularity are not listed yet (on a save with no prestige / no Singularity).
+- [ ] Buy one icon: MORE > SETTINGS > App icon lists "Phosphor (default)" and the bought icon,
+      with previews; the default reads "(in use)".
+- [ ] Tap the bought icon: iOS shows its "You have changed the icon" alert, the home screen shows
+      the new icon, and Settings marks it "(in use)". DIAG shows its id and "refused 0".
+- [ ] Back to the default icon: the original icon returns.
+- [ ] After DIAG > DEBUG prestige (and Singularity), Zero-Day (and Singularity) appear in the
+      Market; buy and use them.
+- [ ] Kill and relaunch the app: the chosen icon stays, Settings still marks it.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)

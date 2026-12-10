@@ -18,11 +18,13 @@ Artifacts of a public repository can be downloaded by any signed-in GitHub user.
 3. Generates the app icon (`tools/gen_icons.gd`): the procedural original (a local, git-ignored
    `assets/icons/source/icon_source.(png|jpg)` is used instead if present; never commit one). The exporter derives every iOS icon size from
    the 1024x1024 project icon.
-4. Builds the `NullrouteNative` extension for local notifications (`tools/ci/build_native.sh`,
-   see `docs/ARCHITECTURE.md`): an arm64 iOS library the exporter embeds as a framework.
+4. Builds the `NullrouteNative` extension for local notifications and alternate icons
+   (`tools/ci/build_native.sh`, see `docs/ARCHITECTURE.md`): an arm64 iOS library the exporter
+   embeds as a framework.
 5. Exports the Xcode project only (`application/export_project_only=true`). The exporter refuses
    an empty Team ID, so the preset uses the placeholder `ABCDE12345`; the signing tool re-signs.
-6. `xcodebuild archive` with code signing disabled, then zips `Payload/<App>.app` into
+6. `xcodebuild archive` with code signing disabled, adds the alternate home-screen icons to the
+   app (`tools/ci/add_alt_icons.sh`), then zips `Payload/<App>.app` into
    `nullroute-<version>-<sha>-unsigned.ipa`, plus a `.sha256` file.
 7. Uploads both as the `nullroute-ios-unsigned` artifact (kept 14 days). On `v*` tags, a separate
    job attaches them to a GitHub Release.
