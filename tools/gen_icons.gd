@@ -1,14 +1,33 @@
 class_name IconGenerator
 extends SceneTree
-## Generates the 1024x1024 app icon.
+## Generates the 1024x1024 app icon and the launch screen image.
 ##
 ## Usage: godot --headless -s tools/gen_icons.gd
 ## If a custom source image exists (see SOURCE_CANDIDATES), it is center-cropped to a square,
 ## flattened onto an opaque background and scaled to 1024x1024. Otherwise a procedural
 ## placeholder is drawn. Writes res://assets/icons/icon.png (opaque RGB); the iOS exporter
 ## derives every other required size from it.
+## The launch image (res://assets/icons/splash.png, used by the boot splash and the iOS launch
+## storyboard) is always procedural: the ">_" glyph over a pixel-font "NULLROUTE".
 
 const OUTPUT_PATH: String = "res://assets/icons/icon.png"
+const SPLASH_PATH: String = "res://assets/icons/splash.png"
+## Base viewport size (project.godot), so the splash maps 1:1 on the reference iPhone.
+const SPLASH_SIZE: Vector2i = Vector2i(1179, 2556)
+## Pixel size of the glyph and of the title letters on the splash.
+const SPLASH_GLYPH_CELL: int = 18
+const SPLASH_TEXT_CELL: int = 12
+const SPLASH_TITLE: String = "NULLROUTE"
+## 5x7 pixel letters for the title.
+const LETTERS: Dictionary[String, Array] = {
+	"N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+	"U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+	"L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+	"R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+	"O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+	"T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+	"E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+}
 const SOURCE_CANDIDATES: Array[String] = [
 	"res://assets/icons/source/icon_source.png",
 	"res://assets/icons/source/icon_source.jpg",
@@ -61,7 +80,44 @@ func _init() -> void:
 		quit(1)
 		return
 	print("gen_icons: wrote %s" % OUTPUT_PATH)
+	var splash_path: String = ProjectSettings.globalize_path(SPLASH_PATH)
+	err = build_splash().save_png(splash_path)
+	if err != OK:
+		printerr("gen_icons: failed to save %s: %s" % [splash_path, error_string(err)])
+		quit(1)
+		return
+	print("gen_icons: wrote %s" % SPLASH_PATH)
 	quit(0)
+
+
+## Builds the launch image: background, the ">_" glyph and the title, centered.
+static func build_splash() -> Image:
+	var image: Image = Image.create_empty(SPLASH_SIZE.x, SPLASH_SIZE.y, false, Image.FORMAT_RGB8)
+	image.fill(BACKGROUND)
+	var glyph_side: int = GRID * SPLASH_GLYPH_CELL
+	var letter_w: int = 6 * SPLASH_TEXT_CELL
+	var title_w: int = SPLASH_TITLE.length() * letter_w - SPLASH_TEXT_CELL
+	var gap: int = 3 * SPLASH_TEXT_CELL
+	var total_h: int = glyph_side + gap + 7 * SPLASH_TEXT_CELL
+	var top: int = (SPLASH_SIZE.y - total_h) / 2
+	var glyph_origin := Vector2i((SPLASH_SIZE.x - glyph_side) / 2, top)
+	for row: int in GLYPH.size():
+		for col: int in GLYPH[row].length():
+			if GLYPH[row][col] == "#":
+				var at: Vector2i = glyph_origin + Vector2i(col, row) * SPLASH_GLYPH_CELL
+				image.fill_rect(Rect2i(at, Vector2i.ONE * SPLASH_GLYPH_CELL), ACCENT)
+	var text_origin := Vector2i((SPLASH_SIZE.x - title_w) / 2, top + glyph_side + gap)
+	for i: int in SPLASH_TITLE.length():
+		var rows: Array = LETTERS[SPLASH_TITLE[i]]
+		for row: int in rows.size():
+			var line: String = rows[row]
+			for col: int in line.length():
+				if line[col] == "#":
+					var cell := Vector2i(i * 6 + col, row) * SPLASH_TEXT_CELL
+					image.fill_rect(
+						Rect2i(text_origin + cell, Vector2i.ONE * SPLASH_TEXT_CELL), ACCENT
+					)
+	return image
 
 
 ## Builds the procedural 1024x1024 placeholder icon.
