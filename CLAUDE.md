@@ -92,5 +92,5 @@ output. Logs go to `build/test-logs/`.
   by the owner 2026-12-10 (native extension in `native/`, built by the iOS workflow); (4) alternate
   icons: done, verified by the owner 2026-12-10 (icon sets added to the exported asset catalog
   by `tools/ci/add_alt_icons.sh`);
-  (5) seasonal events: implemented, awaiting the owner's review. Not chosen: more languages,
+  (5) seasonal events: done, verified by the owner 2026-12-10. Not chosen: more languages,
   capture mode.
