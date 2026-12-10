@@ -51,14 +51,14 @@ var _drone: AudioStreamPlayer
 var _note: AudioStreamPlayer
 var _note_in_s: float = 0.0
 var _music_on: bool = false
-## Headless runs (tests, tools) have no audio output: the music state is tracked but nothing
-## plays, so no stream is still playing when they quit.
-var _music_output: bool = true
+## Headless runs (tests, tools) have no audio output: plays and the music state are tracked but
+## nothing reaches the audio server, so no stream is still playing when they quit.
+var _output: bool = true
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_music_output = DisplayServer.get_name() != "headless"
+	_output = DisplayServer.get_name() != "headless"
 	_ensure_buses()
 	for sound: String in SOUNDS:
 		_streams[sound] = load(SFX_DIR + sound + ".wav")
@@ -84,7 +84,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _music_on or not _music_output:
+	if not _music_on or not _output:
 		return
 	_note_in_s -= delta
 	if _note_in_s <= 0.0:
@@ -105,7 +105,8 @@ func play(sound: String, bus: String = AudioLevels.BUS_SFX) -> bool:
 	player.stream = _streams[sound]
 	player.bus = bus
 	player.pitch_scale = 1.0 + _rng.randf_range(-PITCH_JITTER, PITCH_JITTER)
-	player.play()
+	if _output:
+		player.play()
 	play_counts[sound] = play_counts.get(sound, 0) + 1
 	return true
 
@@ -136,7 +137,7 @@ func _set_music(on: bool) -> void:
 	if on == _music_on:
 		return
 	_music_on = on
-	if on and _music_output:
+	if on and _output:
 		_note_in_s = NOTE_GAP_MIN_S
 		_drone.play()
 	else:
