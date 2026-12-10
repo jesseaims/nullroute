@@ -2,6 +2,11 @@ name: iOS unsigned IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "Debug build (DIAG debug tools enabled; for testing only, never released)"
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -34,13 +39,24 @@ jobs:
 
       - name: Inject build info
         id: info
+        env:
+          DEBUG_BUILD: ${{ inputs.debug == true }}
         run: |
+          if [[ "$DEBUG_BUILD" == "true" ]]; then
+            kind="debug"
+            suffix="-debug"
+          else
+            kind="release"
+            suffix=""
+          fi
           version="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
           short_sha="$(git rev-parse --short=8 HEAD)"
           sed -i '' "s/^build\/commit=\"dev\"$/build\/commit=\"${short_sha}\"/" project.godot
           grep -q "build/commit=\"${short_sha}\"" project.godot
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "kind=${kind}" >> "$GITHUB_OUTPUT"
+          echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
       - name: Generate icons
         run: '"$GODOT" --headless --path . -s res://tools/gen_icons.gd'
@@ -48,10 +64,13 @@ jobs:
       - name: Import project
         run: '"$GODOT" --headless --path . --import'
 
-      - name: Export Xcode project
+      # A debug export links Godot's debug library, so OS.is_debug_build() is true in the app.
+      - name: Export Xcode project (${{ steps.info.outputs.kind }})
+        env:
+          KIND: ${{ steps.info.outputs.kind }}
         run: |
           mkdir -p build/ios
-          "$GODOT" --headless --path . --export-release "iOS" build/ios/nullroute.ipa
+          "$GODOT" --headless --path . "--export-${KIND}" "iOS" build/ios/nullroute.ipa
           test -d build/ios/nullroute.xcodeproj
 
       - name: Show Xcode version
@@ -74,7 +93,7 @@ jobs:
         run: |
           app="$(find build/nullroute.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -n 1)"
           test -n "$app"
-          ipa_name="nullroute-${{ steps.info.outputs.version }}-${{ steps.info.outputs.short_sha }}-unsigned.ipa"
+          ipa_name="nullroute-${{ steps.info.outputs.version }}-${{ steps.info.outputs.short_sha }}${{ steps.info.outputs.suffix }}-unsigned.ipa"
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$app" build/ipa/Payload/
           (cd build/ipa && zip -qry "../${ipa_name}" Payload)
@@ -86,7 +105,7 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nullroute-ios-unsigned
+          name: nullroute-ios-unsigned${{ steps.info.outputs.suffix }}
           path: |
             build/${{ steps.package.outputs.ipa_name }}
             build/${{ steps.package.outputs.ipa_name }}.sha256

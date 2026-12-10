@@ -27,6 +27,14 @@ Artifacts of a public repository can be downloaded by any signed-in GitHub user.
 
 Trigger it manually: GitHub → **Actions** → **iOS unsigned IPA** → **Run workflow**.
 
+**Debug build (testing only).** Tick **Debug build** in the Run workflow form (or
+`gh workflow run "iOS unsigned IPA" --ref main -f debug=true`). It exports with Godot's debug
+library, so the DIAG debug tools (+500 credits, time warp, …) are available on the iPhone. The
+file is `nullroute-<version>-<sha>-debug-unsigned.ipa` in the `nullroute-ios-unsigned-debug`
+artifact. Tag builds are always release builds; never publish a debug IPA. Installing it over the
+release build keeps the same bundle ID and save data, so debug cheats affect your real save:
+export it first if you want to keep it clean.
+
 ## 2. One-time setup on Windows
 
 1. **Apple ID.** A free Apple ID works. A **separate free Apple ID just for sideloading** is
