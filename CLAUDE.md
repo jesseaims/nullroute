@@ -83,4 +83,4 @@ output. Logs go to `build/test-logs/`.
 - Phase 5 (Operations, Credits, Black Market, themes, story beats): done, verified by the owner
   2026-12-10 (iPhone checks with the debug IPA, see `docs/IOS_BUILD.md`).
 - Phase 6 (polish: sound, music, haptics, CRT and other effects, launch screen, performance):
-  implemented, awaiting the owner's review and manual checks (`docs/QA_CHECKLIST.md`).
+  done, verified by the owner on device 2026-12-10.

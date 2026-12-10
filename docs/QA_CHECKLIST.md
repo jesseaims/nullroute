@@ -162,8 +162,8 @@ On Windows first, then on the iPhone (release or debug IPA). Settings are in MOR
 - [x] Screen shake when a rig reaches a milestone (e.g. 25 owned) and when buying 100+ at once.
 - [x] "+N" numbers float up from EXECUTE; buttons squash and flash when pressed; the hashes in
       the top bar roll up after a big gain (Time Capsule, a caught lump sum).
-- [ ] Wipe & Reinstall (pending, debug IPA): a ~3.5 s sequence of fake commands, then the fresh run; the first time it
-      cannot be skipped, later a tap skips it.
+- [x] Wipe & Reinstall: a ~3.5 s sequence of fake commands, then the fresh run; the first time it
+      cannot be skipped, later a tap skips it. (2026-12-10, debug IPA)
 - [x] Reduce Motion: no flicker, glitch, rain, shake, floating numbers or squash.
 - [x] Battery Saver: no flicker or rain, 30 FPS (DIAG shows max_fps=30 low_cpu=true).
 - [x] Performance (iPhone, DIAG): about 60 FPS while tapping with all effects on; note the frame
@@ -177,16 +177,17 @@ On Windows first, then on the iPhone (release or debug IPA). Settings are in MOR
 - [x] Safe areas correct (Dynamic Island, home indicator); nothing is clipped. (2026-12-09)
 - [ ] Touch: tap, hold-to-auto-tap, long-press, scrolling lists, pan/zoom of the Exploit Tree.
       *(Phases 3-4)*
-- [ ] Audio: sounds play; silent switch and other-audio behavior acceptable; sliders work. *(Phase 6)*
-- [ ] Haptics: feel right, off switch works. *(Phase 6)*
+- [x] Audio: sounds play; silent switch and other-audio behavior acceptable; volume rows work.
+      (2026-12-10)
+- [x] Haptics: feel right, off switch works. (2026-12-10)
 - [x] Kill the app mid-session → relaunch → progress intact (within the autosave window). (2026-12-09)
 - [ ] Background for 5 min / 1 h / overnight → Welcome Back screen correct; operations completed.
       *(Phases 4-5)*
 - [x] Change the device clock backwards/forwards → no crash, no negative gain. (2026-12-09)
 - [x] Export save → import works (paste and file). (2026-12-09)
 - [ ] 7-day expiry: backup reminder appears; re-sign and install over the old one keeps data.
-- [ ] Performance: smooth 60 FPS with default effects; battery/thermal sane after 15 min; Battery
-      Saver works. *(Phase 6)*
+- [x] Performance: smooth 60 FPS with default effects; battery/thermal sane after 15 min; Battery
+      Saver works. (2026-12-10)
 - [x] Languages: EN/IT complete, no clipped or missing strings; number formats correct. (2026-12-09)
-- [ ] Accessibility: Reduce Motion, High Contrast, text size. *(Phase 6)*
+- [x] Accessibility: Reduce Motion, High Contrast, text size. (2026-12-10)
 - [x] Diagnostics screen copies useful info. (2026-12-09)
