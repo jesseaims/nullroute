@@ -44,6 +44,7 @@ func _gui_input(event: InputEvent) -> void:
 			var was_tap: bool = _armed
 			_disarm()
 			if was_tap and get_global_rect().has_point(button.global_position):
+				Audio.play_ui()
 				tapped.emit()
 		return
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion

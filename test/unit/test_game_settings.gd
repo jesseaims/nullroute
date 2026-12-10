@@ -53,3 +53,42 @@ func test_cycle() -> void:
 	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "m"), "l")
 	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "l"), "s")
 	assert_eq(GameSettings.cycle(GameSettings.TEXT_SIZES, "bogus"), "s")
+
+
+func test_effects_follow_toggles_and_crt_intensity() -> void:
+	var settings := GameSettings.new()
+	for effect: String in GameSettings.EFFECTS:
+		assert_true(settings.effect_active(effect), "%s is on by default" % effect)
+	assert_true(settings.crt_enabled())
+	settings.effects["chromatic"] = false
+	assert_false(settings.effect_active("chromatic"))
+	settings.crt_intensity = 0.0
+	assert_false(settings.crt_enabled())
+	for effect: String in ["scanlines", "curvature", "flicker"]:
+		assert_false(settings.effect_active(effect), "%s needs the CRT overlay" % effect)
+	assert_true(settings.effect_active("glitch"), "glitch flashes do not need the CRT")
+	assert_true(settings.effect_active("rain"))
+	assert_false(settings.effect_active("unknown"))
+
+
+func test_reduce_motion_stops_motion_effects() -> void:
+	var settings := GameSettings.new()
+	settings.reduce_motion = true
+	assert_false(settings.effect_active("flicker"))
+	assert_false(settings.effect_active("glitch"))
+	assert_false(settings.effect_active("rain"))
+	assert_true(settings.effect_active("scanlines"))
+	assert_false(settings.motion_enabled())
+	assert_true(settings.animated_shaders())
+
+
+func test_battery_saver_stops_animation_and_caps_fps() -> void:
+	var settings := GameSettings.new()
+	assert_eq(settings.target_fps(), GameSettings.FPS_NORMAL)
+	settings.battery_saver = true
+	assert_eq(settings.target_fps(), GameSettings.FPS_BATTERY_SAVER)
+	assert_false(settings.animated_shaders())
+	assert_false(settings.effect_active("flicker"))
+	assert_false(settings.effect_active("rain"))
+	assert_true(settings.effect_active("glitch"))
+	assert_true(settings.motion_enabled())

@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 		if _auto_buy_s >= auto_buy_interval:
 			_auto_buy_s = 0.0
 			for rig_id: String in AutoBuy.run(sim):
-				Events.generator_bought.emit(rig_id, 1)
+				Events.generator_bought.emit(rig_id, 1, true)
 	_discovery_s += delta
 	if _discovery_s >= DISCOVERY_INTERVAL_S:
 		_discovery_s = 0.0
@@ -204,6 +204,7 @@ func catch_event() -> Dictionary:
 ## Buys an Exploit Tree node; returns true on success.
 func buy_exploit(exploit_id: String) -> bool:
 	if not sim.buy_exploit(exploit_id):
+		Events.action_failed.emit()
 		return false
 	var node: ExploitDef = content.exploit(exploit_id)
 	log_line("LOG_BOUGHT_EXPLOIT", {"exploit_key": node.name_key}, ConsoleLog.KIND_SUCCESS)
@@ -234,6 +235,7 @@ static func now_unix() -> int:
 ## Starts an Operation (pays its hash cost); returns true on success.
 func start_operation(target_id: String, tier: int) -> bool:
 	if not Operations.start(sim, target_id, tier, now_unix()):
+		Events.action_failed.emit()
 		return false
 	var target: OperationDef = content.operation(target_id)
 	var values: Dictionary = {
@@ -277,6 +279,7 @@ func collect_operation(index: int) -> Dictionary:
 func buy_market_item(item_id: String) -> bool:
 	var before: BigNum = state.hashes.copy()
 	if not BlackMarket.buy(sim, item_id):
+		Events.action_failed.emit()
 		return false
 	var item: MarketItemDef = content.market_item(item_id)
 	log_line("LOG_MARKET_BOUGHT", {"item_key": item.name_key}, ConsoleLog.KIND_SUCCESS)
@@ -343,17 +346,23 @@ func tap() -> BigNum:
 
 ## Buys rigs; returns true on success.
 func buy_generator(rig_id: String, quantity: int) -> bool:
-	if not sim.buy_generator(rig_id, quantity):
-		return false
 	var gen: GeneratorDef = content.generator(rig_id)
+	var before: int = state.owned(rig_id)
+	if not sim.buy_generator(rig_id, quantity):
+		Events.action_failed.emit()
+		return false
 	log_line("LOG_BOUGHT_RIG", {"qty": quantity, "rig_key": gen.name_key})
-	Events.generator_bought.emit(rig_id, quantity)
+	Events.generator_bought.emit(rig_id, quantity, false)
+	var reached: int = Economy.milestones_reached(gen, state.owned(rig_id))
+	if reached > Economy.milestones_reached(gen, before):
+		Events.milestone_reached.emit(rig_id, reached)
 	return true
 
 
 ## Buys an upgrade; returns true on success.
 func buy_upgrade(upgrade_id: String) -> bool:
 	if not sim.buy_upgrade(upgrade_id):
+		Events.action_failed.emit()
 		return false
 	var def: UpgradeDef = content.upgrade(upgrade_id)
 	log_line("LOG_BOUGHT_UPGRADE", {"upgrade_key": def.name_key}, ConsoleLog.KIND_SUCCESS)

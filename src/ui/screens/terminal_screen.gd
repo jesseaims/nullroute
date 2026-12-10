@@ -171,6 +171,7 @@ func _on_execute_down() -> void:
 	_held_s = 0.0
 	_auto_tap.reset()
 	GameService.tap()
+	Haptics.play(HapticPatterns.TICK)
 	_session_taps += 1
 	var seen: bool = Disclosure.hint_seen(GameService.state, HINT_HOLD)
 	if not seen and _session_taps >= HINT_AFTER_TAPS:

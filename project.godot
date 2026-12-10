@@ -18,11 +18,17 @@ boot_splash/bg_color=Color(0.019607844, 0.039215688, 0.023529412, 1)
 boot_splash/show_image=false
 config/icon="res://assets/icons/icon.png"
 
+[audio]
+
+general/ios/session_category=0
+
 [autoload]
 
 Events="*res://src/autoload/events.gd"
 GameService="*res://src/autoload/game_service.gd"
 SaveManager="*res://src/autoload/save_manager.gd"
+Audio="*res://src/autoload/audio.gd"
+Haptics="*res://src/autoload/haptics.gd"
 
 [debug]
 

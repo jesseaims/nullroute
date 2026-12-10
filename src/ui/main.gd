@@ -3,8 +3,6 @@ extends Control
 ## events, dialogs, boot).
 
 const BADGE_INTERVAL_S: float = 0.5
-## Frame cap with Battery Saver on (0 = uncapped).
-const BATTERY_SAVER_FPS: int = 30
 ## How long the Black Market "try" shows a theme.
 const THEME_PREVIEW_S: float = 8.0
 
@@ -97,7 +95,7 @@ func _apply_settings() -> void:
 	var colors: Dictionary = ThemeBuilder.palette(base, settings.high_contrast)
 	ThemeBuilder.current_colors = colors
 	theme = ThemeBuilder.build(colors, ThemeBuilder.TEXT_SCALES.get(settings.text_size, 1.0))
-	Engine.max_fps = BATTERY_SAVER_FPS if settings.battery_saver else 0
+	Engine.max_fps = settings.target_fps()
 	OS.low_processor_usage_mode = settings.battery_saver
 
 
@@ -159,6 +157,7 @@ func _show_tab(tab: String) -> void:
 func _on_tab_selected(tab: String) -> void:
 	if tab == _current_tab:
 		return
+	Audio.play_ui()
 	_show_tab(tab)
 	SaveManager.save_now("tab")
 

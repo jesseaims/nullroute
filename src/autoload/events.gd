@@ -5,8 +5,9 @@ extends Node
 signal state_replaced
 @warning_ignore("unused_signal")
 signal tapped(amount: BigNum)
+## `automatic` is true for Cron jobs purchases (no sound or haptics for those).
 @warning_ignore("unused_signal")
-signal generator_bought(rig_id: String, quantity: int)
+signal generator_bought(rig_id: String, quantity: int, automatic: bool)
 @warning_ignore("unused_signal")
 signal upgrade_bought(upgrade_id: String)
 @warning_ignore("unused_signal")
@@ -77,3 +78,11 @@ signal theme_unlocked(theme_id: String)
 ## Black Market "try": show `theme_id` for a few seconds without owning it.
 @warning_ignore("unused_signal")
 signal theme_preview_requested(theme_id: String)
+
+# Phase 6: polish.
+## A purchase took a rig past one of its milestones (`count` = milestones reached now).
+@warning_ignore("unused_signal")
+signal milestone_reached(rig_id: String, count: int)
+## A player action could not be done (warning sound and haptic).
+@warning_ignore("unused_signal")
+signal action_failed

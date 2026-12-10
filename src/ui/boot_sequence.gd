@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 	lines.append(full.substr(0, shown) + CURSOR)
 	_text.text = "\n".join(lines)
 	if shown >= full.length():
+		Audio.play(Audio.BOOT)
 		_done.append(full)
 		_line += 1
 		_chars = 0.0

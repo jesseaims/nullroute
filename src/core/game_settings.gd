@@ -1,14 +1,19 @@
 class_name GameSettings
 extends RefCounted
 ## Player preferences (brief 8.3 Settings). Device-level: stored in their own file, not in the
-## save, so importing a save never changes them. Audio, haptics and CRT values are stored now
-## and used from Phase 6.
+## save, so importing a save never changes them. Also decides which visual effects run (brief
+## 9.1): Reduce Motion and Battery Saver switch some of them off whatever their toggles say.
 
 const LANGUAGES: Array[String] = ["auto", "en", "it"]
 const NUMBER_FORMATS: Array[String] = ["short", "scientific", "engineering"]
 const TEXT_SIZES: Array[String] = ["s", "m", "l"]
 const HAPTICS: Array[String] = ["off", "low", "normal"]
 const EFFECTS: Array[String] = ["scanlines", "curvature", "chromatic", "flicker", "glitch", "rain"]
+## Frame-rate caps (brief 9.4).
+const FPS_NORMAL: int = 60
+const FPS_BATTERY_SAVER: int = 30
+## CRT intensity at or below this counts as off (the overlay is removed).
+const CRT_OFF: float = 0.001
 
 var language: String = "auto"
 var number_format: String = "short"
@@ -91,6 +96,44 @@ func number_mode() -> NumberFormat.Mode:
 		"engineering":
 			return NumberFormat.Mode.ENGINEERING
 	return NumberFormat.Mode.SHORT
+
+
+## True when the CRT overlay should exist (brief 9.1: at 0% it is removed, costing nothing).
+func crt_enabled() -> bool:
+	return crt_intensity > CRT_OFF
+
+
+## True when `effect` (one of EFFECTS) should run now: its toggle is on and nothing rules it
+## out. CRT parts need the CRT overlay; flicker and rain are motion and animation, so Reduce
+## Motion and Battery Saver stop them; glitch flashes are motion only.
+func effect_active(effect: String) -> bool:
+	if not effects.get(effect, false):
+		return false
+	match effect:
+		"scanlines", "curvature", "chromatic":
+			return crt_enabled()
+		"flicker":
+			return crt_enabled() and not reduce_motion and not battery_saver
+		"glitch":
+			return not reduce_motion
+		"rain":
+			return not reduce_motion and not battery_saver
+	return false
+
+
+## True when shaders may animate over time (Battery Saver freezes them).
+func animated_shaders() -> bool:
+	return not battery_saver
+
+
+## True when the screen may shake and widgets may bounce (Reduce Motion stops it).
+func motion_enabled() -> bool:
+	return not reduce_motion
+
+
+## Engine frame cap.
+func target_fps() -> int:
+	return FPS_BATTERY_SAVER if battery_saver else FPS_NORMAL
 
 
 ## Next value in `options` after `current` (wraps), for cycling buttons.

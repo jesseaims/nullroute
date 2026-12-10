@@ -161,16 +161,18 @@ static func build(colors: Dictionary, text_scale: float = 1.0) -> Theme:
 	return theme
 
 
-## Accent color of a palette for rich text (console lines).
+## Accent color of a palette for rich text (console lines). White before any palette is set
+## (a screen can draw before the root scene applies the theme).
 static func color_for_kind(colors: Dictionary, kind: String) -> Color:
+	var key: String = "text"
 	match kind:
 		ConsoleLog.KIND_SUCCESS:
-			return colors["accent"]
+			key = "accent"
 		ConsoleLog.KIND_WARNING:
-			return colors["warning"]
+			key = "warning"
 		ConsoleLog.KIND_STORY:
-			return colors["info"]
-	return colors["text"]
+			key = "info"
+	return colors.get(key, Color.WHITE)
 
 
 static func _label_variation(
