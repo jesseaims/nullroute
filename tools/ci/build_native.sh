@@ -35,7 +35,10 @@ mkdir -p "$work" "$out"
 (cd "$work" && "$GODOT" --headless --dump-gdextension-interface > /dev/null)
 test -f "${work}/gdextension_interface.h"
 
-common=(-std=c11 -O2 -Wall -Wextra -Werror -fvisibility=hidden -I"$work" -I"$src")
+# GDExtension hands out every interface function as a generic pointer to be cast to its real
+# type, which is exactly what -Wcast-function-type-mismatch reports.
+common=(-std=c11 -O2 -Wall -Wextra -Werror -Wno-cast-function-type-mismatch
+	-fvisibility=hidden -I"$work" -I"$src")
 
 xcrun --sdk iphoneos clang "${common[@]}" -fobjc-arc \
 	-arch arm64 -miphoneos-version-min="$min_ios" -dynamiclib \
