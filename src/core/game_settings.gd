@@ -131,6 +131,14 @@ func motion_enabled() -> bool:
 	return not reduce_motion
 
 
+## True when the engine may redraw only on change (brief 9.4: low-processor mode when nothing
+## animates). Animated CRT noise and the code rain need a redraw every frame.
+func low_processor_mode() -> bool:
+	if battery_saver:
+		return true
+	return not crt_enabled() and not effect_active("rain")
+
+
 ## Engine frame cap.
 func target_fps() -> int:
 	return FPS_BATTERY_SAVER if battery_saver else FPS_NORMAL

@@ -92,3 +92,16 @@ func test_battery_saver_stops_animation_and_caps_fps() -> void:
 	assert_false(settings.effect_active("rain"))
 	assert_true(settings.effect_active("glitch"))
 	assert_true(settings.motion_enabled())
+	assert_true(settings.low_processor_mode())
+
+
+func test_low_processor_mode_when_nothing_animates() -> void:
+	var settings := GameSettings.new()
+	assert_false(settings.low_processor_mode(), "CRT noise and rain animate by default")
+	settings.crt_intensity = 0.0
+	assert_false(settings.low_processor_mode(), "the rain still animates")
+	settings.effects["rain"] = false
+	assert_true(settings.low_processor_mode())
+	settings.effects["rain"] = true
+	settings.reduce_motion = true
+	assert_true(settings.low_processor_mode(), "Reduce Motion stops the rain")

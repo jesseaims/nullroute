@@ -104,7 +104,7 @@ func _apply_settings() -> void:
 	ThemeBuilder.current_colors = colors
 	theme = ThemeBuilder.build(colors, ThemeBuilder.TEXT_SCALES.get(settings.text_size, 1.0))
 	Engine.max_fps = settings.target_fps()
-	OS.low_processor_usage_mode = settings.battery_saver
+	OS.low_processor_usage_mode = settings.low_processor_mode()
 
 
 func _notification(what: int) -> void:
