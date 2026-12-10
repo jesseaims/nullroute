@@ -135,8 +135,8 @@ IPA, including a kill from the app switcher.
       in the top bar opens it too (tapping elsewhere on the top bar still shows the details).
 - [x] Italian: OPS, MARKET and the story lines are translated.
 
-- [ ] Exploit Tree on the iPhone: while pinching, moving both fingers also moves the view
-      (zoom and pan together); one finger still pans; a tap still selects a node.
+- [x] Exploit Tree on the iPhone: while pinching, moving both fingers also moves the view
+      (zoom and pan together); one finger still pans; a tap still selects a node. (2026-12-10)
 
 ## Phase 6: polish (sound, haptics, effects, performance)
 
@@ -183,8 +183,8 @@ you play with. (2026-12-10: checked on `999ef88b`, tagged `v0.1.0`.)
 - [x] Volume rows step by 10% (0%, 10%, ... 100%); CRT still steps by 20%.
 - [x] A normal 15-minute session (tapping, buying, an operation, an intrusion event): no crash,
       no stuck screen, nothing unexpected.
-- [ ] The unchecked items of the full checklist below: touch, background for 5 min / 1 h /
-      overnight, 7-day expiry (can be checked after the release, at the next re-sign).
+- [ ] The unchecked items of the full checklist below: 7-day expiry (can be checked at the next
+      re-sign). Touch and background for 5 min / 1 h / overnight: done (2026-12-10).
 
 ## Phase 8.1: prestige layer 2 (Singularity)
 
@@ -287,14 +287,14 @@ then back to the date. The new icons need the build to add them: use this IPA.
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
 - [x] Safe areas correct (Dynamic Island, home indicator); nothing is clipped. (2026-12-09)
-- [ ] Touch: tap, hold-to-auto-tap, long-press, scrolling lists, pan/zoom of the Exploit Tree.
-      *(Phases 3-4)*
+- [x] Touch: tap, hold-to-auto-tap, long-press, scrolling lists, pan/zoom of the Exploit Tree.
+      (2026-12-10)
 - [x] Audio: sounds play; silent switch and other-audio behavior acceptable; volume rows work.
       (2026-12-10)
 - [x] Haptics: feel right, off switch works. (2026-12-10)
 - [x] Kill the app mid-session → relaunch → progress intact (within the autosave window). (2026-12-09)
-- [ ] Background for 5 min / 1 h / overnight → Welcome Back screen correct; operations completed.
-      *(Phases 4-5)*
+- [x] Background for 5 min / 1 h / overnight → Welcome Back screen correct; operations completed.
+      (2026-12-10)
 - [x] Change the device clock backwards/forwards → no crash, no negative gain. (2026-12-09)
 - [x] Export save → import works (paste and file). (2026-12-09)
 - [ ] 7-day expiry: backup reminder appears; re-sign and install over the old one keeps data.
