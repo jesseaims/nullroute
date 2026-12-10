@@ -14,6 +14,8 @@ Defined in `data/balance.json` → `pacing` (from brief table 4.12), with a +/-2
 | First prestige available (run hashes >= `prestige.base`) | active | 60-90 min |
 | First prestige available | idle_checker | 1-3 days |
 | Second run to the same point | active (`--prestige`) | ~50% of the first |
+| First Singularity (layer 2, Phase 8) | active (`--campaign`) | ~3 h |
+| Second Singularity cycle | active (`--campaign`) | ~50% of the first |
 
 ## Running the simulator
 
@@ -21,12 +23,14 @@ Defined in `data/balance.json` → `pacing` (from brief table 4.12), with a +/-2
 & $env:GODOT --headless --path . -s res://tools/balance_sim.gd -- --strategy=active --hours=1.5
 & $env:GODOT --headless --path . -s res://tools/balance_sim.gd -- --strategy=idle_checker --hours=96
 & $env:GODOT --headless --path . -s res://tools/balance_sim.gd -- --strategy=active --hours=2 --assert --out=build/balance.md
+& $env:GODOT --headless --path . -s res://tools/balance_sim.gd -- --strategy=active --hours=8 --campaign --out=build/campaign.md
 ```
 
 Options: `--strategy` (`active`, `greedy_payback`, `idle_checker`), `--hours`, `--tap-rate`
 (active, default 5 taps/s), `--check-every-h` (idle, default 6), `--out` (write the Markdown
-report), `--prestige` (active: play a full prestige cycle, see below), `--assert` (exit 1 when
-a target of that strategy is missed).
+report), `--prestige` (active: play a full prestige cycle, see below), `--campaign` (active:
+play run after run, Singularities included), `--assert` (exit 1 when a target of that strategy
+and mode is missed). A campaign takes about 10 s per simulated hour early on and more later.
 
 Strategies run on the pure core with a virtual clock (1 s steps, no real waiting):
 
@@ -36,6 +40,11 @@ Strategies run on the pure core with a virtual clock (1 s steps, no real waiting
 - **active --prestige**: plays the first run until a reset grants `pacing.prestige_at_zd` (20)
   Zero-Days, resets, installs exploits by best production gain per Zero-Day (net of the unspent
   bonus they remove), then times the second run to the first-prestige threshold.
+- **active --campaign**: a steady player. A run resets once it grants
+  max(`pacing.prestige_at_zd`, half the Zero-Days earned in the cycle) or after 2 hours, then
+  buys every affordable Exploit Tree node, cheapest first. A Singularity happens as soon as one
+  is available; Kernel modules are bought cheapest first. The report lists every run and
+  Singularity.
 - Badges unlock during simulation as in the game (+1% each); intrusion events are not simulated
   (a conservative choice: real active players get extra lump sums and frenzies).
 - **idle_checker**: 60 s sessions every `--check-every-h` hours (buys greedily, no taps); time
@@ -55,6 +64,23 @@ Strategies run on the pure core with a virtual clock (1 s steps, no real waiting
    costs and factors in `data/upgrades.json` (regenerate per-rig ones with
    `tools/gen_upgrades.gd`), global constants in `data/balance.json`.
 3. Re-run until every target is `ok`, then commit data and report numbers together.
+
+## Prestige layer 2 (Phase 8)
+
+`--campaign --hours=8`, no other constant changed:
+
+| Event | Time | Notes |
+|---|---|---|
+| Runs 1-7 | 0:00-3:03 | +20, 20, 20, 30, 45, 67, 101 ZD; the tree (30 nodes) is complete after run 6 |
+| First Singularity | 3:03 | 303 ZD earned, +3 KF |
+| Second cycle | 1:22 | ratio 0.45; with 2 modules (x2 production, early cron jobs) |
+| Third / fourth cycles | 1:24 / 1:13 | 5 then 6 modules |
+
+Runs shorten quickly inside a cycle because each reset needs only 1.5x the Zero-Days earned so
+far while production grows exponentially; a player who keeps prestiging past 300 Zero-Days
+earns more fragments (6 at 1200), so taking the Singularity at once is the slowest path. The
+runners check both layer-2 targets with `--hours=5 --campaign --assert`. The idle strategy does
+not prestige, so layer 2 has no idle target and no measured idle time yet.
 
 ## Final pass (Phase 7, release 0.1.0)
 

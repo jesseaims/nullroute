@@ -6,6 +6,15 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+- Prestige layer 2, the Singularity: after 300 Zero-Days earned since the last one, reset
+  Zero-Days and the Exploit Tree for Kernel Fragments. 13 permanent Kernel modules (production,
+  Zero-Day multipliers, cron jobs that survive resets, and more) in a new KERNEL view of the
+  EXPLOITS tab; unspent fragments give +10% production each. Its own terminal sequence, four
+  badges, three story beats, and a DIAG debug button.
+- Balance simulator `--campaign` mode (many runs and Singularities) with layer-2 pacing targets
+  checked in CI.
+
 ## [0.1.0] - 2026-12-10
 
 First release: the complete first version of the game, built in phases 0-7 of the project brief.

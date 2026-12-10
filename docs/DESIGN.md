@@ -6,12 +6,12 @@ The full vision is in `docs/PROJECT_BRIEF.md` (section 4). This file records wha
 
 ## Currencies
 
-| Currency | Field | Type | Resets on prestige |
-|---|---|---|---|
-| Hashes | `GameState.hashes` | BigNum | yes |
-| Credits | `GameState.credits` | int | no |
-| Zero-Days | `GameState.zero_days` | int | no |
-| Kernel Fragments | `GameState.kernel_fragments` | int | no (layer 2, reserved) |
+| Currency | Field | Type | Resets on prestige | Resets on Singularity |
+|---|---|---|---|---|
+| Hashes | `GameState.hashes` | BigNum | yes | yes |
+| Credits | `GameState.credits` | int | no | no |
+| Zero-Days | `GameState.zero_days` | int | no | yes |
+| Kernel Fragments | `GameState.kernel_fragments` | int | no | no |
 
 ## Rigs (`data/generators.json`)
 
@@ -123,12 +123,46 @@ exploits, badges, stats, flags (tabs, hints) and settings. Unspent Zero-Days add
 additive pool; installing exploits spends them. The Exploits tab shows the preview (gain, new
 total, multiplier change, next Zero-Day threshold) and needs a 1.5 s hold.
 
+The Zero-Day gain is multiplied by `zd_gain_mult` (Kernel modules, below) before the floor.
+
 ## Exploit Tree (`data/exploits.json`, 30 nodes)
 
 Three branches of ten (Brute Force, Social Engineering, Persistence), costs 1-21 Zero-Days
 (Fibonacci), each node requiring its parent. Persistence reaches an offline cap of 24 h
 (4 + 4 + 4 + 12) and 100% offline efficiency, cron jobs for all tiers, +1 operation slot and the
-`buy_max_default` unlock.
+`buy_max_default` unlock. The whole tree costs 189 Zero-Days.
+
+## Prestige layer 2: Singularity (`src/core/singularity.gd`)
+
+The endgame layer (brief 4.11 "Layer 2", Phase 8). An active player completes the Exploit Tree
+after about 3 hours; from then on only the +1% per unspent Zero-Day grows, which is where layer 2
+takes over.
+
+- **Availability:** `GameState.zd_earned_cycle`, the Zero-Days earned by Wipe & Reinstall since
+  the last Singularity (spent ones included), reaches `singularity.base_zd` (300).
+- **Gain:** `kf_gain = floor(kf_scale * (zd_earned_cycle / base_zd) ^ exponent)` (3, 0.5): 3 at
+  300, 4 at 534, 6 at 1200.
+- **Resets** everything Wipe & Reinstall resets, plus Zero-Days, the Exploit Tree and the cycle
+  counter. **Keeps** Kernel Fragments, Kernel modules, Credits, the Black Market, badges, stats,
+  flags and settings. Running operations are cancelled as in a prestige.
+- **Unspent Kernel Fragments** multiply production by `1 + kernel_fragments * kf_unit_bonus`
+  (0.1), a separate multiplier (not the additive pool).
+- **Kernel modules** (`data/exploits.json`, `"layer": "kernel"`, 13 nodes, 85 KF in total) are
+  bought with Kernel Fragments and never reset: production x2/x3/x5/x10, Zero-Days x1.5/x2/x2
+  (`zd_gain_mult`), cron jobs for every tier that survive resets, cheaper rigs, better events,
+  overclock, operation rewards and taps.
+- **UI:** the EXPLOITS tab gets EXPLOITS / KERNEL chips the first time a Singularity becomes
+  available (flag `singularity_ever_ready`; a toast and a console line announce it). The KERNEL
+  view shows the fragments and their bonus, the preview (gain, new total, next fragment threshold,
+  what resets) and a 3 s hold button, then the module tree. The Singularity plays its own
+  terminal sequence, glitch, sound and haptic, and saves at once.
+- **Badges and story:** Event Horizon 1/5 (Singularities), Kernel Space 6/13 (modules), and three
+  story beats.
+- **Saves:** new fields in schema 1 (`singularity.zd_earned_cycle`, `kernel_modules`,
+  `stats.singularities`). Saves from before layer 2 count the Zero-Days already earned (unspent
+  plus the cost of the nodes owned) as the current cycle when loaded.
+- **Pacing** (active player, `balance_sim.gd --campaign`): first Singularity about 3 h, the next
+  cycle about half of that (see `docs/BALANCE.md`).
 
 ## Intrusion events (`data/events.json`, `src/core/event_director.gd`)
 

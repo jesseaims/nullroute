@@ -54,6 +54,7 @@ src/ui/        scenes that render state and call GameService
 | `rate_limiter.gd` | `RateLimiter` | At most N actions per second, with the time passed in (sound and haptic throttling). |
 | `haptic_patterns.gd` | `HapticPatterns` | Haptic presets (duration, amplitude, rate) and the low/off levels. |
 | `count_up.gd` | `CountUp` | Displayed number that counts up to big jumps (log-space interpolation, cubic ease-out). |
+| `singularity.gd` | `Singularity` | Prestige layer 2: availability, Kernel Fragment gain, preview, reset, backfill for older saves. |
 | `license_notices.gd` | `LicenseNotices` | Third-party notice blocks and license texts from the engine's data (passed in); reflows hard-wrapped text. |
 
 ### Caching and the tick

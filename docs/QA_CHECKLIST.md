@@ -186,6 +186,24 @@ you play with. (2026-12-10: checked on `999ef88b`, tagged `v0.1.0`.)
 - [ ] The unchecked items of the full checklist below: touch, background for 5 min / 1 h /
       overnight, 7-day expiry (can be checked after the release, at the next re-sign).
 
+## Phase 8.1: prestige layer 2 (Singularity)
+
+Debug IPA: MORE > DIAG > "DEBUG: make the Singularity available" (also unlocks the KERNEL view).
+Export your save first if you want to keep it clean.
+
+- [ ] After updating, the existing save loads; EXPLOITS shows no KERNEL chip until 300 Zero-Days
+      have been earned (or the debug button is used).
+- [ ] When the Singularity becomes available: a toast and a console line; EXPLOITS gets the
+      EXPLOITS / KERNEL chips; the top bar shows "· N KF".
+- [ ] KERNEL view: Kernel Fragments and bonus, the preview text (gain, total, next threshold,
+      what resets), the 3 s hold button, the 13-module tree (pan, pinch, select, install with KF).
+- [ ] Holding SINGULARITY: the terminal sequence, glitch, sound, strong haptic; afterwards
+      Zero-Days are 0, the Exploit Tree is empty, rigs and upgrades are reset, Credits, Black
+      Market, badges and Kernel modules are kept; a new run starts.
+- [ ] Kernel modules work: Root Shell doubles production, Init Daemon buys tier 1-3 rigs on its
+      own right after the reset, Zero-Day Broker raises the Wipe & Reinstall preview.
+- [ ] Kill and reopen the app: Kernel Fragments, modules and the Singularity count (STATS) stay.
+
 ## Full checklist (from the brief, section 14)
 
 - [x] Install from the CI IPA via Sideloadly; app launches; correct icon and name; portrait lock. (2026-12-09)
